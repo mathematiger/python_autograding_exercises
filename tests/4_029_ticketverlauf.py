@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_029_ticketverlauf.py - nicht von Hand ändern.
 # vorlage-hash: 46314a65f987f563
-# text-hash: fafacb5023b84398
+# text-hash: 536d5c40c8b2970b
 # thema: funktionen
 # inhalt: functools.reduce
 
@@ -97,9 +97,9 @@ assert ergebnis == {"VPN": 10, "Mail": 12}, (
 zaehlungen = [{"Drucker": 4, "Netz": 2}, {"Netz": 5, "Konto": 1}]
 vorher = kopie(zaehlungen)
 ergebnis, fehler = aufruf(zusammenfuehren, zaehlungen)
-assert zaehlungen == vorher and all(ergebnis is not zaehlung for zaehlung in zaehlungen), (
-    f"Nach zusammenfuehren({vorher}) sind die Zählungen {zaehlungen}; sie dürfen sich nicht ändern, und das "
-    "Ergebnis muss ein neues Dictionary sein.\n"
+assert isinstance(ergebnis, dict) and zaehlungen == vorher and all(ergebnis is not zaehlung for zaehlung in zaehlungen), (
+    f"Nach zusammenfuehren({vorher}) sind die Zählungen {zaehlungen}, das Ergebnis ist {ergebnis!r} {fehler or ''}; "
+    "die Zählungen dürfen sich nicht ändern, und das Ergebnis muss ein neues Dictionary sein.\n"
     "Tipp: Geben Sie reduce ein leeres Dictionary als Anfangswert und kopieren Sie in der Verrechnungsfunktion "
     "mit dict(bisher), bevor Sie addieren."
 )

@@ -152,12 +152,12 @@ assert vergleichbar(str(ergebnis)) == vergleichbar(str(erwartet)), f"meldungen(.
 # Ohne hinweise kommt der Standardtext
 try:
     ergebnis = meldungen({"alter": "36"}, ["name", "email"])
-except AttributeError as fehler:
-    ergebnis = f"AttributeError: {fehler}"
+except (AttributeError, TypeError) as fehler:
+    ergebnis = f"{type(fehler).__name__}: {fehler}"
 erwartet = [("name", "Bitte füllen Sie das Feld „name“ aus."), ("email", "Bitte füllen Sie das Feld „email“ aus.")]
 assert vergleichbar(str(ergebnis)) == vergleichbar(str(erwartet)), (
     f"meldungen({{'alter': '36'}}, ['name', 'email']) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n"
-    "Tipp: Ist hinweise None, gibt es keine eigenen Meldungen; hinweise.get(...) geht dann nicht."
+    "Tipp: Ist hinweise None, gibt es keine eigenen Meldungen; hinweise.get(...) und in hinweise gehen dann nicht."
 )
 
 # Ein Hinweis nur für manche Felder, Hinweise für ausgefüllte Felder erscheinen nicht
@@ -170,7 +170,8 @@ for formular, pflicht, erwartet in [({"alter": ""}, [], []), ({"alter": "  "}, [
     ergebnis = meldungen(formular, pflicht, None)
     assert vergleichbar(str(ergebnis)) == vergleichbar(str(erwartet)), (
         f"meldungen({formular}, {pflicht}, None) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n"
-        "Tipp: Die Altersmeldung gibt es nur, wenn das Feld alter ausgefüllt ist."
+        "Tipp: Die Altersmeldung gibt es nur, wenn das Feld alter ausgefüllt ist. Ein Feld nur aus Leerzeichen "
+        "gilt wie bei fehlende_felder als nicht ausgefüllt."
     )
 
 # Das Alter als Pflichtfeld: gültig ergibt keine Meldung, 151 die Altersmeldung

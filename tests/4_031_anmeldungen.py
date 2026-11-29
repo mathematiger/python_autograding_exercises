@@ -143,7 +143,7 @@ assert isinstance(ergebnis, pl.DataFrame) and ergebnis.to_dicts() == erwartet, (
     'Tipp: (pl.col("fehlversuche") > 0).sum() zählt die Zeilen, in denen die Bedingung True ist.'
 )
 
-# Leeres Protokoll: summe 0, hoechstwert None, betroffen 0
+# Leeres Protokoll: kein Abbruch, alle drei Funktionen geben DataFrames zurück
 leer = tabelle([])
 try:
     ergebnisse = (mit_nachtmarke(leer), verdaechtig(leer, 5), kennzahlen(leer))
@@ -151,7 +151,12 @@ try:
 except Exception as ausnahme:
     ergebnisse = None
     fehler = ausnahme
-assert fehler is None, f"Bei einem leeren Protokoll bricht Ihre Lösung ab: {type(fehler).__name__}: {fehler}"
+assert fehler is None and all(isinstance(teil, pl.DataFrame) for teil in ergebnisse), (
+    f"Bei einem leeren Protokoll bricht Ihre Lösung ab: {type(fehler).__name__}: {fehler}"
+    if fehler is not None
+    else "Bei einem leeren Protokoll geben mit_nachtmarke, verdaechtig und kennzahlen "
+    f"{[type(teil).__name__ for teil in ergebnisse]} zurück, erwartet waren drei DataFrames."
+)
 
 # Leeres Protokoll ergibt leere Tabellen und die Kennzahlen 0, None, 0
 assert (

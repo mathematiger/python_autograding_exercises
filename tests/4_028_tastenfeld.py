@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_028_tastenfeld.py - nicht von Hand ändern.
 # vorlage-hash: 6643dc4940185808
-# text-hash: 3742c0d36709a034
+# text-hash: 6214eccac50348e1
 # thema: funktionen
 # inhalt: functools.partial
 
@@ -44,10 +44,11 @@ keine = sorted(name for name, taste in tasten.items() if not isinstance(taste, p
 assert not keine, f"Diese Tasten sind keine partial-Objekte: {keine}. Bauen Sie jede mit partial(...)."
 
 # Die Tasten rufen die vorgegebenen Funktionen auf
-gefunden = {name: tasten[name].func for name in ["7", "C", "←"]}
+gefunden = {name: getattr(tasten[name], "func", None) for name in ["7", "C", "←"]}
 erwartet = {"7": tippe, "C": loesche, "←": zurueck}
 assert gefunden == erwartet, (
-    f"Die Tasten 7, C und ← rufen {[funktion.__name__ for funktion in gefunden.values()]} auf, erwartet war "
+    f"Die Tasten 7, C und ← rufen {[getattr(funktion, '__name__', repr(funktion)) for funktion in gefunden.values()]} "
+    "auf (None: kein partial-Objekt), erwartet war "
     "['tippe', 'loesche', 'zurueck'].\nTipp: Das erste Argument von partial ist die Funktion, die aufgerufen werden soll."
 )
 
@@ -86,7 +87,7 @@ assert ergebnis == (False, True, True, False), (
     f'pin mit "429", "4290" und raum mit "B12", "B123" ergeben {ergebnis!r}, erwartet war (False, True, True, False).'
 )
 
-# Die Prüfer sind partial-Objekte mit den Grenzen als Schlüsselwörtern
+# Die Prüfer sind partial-Objekte mit den Grenzen als Schlüsselwortargumenten
 pruefer = pruefer_fuer({"pin": (4, 6)})
 eintrag = pruefer["pin"]
 assert isinstance(eintrag, partial) and eintrag.func is pruefe_laenge and eintrag.keywords == {"minimum": 4, "maximum": 6}, (

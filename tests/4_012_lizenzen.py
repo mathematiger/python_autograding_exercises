@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_012_lizenzen.py - nicht von Hand ändern.
 # vorlage-hash: 26d72aa8cdc131f9
-# text-hash: bccb7a249bf6b064
+# text-hash: eaa7d4c0f89ddd4e
 # thema: klassen
 # inhalt: `@dataclass` und `field`
 
@@ -118,7 +118,7 @@ assert fehler is not None, (
 # Doppelter Name: ValueError, nichts ändert sich
 assert fehler is not None and lizenz.nutzer == ["Lena"], (
     'zuweisen("Lena"), obwohl Lena schon einen Platz hat, muss einen ValueError auslösen und nichts ändern; '
-    f"Ausnahme: {fehler!r}, nutzer danach: {lizenz.nutzer!r}."
+    f"Ausnahme: {fehler!r}, nutzer danach: {lizenz.nutzer!r}.\nTipp: Prüfen Sie beide Regeln, bevor Sie den Namen anhängen."
 )
 
 # ungenutzte_kosten aus dem Beispiel

@@ -55,9 +55,10 @@ args und keywords sieht man, was vorbelegt ist; das hilft beim
 Debuggen.
 
 Dasselbe ginge mit lambda (Aufgabe 3_025): lambda: tippe(anzeige, "7"). In
-einer Schleife steckt darin aber eine Falle: Ein lambda merkt sich nicht den
-Wert einer Variablen, sondern die Variable selbst, und liest sie erst
-beim Aufruf. Nach der Schleife hat sie ihren letzten Wert:
+einer Schleife steckt darin aber eine Falle: Ein lambda merkt sich wie
+eine Closure (Aufgabe 4_021) nicht den Wert einer Variablen, sondern die
+Variable selbst, und liest sie erst beim Aufruf. Nach der Schleife hat
+sie ihren letzten Wert:
 
     tasten = {}
     for ziffer in "0123456789":

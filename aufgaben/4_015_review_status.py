@@ -26,7 +26,7 @@ Vervollständigen Sie:
   ENTWURF = "Entwurf", IN_PRUEFUNG = "In Prüfung", FREIGEGEBEN =
   "Freigegeben", ABGELEHNT = "Abgelehnt", ZUSAMMENGEFUEHRT =
   "Zusammengeführt". Das Dictionary UEBERGAENGE mit den erlaubten
-  Wechseln steht schon im Code.
+  Wechseln steht schon im Code (ein Zustandsautomat wie in Aufgabe 3_075).
 - `wechsle(aktuell, neu)` gibt neu zurück, wenn der Wechsel von aktuell
   nach neu erlaubt ist. Sonst löst sie einen ValueError aus, der beide
   Anzeigetexte nennt. Ist neu kein Status (etwa der Text "Freigegeben"),
@@ -52,8 +52,9 @@ ein beliebiger Text mit höchstens 50 Zeichen. zustaende ist eine Liste
 mit 0 bis 100 000 Status.
 
 Hintergrund: Eine Aufzählung (Enum) ist eine Klasse mit einer festen
-Menge benannter Werte. Man schreibt sie als Unterklasse von Enum, jedes
-Klassenattribut wird ein Mitglied:
+Menge benannter Werte. Man schreibt sie als Unterklasse von Enum
+(Vererbung: Aufgabe 3_042), jedes Klassenattribut (Aufgabe 3_043) wird ein
+Mitglied:
 
     from enum import Enum
 

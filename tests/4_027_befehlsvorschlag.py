@@ -90,8 +90,11 @@ assert ergebnis == erwartet, (
 
 # befehle bleibt unverändert
 befehle = ["test", "build", "deploy"]
-vorschlaege("tes", befehle)
-assert befehle == ["test", "build", "deploy"], f"Nach vorschlaege ist befehle {befehle!r}, erwartet war unverändert."
+ergebnis = vorschlaege("tes", befehle)
+assert isinstance(ergebnis, list) and befehle == ["test", "build", "deploy"], (
+    f"vorschlaege(\"tes\", befehle) ergibt {ergebnis!r}, befehle danach {befehle!r}; erwartet war eine Liste "
+    "und befehle unverändert."
+)
 
 
 # Vergleichslösung: rekursiv mit Cache über die Reste der Wörter (anders als die Tabelle)
@@ -159,11 +162,13 @@ assert ergebnis == 12 and schritte < 2000, (
 )
 
 # Laufzeit wächst mit dem Produkt der Längen: doppelte Länge, etwa vierfache Schritte
-_, schritte_klein = zaehle_schritte(editierdistanz, "ab" * 10, "ba" * 10)
-_, schritte_gross = zaehle_schritte(editierdistanz, "ab" * 20, "ba" * 20)
-assert schritte_gross < 6 * schritte_klein, (
-    f"editierdistanz braucht bei 20 Zeichen {schritte_klein} und bei 40 Zeichen {schritte_gross} Schritte; bei "
-    "O(len(a) · len(b)) wären es etwa viermal so viele, nicht mehr als sechsmal."
+ergebnis_klein, schritte_klein = zaehle_schritte(editierdistanz, "ab" * 10, "ba" * 10)
+ergebnis_gross, schritte_gross = zaehle_schritte(editierdistanz, "ab" * 20, "ba" * 20)
+erwartet = (distanz_zwei_zeilen("ab" * 10, "ba" * 10), distanz_zwei_zeilen("ab" * 20, "ba" * 20))
+assert (ergebnis_klein, ergebnis_gross) == erwartet and schritte_gross < 6 * schritte_klein, (
+    f"editierdistanz braucht bei 20 Zeichen {schritte_klein} und bei 40 Zeichen {schritte_gross} Schritte "
+    f"(Ergebnisse {(ergebnis_klein, ergebnis_gross)!r}, erwartet {erwartet!r}); bei O(len(a) · len(b)) wären es "
+    "etwa viermal so viele, nicht mehr als sechsmal."
 )
 
 # Obere Grenze: zwei Texte mit 500 Zeichen

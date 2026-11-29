@@ -37,9 +37,9 @@ lizenzen hat 0 bis 100 000 Einträge.
 Hintergrund: Viele Klassen tun vor allem eines: ein paar Werte unter
 Namen zusammenhalten. Dafür muss man __init__, __repr__ und __eq__ immer
 wieder nach demselben Muster schreiben. Der Dekorator @dataclass aus dem
-Modul dataclasses nimmt einem das ab (from … import wie in Aufgabe
-4_011). Man schreibt nur die Felder mit ihrem Typ in den Klassenkörper,
-und @dataclass erzeugt daraus die drei Methoden:
+Modul dataclasses nimmt einem das ab (Dekoratoren mit @ kennen Sie aus
+Aufgabe 4_004, from … import aus Aufgabe 4_011). Man schreibt nur die
+Felder mit ihrem Typ in den Klassenkörper, und @dataclass erzeugt daraus die drei Methoden:
 
     from dataclasses import dataclass, field
 
@@ -58,7 +58,8 @@ Position oder als Schlüsselwort (Server("db", kerne=8)). Ein Feld mit
 Standardwert ist beim Aufruf optional; darum müssen alle Felder ohne
 Standardwert vor denen mit Standardwert stehen. __repr__ zeigt alle Felder,
 __eq__ vergleicht alle Felder der Reihe nach. Die Typangaben prüft Python
-nicht, @dataclass braucht sie nur, um die Felder zu erkennen.
+nicht, @dataclass braucht sie nur, um die Felder zu erkennen (mehr zu
+Typangaben in Aufgabe 4_016).
 
 Vorsicht bei Listen: Ein Standardwert wird nur einmal angelegt, wenn die
 Klasse entsteht. Mit dienste: list = [] würden sich alle Server dieselbe

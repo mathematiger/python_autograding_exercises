@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_015_review_status.py - nicht von Hand ändern.
 # vorlage-hash: d0392b7e760ffed2
-# text-hash: 99a9ab7560378043
+# text-hash: eb09e1c05b6520a4
 # thema: klassen
 # inhalt: `enum.Enum`
 

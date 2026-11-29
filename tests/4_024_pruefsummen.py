@@ -4,10 +4,6 @@
 # thema: funktionen
 # inhalt: Zähl- und Cache-Dekoratoren
 
-# Die Ausgabe des Programms stimmt
-erwartete_ausgabe = "6d0dae2a40d2\n68d3fe5a4898\n6d0dae2a40d2\n6d0dae2a40d2\n2 2"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
-
 @zaehle
 def pruefe_passwort(passwort, *, mindestlaenge=12):
     """Prüft, ob ein Passwort lang genug ist."""
@@ -306,3 +302,7 @@ assert ergebnis == (99999 * 99999, 0, 2, 100000), (
     f"Nach 100 000 verschiedenen Aufrufen und zwei Wiederholungen ergeben das letzte und das erste Ergebnis, treffer "
     f"und die gezählten Aufrufe {ergebnis!r}; erwartet war {(99999 * 99999, 0, 2, 100000)!r}."
 )
+
+# Die Ausgabe des Programms stimmt
+erwartete_ausgabe = "6d0dae2a40d2\n68d3fe5a4898\n6d0dae2a40d2\n6d0dae2a40d2\n2 2"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

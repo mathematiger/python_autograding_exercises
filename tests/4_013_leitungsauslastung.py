@@ -88,7 +88,7 @@ assert gleich(ergebnis, erwartet), (
 
 # ueberlastet aus dem Beispiel (schwelle 90 und 80)
 for schwelle, erwartet in [(90, [1]), (80, [0, 1])]:
-    ergebnis = als_python_liste(ueberlastet(verkehr, bandbreite, schwelle))
+    ergebnis = als_python_liste(versuche(ueberlastet, verkehr, bandbreite, schwelle))
     assert ergebnis == erwartet, (
         f"ueberlastet(verkehr, bandbreite, {schwelle}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
         "Tipp: Eine Leitung zählt, wenn ihre Auslastung in mindestens einer Stunde größer als die Schwelle ist."
@@ -96,7 +96,7 @@ for schwelle, erwartet in [(90, [1]), (80, [0, 1])]:
 
 # ueberlastet knapp unter der höchsten Auslastung: schwelle 99
 for schwelle, erwartet in [(99, [1])]:
-    ergebnis = als_python_liste(ueberlastet(verkehr, bandbreite, schwelle))
+    ergebnis = als_python_liste(versuche(ueberlastet, verkehr, bandbreite, schwelle))
     assert ergebnis == erwartet, (
         f"ueberlastet(verkehr, bandbreite, {schwelle}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
         "Tipp: Leitung 1 hat in Stunde 1 genau 100 Prozent, das liegt über 99."
@@ -104,7 +104,7 @@ for schwelle, erwartet in [(99, [1])]:
 
 # ueberlastet genau auf der höchsten Auslastung: 100 Prozent liegen nicht über 100
 for schwelle, erwartet in [(100, [])]:
-    ergebnis = als_python_liste(ueberlastet(verkehr, bandbreite, schwelle))
+    ergebnis = als_python_liste(versuche(ueberlastet, verkehr, bandbreite, schwelle))
     assert ergebnis == erwartet, (
         f"ueberlastet(verkehr, bandbreite, {schwelle}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
         "Tipp: „über schwelle“ heißt echt größer, also > und nicht >=."
@@ -112,14 +112,14 @@ for schwelle, erwartet in [(100, [])]:
 
 # ueberlastet mit schwelle 0 und 1000
 for schwelle, erwartet in [(0, [0, 1]), (1000, [])]:
-    ergebnis = als_python_liste(ueberlastet(verkehr, bandbreite, schwelle))
+    ergebnis = als_python_liste(versuche(ueberlastet, verkehr, bandbreite, schwelle))
     assert ergebnis == erwartet, (
         f"ueberlastet(verkehr, bandbreite, {schwelle}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
         "Tipp: Bei schwelle 0 zählt jede Leitung mit etwas Verkehr, bei 1000 keine aus dem Beispiel."
     )
 
 # ueberlastet gibt eine Python-Liste von ganzen Zahlen zurück
-ergebnis = ueberlastet(verkehr, bandbreite, 80)
+ergebnis = versuche(ueberlastet, verkehr, bandbreite, 80)
 assert type(ergebnis) is list, (
     f"ueberlastet(verkehr, bandbreite, 80) ergibt {ergebnis!r} vom Typ {type(ergebnis).__name__}, "
     "erwartet war die Python-Liste [0, 1].\nTipp: .tolist() macht aus einem Array eine Liste."
@@ -165,10 +165,10 @@ assert ergebnis == [0], (
 
 # Die Eingaben bleiben unverändert
 verkehr, bandbreite = beispiel()
-spitzen(verkehr)
-stundenmittel(verkehr)
-auslastung(verkehr, bandbreite)
-ueberlastet(verkehr, bandbreite, 50)
+versuche(spitzen, verkehr)
+versuche(stundenmittel, verkehr)
+versuche(auslastung, verkehr, bandbreite)
+versuche(ueberlastet, verkehr, bandbreite, 50)
 assert verkehr.tolist() == beispiel()[0].tolist() and bandbreite.tolist() == beispiel()[1].tolist(), (
     f"Nach den Auswertungen sind verkehr und bandbreite {verkehr.tolist()} und {bandbreite.tolist()}, "
     "erwartet war, dass sie unverändert bleiben."

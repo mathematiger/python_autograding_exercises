@@ -114,14 +114,12 @@ assert ergebnis == (0, 1000, 10), (
 )
 
 # Punkte außerhalb von 0 bis 10 lösen einen ValueError aus
-falsche_punkte = []
-for punkte in [11, -1, 100, -100]:
+falsche_punkte = [(punkte, None) for punkte in [11, -1, 100, -100]]
+for nummer, (punkte, _) in enumerate(falsche_punkte):
     try:
         display({"display": punkte})
-        meldung = None
     except ValueError as ausnahme:
-        meldung = str(ausnahme)
-    falsche_punkte.append((punkte, meldung))
+        falsche_punkte[nummer] = (punkte, str(ausnahme))
 for punkte, meldung in falsche_punkte:
     assert meldung is not None, (
         f"Eine Bewertung mit {punkte} Punkten für das Kriterium 'Display' muss einen ValueError auslösen, "

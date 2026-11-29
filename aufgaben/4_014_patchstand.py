@@ -38,7 +38,8 @@ Zahlen ab 0. server hat 0 bis 100 000 Einträge, die Namen sind
 verschiedene, nicht leere Texte.
 
 Hintergrund: Der Dekorator @dataclass aus Aufgabe 4_012 nimmt Argumente,
-die weitere Methoden erzeugen:
+die weitere Methoden erzeugen. Die Klasse Version aus Aufgabe 3_039 und
+die Vergleiche aus Aufgabe 4_004 schrieben Sie dort noch von Hand:
 
     from dataclasses import dataclass
 

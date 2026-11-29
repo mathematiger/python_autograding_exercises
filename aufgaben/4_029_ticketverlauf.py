@@ -36,7 +36,8 @@ einem Anfangswert und verrechnet die Elemente einer Folge der Reihe nach mit
 dem bisherigen Ergebnis. Eine for-Schleife mit einer Variablen ergebnis tut
 das, functools.reduce(funktion, folge, anfang) fasst es in einem Aufruf
 zusammen. funktion bekommt zwei Argumente, das bisherige Ergebnis und das
-nächste Element, und liefert das neue Ergebnis:
+nächste Element, und liefert das neue Ergebnis (lambda: Aufgabe 3_025,
+bedingter Ausdruck x if … else y: Aufgabe 4_026):
 
     from functools import reduce
 

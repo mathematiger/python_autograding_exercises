@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_025_dns_cache.py - nicht von Hand ändern.
 # vorlage-hash: 53c962da5f1ec7eb
-# text-hash: 1b199c55aef1f0f6
+# text-hash: a64d22e6559a6fd6
 # thema: funktionen
 # inhalt: functools.lru_cache
 

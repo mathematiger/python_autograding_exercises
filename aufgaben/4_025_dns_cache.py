@@ -63,7 +63,8 @@ gebraucht wurde (least recently used, daher der Name). Mit
 maxsize=None wächst der Cache unbegrenzt; dafür gibt es seit Python 3.9
 die Kurzform @functools.cache. cache_info() liefert ein Tupel mit
 benannten Feldern: hits (Treffer), misses (Aufrufe, bei denen gerechnet
-werden musste), maxsize und currsize (gerade gemerkte Ergebnisse).
+werden musste), maxsize und currsize (gerade gemerkte Ergebnisse). Die
+Felder liest man wie Attribute: quadrat.cache_info().hits  →  1.
 cache_parameters() liefert {"maxsize": …, "typed": …}.
 
 Zwei Dinge sollte man wissen. Erstens müssen alle Argumente hashbar

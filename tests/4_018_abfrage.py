@@ -139,7 +139,7 @@ assert ergebnis == ([], [], [{"nr": 1}, {"nr": 2}], tabelle), (
 # abfrage aus dem Beispiel
 try:
     ergebnis = abfrage(kunden, "name", status="aktiv")
-except (TypeError, ValueError) as fehler:
+except Exception as fehler:
     ergebnis = f"{type(fehler).__name__}: {fehler}"
 assert ergebnis == [{"name": "Ada"}, {"name": "Bo"}], (
     f'abfrage(kunden, "name", status="aktiv") ergibt {ergebnis!r}, erwartet war [{{"name": "Ada"}}, {{"name": "Bo"}}].\n'

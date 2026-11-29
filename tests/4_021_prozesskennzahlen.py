@@ -165,19 +165,24 @@ assert laenge <= 100, (
     "bei jedem Aufruf O(n) Schritte."
 )
 
-# An der oberen Grenze: 100 000 Werte, jeder Aufruf O(1)
+# Jeder Aufruf braucht O(1) Schritte, auch nach vielen Werten
 erfasse = auswertung()
-for minuten in range(99999):
+for minuten in range(5000):
     erfasse(minuten % 1000)
 _, schritte_spaet = zaehle_schritte(erfasse, 10**6)
 _, schritte_frueh = zaehle_schritte(auswertung(), 10**6)
-ergebnis = erfasse(0)
-erwartet = (100001, (sum(m % 1000 for m in range(99999)) + 10**6) / 100001, 10**6)
-assert gleich(ergebnis, erwartet) and schritte_spaet <= schritte_frueh + 5, (
-    f"Nach 100 000 Werten liefert erfasse {ergebnis!r} (erwartet {erwartet!r}); der 100 000. Aufruf braucht "
-    f"{schritte_spaet} Schritte, der erste {schritte_frueh}.\nTipp: Merken Sie sich Anzahl, Summe und Maximum, "
-    "statt alle Werte in einer Liste zu sammeln und jedes Mal neu auszurechnen."
+assert schritte_spaet <= schritte_frueh + 5, (
+    f"Nach 5000 Werten braucht ein Aufruf von erfasse {schritte_spaet} Schritte, der erste {schritte_frueh}.\n"
+    "Tipp: Merken Sie sich Anzahl, Summe und Maximum, statt alle Werte zu sammeln und jedes Mal neu auszurechnen."
 )
+
+# An der oberen Grenze: 100 000 Werte
+erfasse = auswertung()
+for minuten in range(99999):
+    erfasse(minuten % 1000)
+ergebnis = erfasse(10**6)
+erwartet = (100000, (sum(m % 1000 for m in range(99999)) + 10**6) / 100000, 10**6)
+assert gleich(ergebnis, erwartet), f"Nach 100 000 Werten liefert erfasse {ergebnis!r}, erwartet war {erwartet!r}."
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = "0.5 0.0 1.25\n(2, 16.0, 20)"
