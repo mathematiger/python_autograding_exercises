@@ -59,9 +59,9 @@ Werte und schwelle liegen zwischen -10**6 und 10**6, schwelle ≥ 0. Ein
 Unterschied genau gleich schwelle ist kein Sprung.
 
 Hintergrund: Diese Übung verbindet die Aufgaben 4_032 bis 4_038.
-Ein Iterable ist ein Objekt mit __iter__, das bei jedem Aufruf einen
-neuen Iterator liefert (Aufgabe 4_033); darum kann man es mehrfach und
-sogar verschachtelt durchlaufen. Am kürzesten schreibt man __iter__ als
+Ein Iterable, das bei jedem Aufruf von __iter__ einen neuen Iterator
+liefert (Aufgabe 4_033), kann man mehrfach und sogar verschachtelt
+durchlaufen. Am kürzesten schreibt man __iter__ als
 Generatormethode mit yield (Aufgabe 4_035):
 
     class Seriennummern:

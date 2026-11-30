@@ -100,7 +100,7 @@ assert erster == "root" and abgeholt == [1, 0, 0], (
 )
 
 # alle_konten benutzt chain
-assert verwendet("chain"), "Benutzen Sie in alle_konten itertools.chain."
+assert verwendet("chain") or verwendet("from_iterable"), "Benutzen Sie in alle_konten itertools.chain."
 
 # rechte_von im Beispiel
 ergebnis = wert_von(lambda: rechte_von(["vertrieb", "support"], ROLLENRECHTE))

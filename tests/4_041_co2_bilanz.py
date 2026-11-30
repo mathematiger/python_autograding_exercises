@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_041_co2_bilanz.py - nicht von Hand ändern.
 # vorlage-hash: 6b1e2c01d9a2611d
-# text-hash: 7c73b8043cb88aee
+# text-hash: 23007390d6ecf03e
 # thema: datenanalyse
 # inhalt: pandas: groupby und agg
 
@@ -200,9 +200,17 @@ assert list(geraete_test.columns) == SPALTEN and geraete_test.to_dict("records")
     f"Nach den drei Aufrufen hat die übergebene Tabelle die Spalten {list(geraete_test.columns)}; erwartet war sie unverändert."
 )
 
-# Eine leere Tabelle ergibt leere Ergebnisse
-ergebnis = [zeilen_von(verbrauch_je_standort, []), zeilen_von(co2_bilanz, [], 380), zeilen_von(typen_uebersicht, [])]
-assert ergebnis == [[], [], []], f"Mit einer leeren Tabelle ergeben die drei Funktionen {ergebnis}, erwartet war [[], [], []]."
+# verbrauch_je_standort mit einer leeren Tabelle
+ergebnis = zeilen_von(verbrauch_je_standort, [])
+assert ergebnis == [], f"verbrauch_je_standort mit einer leeren Tabelle ergibt {ergebnis}, erwartet war []."
+
+# co2_bilanz mit einer leeren Tabelle
+ergebnis = zeilen_von(co2_bilanz, [], 380)
+assert ergebnis == [], f"co2_bilanz mit einer leeren Tabelle ergibt {ergebnis}, erwartet war []."
+
+# typen_uebersicht mit einer leeren Tabelle
+ergebnis = zeilen_von(typen_uebersicht, [])
+assert ergebnis == [], f"typen_uebersicht mit einer leeren Tabelle ergibt {ergebnis}, erwartet war []."
 
 # Ohne Schleife über Zeilen oder Gruppen
 benutzt = [name for name in ["for", "while", "iterrows", "itertuples", "apply"] if verwendet(name)]
@@ -231,7 +239,9 @@ for _ in range(60):
 
 # Obere Grenze: 20 000 Geräte
 zeilen = zufallsgeraete(zufall, 20000)
-ergebnis = [zeilen_von(verbrauch_je_standort, zeilen), zeilen_von(co2_bilanz, zeilen, 999)]
-assert ergebnis[0] == vergleich_standorte(zeilen) and passt(ergebnis[1], vergleich_bilanz(zeilen, 999), "co2_kg"), (
-    "Bei 20 000 Geräten stimmen die Ergebnisse von verbrauch_je_standort oder co2_bilanz nicht."
-)
+ergebnis = zeilen_von(verbrauch_je_standort, zeilen)
+assert ergebnis == vergleich_standorte(zeilen), "Bei 20 000 Geräten stimmt das Ergebnis von verbrauch_je_standort nicht."
+
+# Obere Grenze: co2_bilanz mit 20 000 Geräten
+ergebnis = zeilen_von(co2_bilanz, zeilen, 999)
+assert passt(ergebnis, vergleich_bilanz(zeilen, 999), "co2_kg"), "Bei 20 000 Geräten stimmt das Ergebnis von co2_bilanz nicht."

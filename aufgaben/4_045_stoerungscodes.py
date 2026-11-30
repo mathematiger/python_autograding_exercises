@@ -71,12 +71,12 @@ ohne Partner mit einer Maske (Aufgabe 3_041):
     alle[alle["_merge"] == "left_only"]
 
 Fehlende Werte ersetzt man mit fillna (Aufgabe 3_047):
-spalte.fillna("leer") gibt eine neue Spalte zurück, in der jedes NaN durch "leer" ersetzt ist. Eine
-Ganzzahlspalte mit NaN wird übrigens zu Kommazahlen, weil NaN selbst
-eine Kommazahl ist. Achtung: Steht ein Schlüssel rechts mehrfach,
-bekommt jede passende linke Zeile mehrere Partner und kommt mehrfach
-vor. Hier ist das ausgeschlossen, weil jeder Code nur einmal im
-Katalog steht.
+spalte.fillna("leer") gibt eine neue Spalte zurück, in der jedes NaN
+durch "leer" ersetzt ist. Eine Ganzzahlspalte mit NaN wird übrigens zu
+Kommazahlen, weil NaN selbst eine Kommazahl ist. Achtung: Steht ein
+Schlüssel rechts mehrfach, bekommt jede passende linke Zeile mehrere
+Partner und kommt mehrfach vor. Hier ist das ausgeschlossen, weil jeder
+Code nur einmal im Katalog steht.
 
 Tipp: unique() liefert die verschiedenen Werte einer Spalte,
 sorted(...) macht daraus eine sortierte Liste; value_counts() zählt,

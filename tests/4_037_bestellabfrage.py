@@ -135,10 +135,17 @@ assert ergebnis == ["Becker", "Nowak", "O'Brien"], f"stammkunden(bestellungen, 1
 ergebnis = als_python(ergebnis_von(stammkunden, beispiel(), 3))
 assert ergebnis == [], f"stammkunden(bestellungen, 3) ergibt {ergebnis!r}, erwartet war []."
 
-# Eine leere Tabelle
-leer = tabelle([], [], [])
-ergebnis = [als_python(ergebnis_von(f, leer, *argumente)) for f, argumente in [(bestellungen_von, ["Nowak"]), (umsatz_je_kunde, []), (stammkunden, [1])]]
-assert ergebnis == [[], [], []], f"Mit einer leeren Tabelle ergeben die drei Funktionen {ergebnis!r}, erwartet war [[], [], []]."
+# bestellungen_von mit einer leeren Tabelle
+ergebnis = als_python(ergebnis_von(bestellungen_von, tabelle([], [], []), "Nowak"))
+assert ergebnis == [], f"bestellungen_von mit einer leeren Tabelle ergibt {ergebnis!r}, erwartet war []."
+
+# umsatz_je_kunde mit einer leeren Tabelle
+ergebnis = als_python(ergebnis_von(umsatz_je_kunde, tabelle([], [], [])))
+assert ergebnis == [], f"umsatz_je_kunde mit einer leeren Tabelle ergibt {ergebnis!r}, erwartet war []."
+
+# stammkunden mit einer leeren Tabelle
+ergebnis = als_python(ergebnis_von(stammkunden, tabelle([], [], []), 1))
+assert ergebnis == [], f"stammkunden mit einer leeren Tabelle ergibt {ergebnis!r}, erwartet war []."
 
 # Die übergebene Tabelle bleibt unverändert
 df = beispiel()

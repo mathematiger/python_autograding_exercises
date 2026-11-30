@@ -53,7 +53,8 @@ Weil sie nie enden, darf man sie nicht an list(...) übergeben. Man nimmt
 sich mit islice einen endlichen Teil heraus, so wie mit Slicing bei
 einer Liste: islice(iterator, 5) liefert die ersten 5 Werte,
 islice(iterator, 2, 8, 3) die Werte an den Stellen 2 und 5. islice ist
-selbst lazy und holt nur so viele Werte, wie es abgibt. Wichtig: Ein
+selbst lazy: Es holt nur die Werte bis zur Stelle stop, übersprungene
+Werte sind danach aus dem Iterator verbraucht. Wichtig: Ein
 Iterator merkt sich, wo er steht. Ruft man islice zweimal auf demselben
 Iterator auf, macht das zweite dort weiter, wo das erste aufgehört hat:
 

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_045_stoerungscodes.py - nicht von Hand ändern.
 # vorlage-hash: 4e5cb9803bf325b0
-# text-hash: b2117bc6588243ca
+# text-hash: 02b7dff5289ac8a5
 # thema: datenanalyse
 # inhalt: pandas: merge
 
@@ -103,9 +103,13 @@ ergebnis = zeilen_von(ergebnis_von(mit_ursache, stoerungen, katalog))
 erwartet = vergleich_ursache(stoerungen, katalog)
 assert ergebnis == erwartet, f"mit_ursache für zwei PWR01-Störungen ergibt {ergebnis}, erwartet war {erwartet}."
 
-# mit_ursache mit leerem Katalog und ohne Störungen
-ergebnis = [len(zeilen_von(ergebnis_von(mit_ursache, STOERUNGEN, []))), len(zeilen_von(ergebnis_von(mit_ursache, [], KATALOG)))]
-assert ergebnis == [0, 0], f"mit_ursache mit leerem Katalog bzw. ohne Störungen hat {ergebnis} Zeilen, erwartet war [0, 0]."
+# mit_ursache mit leerem Katalog
+ergebnis = zeilen_von(ergebnis_von(mit_ursache, STOERUNGEN, []))
+assert ergebnis == [], f"mit_ursache mit leerem Katalog ergibt {ergebnis}, erwartet war eine Tabelle ohne Zeilen."
+
+# mit_ursache ohne Störungen
+ergebnis = zeilen_von(ergebnis_von(mit_ursache, [], KATALOG))
+assert ergebnis == [], f"mit_ursache ohne Störungen ergibt {ergebnis}, erwartet war eine Tabelle ohne Zeilen."
 
 # ohne_eintrag im Beispiel
 ergebnis = ergebnis_von(ohne_eintrag, STOERUNGEN, KATALOG)
@@ -113,6 +117,18 @@ assert ergebnis == ["APP99"], (
     f"ohne_eintrag(stoerungen, katalog) ergibt {ergebnis!r}, erwartet war ['APP99'].\n"
     'Tipp: merge(..., how="left", indicator=True) und dann die Zeilen mit _merge == "left_only".'
 )
+
+# ohne_eintrag: jeder Code nur einmal
+stoerungen = [{"id": nummer, "host": "h", "code": code} for nummer, code in enumerate(["AA1", "AA1", "ZZ1", "ZZ1"])]
+ergebnis = ergebnis_von(ohne_eintrag, stoerungen, KATALOG)
+assert ergebnis == ["AA1", "ZZ1"], (
+    f"ohne_eintrag für die Codes AA1, AA1, ZZ1, ZZ1 ergibt {ergebnis!r}, erwartet war ['AA1', 'ZZ1'] (jeder Code einmal)."
+)
+
+# ohne_eintrag: sortiert
+stoerungen = [{"id": nummer, "host": "h", "code": code} for nummer, code in enumerate(["ZZ1", "NET07", "AA1"])]
+ergebnis = ergebnis_von(ohne_eintrag, stoerungen, KATALOG)
+assert ergebnis == ["AA1", "ZZ1"], f"ohne_eintrag für die Codes ZZ1, NET07, AA1 ergibt {ergebnis!r}, erwartet war ['AA1', 'ZZ1'] (sortiert)."
 
 # ohne_eintrag: sortiert, jeder Code einmal
 stoerungen = [{"id": nummer, "host": "h", "code": code} for nummer, code in enumerate(["ZZ1", "AA1", "ZZ1", "NET07", "AA1"])]

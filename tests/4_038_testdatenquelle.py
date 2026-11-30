@@ -39,6 +39,14 @@ class Zaehlstrom(io.StringIO):
         return super().read(anzahl)
 
 
+def kommt_von_iter(iterator):
+    """Prüft, ob der Iterator von iter(funktion, endmarke) stammt oder ein Generator ist, der iter aufruft."""
+    if type(iterator).__name__ == "callable_iterator":
+        return True
+    code = getattr(iterator, "gi_code", None)
+    return code is not None and "iter" in code.co_names
+
+
 def ergebnis_von(funktion):
     """Ruft die Funktion ohne Argumente auf; ein Fehler wird als Text zurückgegeben."""
     try:
@@ -132,9 +140,21 @@ assert vorher == [] and erstes == "0123" and strom.leseaufrufe == [4], (
     f"(Stück {erstes!r}); erwartet war erst gar nicht, dann einmal read(4) mit dem Stück '0123'."
 )
 
-# Beide Funktionen benutzen iter und keine while-Schleife
-assert verwendet("iter") and not verwendet("while"), (
-    "Benutzen Sie iter(funktion, endmarke) statt einer while-Schleife."
+# Keine while-Schleife
+assert not verwendet("while"), "Ihr Code verwendet while. Benutzen Sie iter(funktion, endmarke) statt einer while-Schleife."
+
+# testfaelle benutzt iter(funktion, endmarke)
+ergebnis = ergebnis_von(lambda: testfaelle(Quelle([1])))
+assert kommt_von_iter(ergebnis), (
+    f"testfaelle gibt {type(ergebnis).__name__} zurück, nicht den Iterator von iter(funktion, endmarke).\n"
+    "Tipp: return iter(naechster, None)"
+)
+
+# bloecke benutzt iter(funktion, endmarke)
+ergebnis = ergebnis_von(lambda: bloecke(io.StringIO("abc"), 2))
+assert kommt_von_iter(ergebnis), (
+    f"bloecke gibt {type(ergebnis).__name__} zurück, nicht den Iterator von iter(funktion, endmarke).\n"
+    "Tipp: iter mit einer Funktion, die bei jedem Aufruf groesse Zeichen liest, und der Endmarke \"\"."
 )
 
 # Die Ausgabe des Programms

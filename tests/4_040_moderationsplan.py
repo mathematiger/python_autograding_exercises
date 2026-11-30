@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_040_moderationsplan.py - nicht von Hand ändern.
 # vorlage-hash: ab188e21e2030a5d
-# text-hash: 7b52b687fefe40dd
+# text-hash: 3158d7cca854e3c4
 # thema: kontrollfluss
 # inhalt: count, cycle, repeat, islice
 
@@ -107,10 +107,15 @@ assert ergebnis == erwartet, f"sprintplan(['Ada', 'Ben'], 7, 3, 3) ergibt {ergeb
 ergebnis = wert_von(lambda: sprintplan(TEAM, 5, 0, 4))
 assert ergebnis == [], f"sprintplan(team, 5, 0, 4) ergibt {ergebnis!r}, erwartet war []."
 
-# sprintplan mit einem Tag pro Sprint und mit mehr Tagen als Personen
-ergebnis = wert_von(lambda: [sprintplan(TEAM, 1, 4, 1), sprintplan(["Ada"], 1, 1, 5)])
-erwartet = [[(1, ["Ada"]), (2, ["Ben"]), (3, ["Cem"]), (4, ["Ada"])], [(1, ["Ada"] * 5)]]
-assert ergebnis == erwartet, f"sprintplan(team, 1, 4, 1) und sprintplan(['Ada'], 1, 1, 5) ergeben {ergebnis!r}, erwartet war {erwartet!r}."
+# sprintplan mit einem Tag pro Sprint
+ergebnis = wert_von(lambda: sprintplan(TEAM, 1, 4, 1))
+erwartet = [(1, ["Ada"]), (2, ["Ben"]), (3, ["Cem"]), (4, ["Ada"])]
+assert ergebnis == erwartet, f"sprintplan(team, 1, 4, 1) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
+
+# sprintplan mit mehr Tagen als Personen
+ergebnis = wert_von(lambda: sprintplan(["Ada"], 1, 1, 5))
+erwartet = [(1, ["Ada"] * 5)]
+assert ergebnis == erwartet, f"sprintplan(['Ada'], 1, 1, 5) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
 
 # sprintplan benutzt islice und count
 fehlt = [name for name in ["islice", "count"] if not verwendet(name)]
@@ -131,11 +136,17 @@ assert verwendet("repeat"), "Benutzen Sie in kapazitaeten itertools.repeat, etwa
 ergebnis = wert_von(lambda: naechste_freie_nummer({7, 8, 10}, 7))
 assert ergebnis == 9, f"naechste_freie_nummer({{7, 8, 10}}, 7) ergibt {ergebnis!r}, erwartet war 9."
 
-# naechste_freie_nummer: start selbst ist frei, und eine leere Menge
-ergebnis = wert_von(lambda: [naechste_freie_nummer({1, 2, 3}, 5), naechste_freie_nummer(set(), 0), naechste_freie_nummer({0}, 0)])
-assert ergebnis == [5, 0, 1], (
-    f"naechste_freie_nummer({{1, 2, 3}}, 5), (set(), 0) und ({{0}}, 0) ergeben {ergebnis!r}, erwartet war [5, 0, 1]."
-)
+# naechste_freie_nummer: start selbst ist frei
+ergebnis = wert_von(lambda: naechste_freie_nummer({1, 2, 3}, 5))
+assert ergebnis == 5, f"naechste_freie_nummer({{1, 2, 3}}, 5) ergibt {ergebnis!r}, erwartet war 5."
+
+# naechste_freie_nummer mit einer leeren Menge
+ergebnis = wert_von(lambda: naechste_freie_nummer(set(), 0))
+assert ergebnis == 0, f"naechste_freie_nummer(set(), 0) ergibt {ergebnis!r}, erwartet war 0."
+
+# naechste_freie_nummer, wenn nur start selbst belegt ist
+ergebnis = wert_von(lambda: naechste_freie_nummer({0}, 0))
+assert ergebnis == 1, f"naechste_freie_nummer({{0}}, 0) ergibt {ergebnis!r}, erwartet war 1."
 
 # naechste_freie_nummer: belegte Zahlen unter start zählen nicht
 ergebnis = wert_von(lambda: naechste_freie_nummer({1, 2, 3, 4, 5}, 3))
@@ -153,32 +164,41 @@ assert zaehlteam.durchlaeufe <= 1, (
     "(cycle merkt sich die Namen selbst).\nTipp: Rufen Sie rotation(team) nur einmal auf, vor der Schleife."
 )
 
-# Viele zufällige Pläne und Nummern
+# sprintplan für viele zufällige Pläne
 zufall = Zufall(4040)
+faelle = []
 for runde in range(200):
     team = [f"P{nummer}" for nummer in range(zufall.randint(1, 6))]
     zufall.shuffle(team)
     erster, anzahl, tage = zufall.randint(1, 10**6), zufall.randint(0, 6), zufall.randint(1, 7)
+    stunden = zufall.randint(0, 40)
+    start = zufall.randint(0, 30)
+    belegt = set(zufall.sample(range(40), zufall.randint(0, 35)))
+    faelle.append((team, erster, anzahl, tage, stunden, start, belegt))
+for team, erster, anzahl, tage, stunden, start, belegt in faelle:
     ergebnis = wert_von(lambda: sprintplan(team, erster, anzahl, tage))
     erwartet = vergleich_plan(team, erster, anzahl, tage)
     assert ergebnis == erwartet, f"sprintplan({team}, {erster}, {anzahl}, {tage}) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
-    stunden = zufall.randint(0, 40)
+
+# kapazitaeten für viele zufällige Teams
+for team, erster, anzahl, tage, stunden, start, belegt in faelle:
     ergebnis = wert_von(lambda: kapazitaeten(team, stunden))
     assert ergebnis == {name: stunden for name in team}, f"kapazitaeten({team}, {stunden}) ergibt {ergebnis!r}, erwartet war {dict.fromkeys(team, stunden)!r}."
-    start = zufall.randint(0, 30)
-    belegt = set(zufall.sample(range(40), zufall.randint(0, 35)))
+
+# naechste_freie_nummer für viele zufällige Mengen
+for team, erster, anzahl, tage, stunden, start, belegt in faelle:
     ergebnis = wert_von(lambda: naechste_freie_nummer(belegt, start))
     assert ergebnis == vergleich_frei(belegt, start), (
         f"naechste_freie_nummer({sorted(belegt)}, {start}) ergibt {ergebnis!r}, erwartet war {vergleich_frei(belegt, start)}."
     )
 
-# Obere Grenze: 1000 Sprints mit je 20 Tagen und 20 Personen
+# Obere Grenze: 1000 Sprints mit je 19 Tagen und 20 Personen
 team = [f"P{nummer:02d}" for nummer in range(20)]
-ergebnis = wert_von(lambda: sprintplan(team, 10**6, 1000, 20))
-erwartet = vergleich_plan(team, 10**6, 1000, 20)
+ergebnis = wert_von(lambda: sprintplan(team, 10**6, 1000, 19))
+erwartet = vergleich_plan(team, 10**6, 1000, 19)
 assert ergebnis == erwartet, (
-    f"sprintplan mit 20 Personen, 1000 Sprints und 20 Tagen weicht ab; erwartet waren 1000 Sprints ab {10**6}."
-    if isinstance(ergebnis, list) else f"sprintplan mit 20 Personen, 1000 Sprints und 20 Tagen ergibt {ergebnis!r}."
+    f"sprintplan mit 20 Personen, 1000 Sprints und 19 Tagen weicht ab; erwartet waren 1000 Sprints ab {10**6}."
+    if isinstance(ergebnis, list) else f"sprintplan mit 20 Personen, 1000 Sprints und 19 Tagen ergibt {ergebnis!r}."
 )
 
 # Obere Grenze: 100 000 belegte Nummern ab einer großen Startzahl

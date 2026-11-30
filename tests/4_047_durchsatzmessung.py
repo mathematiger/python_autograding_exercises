@@ -230,7 +230,7 @@ assert ergebnis == vergleich_verlust(werte, verluste), "Bei 100 000 Messwerten s
 # Obere Grenze: 100 000 Werte nach dem Anlauf aus einer endlosen Messung
 messung = Messung([0] * 99999 + [900], nachlauf=950)
 ergebnis = wert_von(lambda: len(nach_dem_anlauf(messung, 900, 100000)))
-assert ergebnis == 100000 and messung.gelesen == 199999, (
-    f"nach_dem_anlauf(…, 900, 100000) auf einer endlosen Messung ergibt {ergebnis!r} Werte nach {messung.gelesen} gelesenen, "
-    "erwartet waren 100 000 Werte nach 199 999 gelesenen."
-)
+assert ergebnis == 100000, f"nach_dem_anlauf(…, 900, 100000) auf einer endlosen Messung ergibt {ergebnis!r} Werte, erwartet waren 100 000."
+
+# Obere Grenze: nach_dem_anlauf liest dabei genau 199 999 Werte
+assert messung.gelesen == 199999, f"nach_dem_anlauf hat von der endlosen Messung {messung.gelesen} Werte gelesen, erwartet waren genau 199 999."

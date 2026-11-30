@@ -42,7 +42,7 @@ nicht leere Texte, kwh_jahr ist eine ganze Zahl von 0 bis 5000, alter
 eine von 0 bis 20; gramm_pro_kwh ist eine ganze Zahl von 0 bis 1000.
 
 Hintergrund: In Aufgabe 4_037 haben Sie mit SQL gruppiert: GROUP BY
-fasst alle Zeilen mit gleichem Wert zusammen, und COUNT, SUM oder AVG
+fasst alle Zeilen mit gleichem Wert zusammen, und COUNT oder SUM
 machen aus jeder Gruppe eine Zahl. pandas kann das selbst, nach dem
 Muster „aufteilen, berechnen, zusammensetzen“:
 

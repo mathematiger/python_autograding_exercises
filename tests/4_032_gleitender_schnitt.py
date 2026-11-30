@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_032_gleitender_schnitt.py - nicht von Hand ändern.
 # vorlage-hash: e524aeee6e48afc1
-# text-hash: 6b290896954aa307
+# text-hash: 138aed24d6a45205
 # thema: kontrollfluss
 # inhalt: Iterator-Protokoll
 
@@ -120,6 +120,13 @@ assert gleich(liste, [6.0, 9.0]), (
     f"list(GleitenderSchnitt([3, 6, 9, 12], 3)) ergibt {liste}, erwartet war [6.0, 9.0]."
     + ("\nTipp: Teilen Sie die Summe des Fensters durch breite, nicht durch eine feste Zahl."
        if len(liste) == 2 else "")
+)
+
+# Ein Mittelwert, der keine ganze Zahl ist
+liste = list(GleitenderSchnitt([1, 2], 2))
+assert gleich(liste, [1.5]), (
+    f"list(GleitenderSchnitt([1, 2], 2)) ergibt {liste}, erwartet war [1.5]."
+    + ("\nTipp: Teilen Sie mit /, nicht mit // (das schneidet die Nachkommastellen ab)." if liste == [1] else "")
 )
 
 # breite 1: die Zeiten selbst

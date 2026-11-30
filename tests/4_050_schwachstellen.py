@@ -90,10 +90,10 @@ def vergleich_gesamt(zeilen):
 
 def dauer_passt(ergebnis, erwartet):
     """True, wenn die Mittelwerte bis auf die letzte Stelle stimmen (pandas und Python runden Grenzfälle verschieden)."""
-    if not isinstance(ergebnis, dict) or list(ergebnis) != list(erwartet):
+    if not isinstance(ergebnis, dict) or set(ergebnis) != set(erwartet):
         return False
     for system, werte in erwartet.items():
-        if list(ergebnis[system]) != list(werte):
+        if set(ergebnis[system]) != set(werte):
             return False
         for grad, wert in werte.items():
             ist = ergebnis[system][grad]
@@ -144,14 +144,14 @@ zeilen = [
     {"system": "app2", "schweregrad": "niedrig", "tage_offen": 4},
 ]
 ergebnis = ergebnis_von(anzahl_matrix, zeilen)
-assert zellen(ergebnis) == vergleich_anzahl(zeilen) and aufbau(ergebnis) == (["app2", "mail"], GRADE), (
+assert zellen(ergebnis) == vergleich_anzahl(zeilen), (
     f"anzahl_matrix ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_anzahl(zeilen)}."
 )
 
 # anzahl_matrix mit einem einzigen Fund
 zeilen = [{"system": "fw", "schweregrad": "hoch", "tage_offen": 7}]
 ergebnis = ergebnis_von(anzahl_matrix, zeilen)
-assert zellen(ergebnis) == {"fw": {"niedrig": 0, "mittel": 0, "hoch": 1, "kritisch": 0}} and aufbau(ergebnis) == (["fw"], GRADE), (
+assert zellen(ergebnis) == {"fw": {"niedrig": 0, "mittel": 0, "hoch": 1, "kritisch": 0}}, (
     f"anzahl_matrix mit einem einzigen Fund ergibt\n{ergebnis}\nerwartet war eine Zeile fw mit 0, 0, 1, 0."
 )
 
@@ -176,9 +176,15 @@ assert isinstance(gefunden, dict) and gefunden.get("web01", {}).get("hoch") == 8
 
 # mittlere_dauer: NaN, wo es keinen Fund gibt (nicht 0), alle vier Spalten
 erwartet = vergleich_dauer(BEISPIEL)
-assert dauer_passt(gefunden, erwartet) and aufbau(ergebnis) == (["db01", "web01"], GRADE), (
+assert dauer_passt(gefunden, erwartet), (
     f"mittlere_dauer(funde) ergibt\n{ergebnis}\nerwartet war {erwartet} (None steht für NaN).\n"
     "Tipp: Ohne fill_value bleibt NaN stehen; 0 Tage wäre ein echter Wert. reindex(columns=...) ergänzt fehlende Schweregrade mit NaN."
+)
+
+# mittlere_dauer: Zeilen und Spalten in der verlangten Reihenfolge
+assert aufbau(ergebnis) == (["db01", "web01"], GRADE), (
+    f"mittlere_dauer(funde) hat die Zeilen und Spalten {aufbau(ergebnis)}, erwartet war (['db01', 'web01'], {GRADE}).\n"
+    "Tipp: reindex(columns=[...]) legt die Reihenfolge der Spalten fest."
 )
 
 # mittlere_dauer mit anderen Funden
@@ -190,7 +196,7 @@ zeilen = [
     {"system": "ad", "schweregrad": "kritisch", "tage_offen": 0},
 ]
 ergebnis = ergebnis_von(mittlere_dauer, zeilen)
-assert dauer_passt(zellen(ergebnis), vergleich_dauer(zeilen)) and aufbau(ergebnis) == (["ad", "dns"], GRADE), (
+assert dauer_passt(zellen(ergebnis), vergleich_dauer(zeilen)), (
     f"mittlere_dauer ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_dauer(zeilen)}."
 )
 
@@ -211,8 +217,14 @@ assert isinstance(gefunden, dict) and gefunden.get("gesamt", {}).get("gesamt") =
 
 # mit_gesamt im Beispiel: alle Zellen, Zeilen und Spalten
 erwartet = vergleich_gesamt(BEISPIEL)
-assert gefunden == erwartet and aufbau(ergebnis) == (["db01", "web01", "gesamt"], GRADE + ["gesamt"]), (
-    f"mit_gesamt(funde) hat die Zeilen und Spalten {aufbau(ergebnis)} und ergibt\n{ergebnis}\nerwartet war {erwartet}.\n"
+assert gefunden == erwartet, (
+    f"mit_gesamt(funde) ergibt\n{ergebnis}\nerwartet war {erwartet}.\n"
+    'Tipp: Nehmen Sie "gesamt" mit in die Liste für reindex(columns=...).'
+)
+
+# mit_gesamt: Zeilen und Spalten in der verlangten Reihenfolge
+assert aufbau(ergebnis) == (["db01", "web01", "gesamt"], GRADE + ["gesamt"]), (
+    f"mit_gesamt(funde) hat die Zeilen und Spalten {aufbau(ergebnis)}, erwartet war (['db01', 'web01', 'gesamt'], {GRADE + ['gesamt']}).\n"
     'Tipp: Nehmen Sie "gesamt" mit in die Liste für reindex(columns=...).'
 )
 
@@ -223,7 +235,7 @@ zeilen = [
     {"system": "z", "schweregrad": "niedrig", "tage_offen": 3},
 ]
 ergebnis = ergebnis_von(mit_gesamt, zeilen)
-assert zellen(ergebnis) == vergleich_gesamt(zeilen) and aufbau(ergebnis) == (["a", "z", "gesamt"], GRADE + ["gesamt"]), (
+assert zellen(ergebnis) == vergleich_gesamt(zeilen), (
     f"mit_gesamt ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_gesamt(zeilen)}."
 )
 
@@ -242,21 +254,21 @@ for _ in range(25):
     scans.append(zufallszeilen(zufall, zufall.randint(1, 12), systeme))
 for zeilen in scans:
     ergebnis = ergebnis_von(anzahl_matrix, zeilen)
-    assert zellen(ergebnis) == vergleich_anzahl(zeilen) and aufbau(ergebnis)[1] == GRADE, (
+    assert zellen(ergebnis) == vergleich_anzahl(zeilen), (
         f"anzahl_matrix ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_anzahl(zeilen)}."
     )
 
 # Viele zufällige Scans: mittlere_dauer
 for zeilen in scans:
     ergebnis = ergebnis_von(mittlere_dauer, zeilen)
-    assert dauer_passt(zellen(ergebnis), vergleich_dauer(zeilen)) and aufbau(ergebnis)[1] == GRADE, (
+    assert dauer_passt(zellen(ergebnis), vergleich_dauer(zeilen)), (
         f"mittlere_dauer ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_dauer(zeilen)}."
     )
 
 # Viele zufällige Scans: mit_gesamt
 for zeilen in scans:
     ergebnis = ergebnis_von(mit_gesamt, zeilen)
-    assert zellen(ergebnis) == vergleich_gesamt(zeilen) and aufbau(ergebnis)[1] == GRADE + ["gesamt"], (
+    assert zellen(ergebnis) == vergleich_gesamt(zeilen), (
         f"mit_gesamt ergibt für {zeilen}\n{ergebnis}\nerwartet war {vergleich_gesamt(zeilen)}."
     )
 

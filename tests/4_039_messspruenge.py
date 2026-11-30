@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_039_messspruenge.py - nicht von Hand ändern.
 # vorlage-hash: f640aef693073262
-# text-hash: eb5229942ec49bef
+# text-hash: d524b838dd1844cf
 # thema: kontrollfluss
 # inhalt: Übung: Iteratoren und Generatoren
 
@@ -208,7 +208,11 @@ assert ergebnis == [("h/a/temp", 10.0, 30.0), ("h/a/druck", 1.0, 99.0), None], (
 
 # erster_sprung eines leeren Protokolls
 ergebnis = wert_von(lambda: erster_sprung(Messprotokoll([]), "+", 1))
-assert ergebnis is None, f"erster_sprung(Messprotokoll([]), '+', 1) ergibt {ergebnis!r}, erwartet war None."
+mit_sprung = wert_von(lambda: erster_sprung(Messprotokoll(["a 1", "a 5"]), "+", 1))
+assert ergebnis is None and mit_sprung == ("a", 1.0, 5.0), (
+    f"erster_sprung(Messprotokoll([]), '+', 1) ergibt {ergebnis!r} und mit den Zeilen 'a 1', 'a 5' {mit_sprung!r}, "
+    "erwartet war None und ('a', 1.0, 5.0)."
+)
 
 # Die Ausgabe des Programms
 erwartet = f"{BEISPIEL_TUPEL}\n('halle1/presse3/temp', 61.5, 75.0)\nNone"
@@ -232,21 +236,36 @@ assert ergebnis == [("a/b", 0.0, 1.0), ("a/b", 1.0, 2.0)] and quelle.gelesen == 
     f"{quelle.gelesen} gelesenen Zeilen; erwartet war [('a/b', 0.0, 1.0), ('a/b', 1.0, 2.0)] nach 3 Zeilen."
 )
 
-# Viele zufällige Protokolle, jede Stufe einzeln und alles zusammen
+# Viele zufällige Protokolle: Messprotokoll
 zufall = Zufall(4039)
+faelle = []
 for runde in range(200):
     zeilen = [zufallszeile(zufall) for _ in range(zufall.randint(0, 12))]
+    muster = zufall.choice(["a/+/temp", "+/x/temp", "a/x/+", "+/+/+", "a", "+", "a/x/kopf/temp", "+/+/+/+"])
+    schwelle = zufall.choice([0, 1, 3, zufall.randint(0, 1000000)])
+    faelle.append((zeilen, muster, schwelle))
+for zeilen, muster, schwelle in faelle:
     erwartet_tupel = vergleich_tupel(zeilen)
     ergebnis = wert_von(lambda: list(Messprotokoll(zeilen)))
     assert ergebnis == erwartet_tupel, f"list(Messprotokoll({zeilen!r}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_tupel!r}"
-    muster = zufall.choice(["a/+/temp", "+/x/temp", "a/x/+", "+/+/+", "a", "+", "a/x/kopf/temp", "+/+/+/+"])
+
+# Viele zufällige Protokolle: passend
+for zeilen, muster, schwelle in faelle:
+    erwartet_tupel = vergleich_tupel(zeilen)
     erwartet_passend = [(t, w) for t, w in erwartet_tupel if vergleich_passt(t, muster)]
     ergebnis = wert_von(lambda: list(passend(erwartet_tupel, muster)))
     assert ergebnis == erwartet_passend, f"list(passend({erwartet_tupel!r}, {muster!r}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_passend!r}"
-    schwelle = zufall.choice([0, 1, 3, zufall.randint(0, 1000000)])
+
+# Viele zufällige Protokolle: spruenge
+for zeilen, muster, schwelle in faelle:
+    erwartet_tupel = vergleich_tupel(zeilen)
     erwartet_spruenge = vergleich_spruenge(erwartet_tupel, schwelle)
     ergebnis = wert_von(lambda: list(spruenge(erwartet_tupel, schwelle)))
     assert ergebnis == erwartet_spruenge, f"list(spruenge({erwartet_tupel!r}, {schwelle}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_spruenge!r}"
+
+# Viele zufällige Protokolle: erster_sprung
+for zeilen, muster, schwelle in faelle:
+    erwartet_passend = [(t, w) for t, w in vergleich_tupel(zeilen) if vergleich_passt(t, muster)]
     erwartet_erster = (vergleich_spruenge(erwartet_passend, schwelle) or [None])[0]
     ergebnis = wert_von(lambda: erster_sprung(Messprotokoll(zeilen), muster, schwelle))
     assert ergebnis == erwartet_erster, f"erster_sprung(Messprotokoll({zeilen!r}), {muster!r}, {schwelle}) ergibt {ergebnis!r}, erwartet war {erwartet_erster!r}."

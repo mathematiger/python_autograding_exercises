@@ -67,6 +67,9 @@ darum nur, was man braucht. Zwei Werkzeuge helfen dabei:
 
     erste_grosse = next((q for q in quadratzahlen() if q > 50), None)   →  64
     next((q for _, q in zip(range(5), quadratzahlen()) if q > 50), None)   →  None
+
+  Sind die Werte selbst Paare, packt man sie verschachtelt aus:
+  for _, (a, b) in zip(...) (Aufgabe 4_019).
 """
 
 

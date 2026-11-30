@@ -27,6 +27,17 @@ def mit_fehler(manager):
     return ("verschluckt", bekommen)
 
 
+def merke_und_wirf(gesehen):
+    """Ein Block für ohne_fehler, der eine Kopie des Dictionarys in gesehen ablegt und dann einen Testfehler auslöst."""
+
+    def block(einstellungen):
+        """Merkt sich die Einstellungen im Block und bricht ab."""
+        gesehen.append(dict(einstellungen))
+        raise Testfehler("Speicher voll")
+
+    return block
+
+
 def ohne_fehler(manager, block=None):
     """Führt einen with-Block ohne Fehler aus; gibt (was as bekam, was der Block sah) oder einen Fehlertext zurück."""
     try:
@@ -94,8 +105,12 @@ assert isinstance(ergebnis, tuple) and ergebnis[1] == {"lernrate": 0.01, "epoche
 )
 
 # Probeeinstellung im Beispiel: danach gelten wieder die alten Werte
-assert einstellungen == {"lernrate": 0.1, "epochen": 20}, (
-    f"Nach dem with-Block ist einstellungen {einstellungen!r}, erwartet war {{'lernrate': 0.1, 'epochen': 20}}.\n"
+assert isinstance(ergebnis, tuple) and ergebnis[1] == {"lernrate": 0.01, "epochen": 20, "seed": 7} and einstellungen == {
+    "lernrate": 0.1,
+    "epochen": 20,
+}, (
+    f"Im with-Block war einstellungen {ergebnis[1] if isinstance(ergebnis, tuple) else ergebnis!r}, danach {einstellungen!r}; "
+    "erwartet war im Block {'lernrate': 0.01, 'epochen': 20, 'seed': 7} und danach {'lernrate': 0.1, 'epochen': 20}.\n"
     "Tipp: Merken Sie sich in __enter__ die alten Werte und welche Schlüssel neu sind."
 )
 
@@ -113,21 +128,26 @@ assert ergebnis[1] == {"batch": 64, "optimierer": "adam", "dropout": 0.2} and ei
 
 # Probeeinstellung: ein alter Wert None wird wiederhergestellt, nicht gelöscht
 einstellungen = {"seed": None, "epochen": 5}
-ohne_fehler(Probeeinstellung(einstellungen, seed=42, epochen=1))
-assert einstellungen == {"seed": None, "epochen": 5}, (
-    f"Nach Probeeinstellung(…, seed=42, epochen=1) ist einstellungen {einstellungen!r}, erwartet war {{'seed': None, 'epochen': 5}}.\n"
+ergebnis = ohne_fehler(Probeeinstellung(einstellungen, seed=42, epochen=1), lambda e: dict(e))
+im_block = ergebnis[1] if isinstance(ergebnis, tuple) else ergebnis
+assert im_block == {"seed": 42, "epochen": 1} and einstellungen == {"seed": None, "epochen": 5}, (
+    f"Probeeinstellung(…, seed=42, epochen=1) ergibt im Block {im_block!r} und danach {einstellungen!r}; "
+    "erwartet war {'seed': 42, 'epochen': 1} und danach {'seed': None, 'epochen': 5}.\n"
     "Tipp: Merken Sie sich mit in, ob ein Schlüssel vorher da war; None kann ein echter alter Wert sein."
 )
 
 # Probeeinstellung: auch nach einem Fehler gelten wieder die alten Werte
 einstellungen = {"lernrate": 0.1}
-ergebnis = mit_fehler(Probeeinstellung(einstellungen, lernrate=5.0, gpu=2))
-assert einstellungen == {"lernrate": 0.1}, (
-    f"Nach einem Fehler im Block ist einstellungen {einstellungen!r}, erwartet war {{'lernrate': 0.1}}.\n"
+gesehen = []
+ohne_fehler(Probeeinstellung(einstellungen, lernrate=5.0, gpu=2), merke_und_wirf(gesehen))
+assert gesehen == [{"lernrate": 5.0, "gpu": 2}] and einstellungen == {"lernrate": 0.1}, (
+    f"Im with-Block war einstellungen {gesehen[0] if gesehen else '(Block nicht erreicht)'!r}, nach einem Fehler im Block "
+    f"{einstellungen!r}; erwartet war {{'lernrate': 5.0, 'gpu': 2}} und danach {{'lernrate': 0.1}}.\n"
     "Tipp: __exit__ wird auch bei einer Ausnahme aufgerufen; stellen Sie dort alles wieder her."
 )
 
 # Probeeinstellung: die Ausnahme wird nicht verschluckt
+ergebnis = mit_fehler(Probeeinstellung({"lernrate": 0.1}, lernrate=5.0, gpu=2))
 assert ergebnis[0] == "weitergeflogen", f"Der Testfehler aus dem Block wurde {ergebnis[0]}, erwartet war, dass er weiterfliegt."
 
 # Probeeinstellung ohne Probewerte und mit leeren Einstellungen
@@ -195,5 +215,9 @@ for runde in range(300):
 # Obere Grenze: 10 000 Einstellungen, 1000 Probewerte
 einstellungen = {f"p{nummer}": nummer for nummer in range(10000)}
 probewerte = {f"p{nummer}": -1 for nummer in range(0, 20000, 20)}
-ergebnis = mit_fehler(Probeeinstellung(einstellungen, **probewerte))
-assert einstellungen == {f"p{nummer}": nummer for nummer in range(10000)}, "Bei 10 000 Einstellungen und 1000 Probewerten stimmt der Zustand danach nicht."
+gesehen = []
+ohne_fehler(Probeeinstellung(einstellungen, **probewerte), merke_und_wirf(gesehen))
+im_block_richtig = len(gesehen) == 1 and all(gesehen[0].get(schluessel) == -1 for schluessel in probewerte)
+assert im_block_richtig and einstellungen == {f"p{nummer}": nummer for nummer in range(10000)}, (
+    "Bei 10 000 Einstellungen und 1000 Probewerten stimmen die Werte im Block oder der Zustand danach nicht."
+)

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_043_trainingsverlauf.py - nicht von Hand ändern.
 # vorlage-hash: ba9a97c0c63b4ced
-# text-hash: 1e93ea60ddf7295c
+# text-hash: b794430424a6bca5
 # thema: kontrollfluss
 # inhalt: accumulate: laufende Werte
 
@@ -80,7 +80,11 @@ assert ergebnis == 6, (
 
 # abbruch_nach im Beispiel mit geduld 4: kein Abbruch
 ergebnis = wert_von(lambda: abbruch_nach(BEISPIEL, 4))
-assert ergebnis is None, f"abbruch_nach(genauigkeiten, 4) ergibt {ergebnis!r}, erwartet war None (Bestwert nach 7 ist 74.1, nach 3 noch 70.5)."
+mit_geduld_2 = wert_von(lambda: abbruch_nach(BEISPIEL, 2))
+assert ergebnis is None and mit_geduld_2 == 6, (
+    f"abbruch_nach(genauigkeiten, 4) ergibt {ergebnis!r} und mit geduld 2 {mit_geduld_2!r}, "
+    "erwartet war None (Bestwert nach 7 ist 74.1, nach 3 noch 70.5) und 6."
+)
 
 # abbruch_nach mit geduld 1: die erste Epoche ohne Verbesserung
 ergebnis = wert_von(lambda: abbruch_nach(BEISPIEL, 1))
@@ -102,9 +106,18 @@ assert ergebnis == [None, 3], (
 
 # Steigt die Genauigkeit immer, läuft das Training bis zum Ende
 ergebnis = wert_von(lambda: [abbruch_nach([1.0, 2.0, 3.0, 4.0], 1), abbruch_nach([], 3), abbruch_nach([55.5], 1)])
-assert ergebnis == [None, None, None], (
+fallend = wert_von(lambda: abbruch_nach([4.0, 3.0, 2.0, 1.0], 1))
+assert ergebnis == [None, None, None] and fallend == 2, (
     f"abbruch_nach([1.0, 2.0, 3.0, 4.0], 1), abbruch_nach([], 3) und abbruch_nach([55.5], 1) ergeben {ergebnis!r}, "
-    "erwartet war [None, None, None]."
+    f"abbruch_nach([4.0, 3.0, 2.0, 1.0], 1) ergibt {fallend!r}; erwartet war [None, None, None] und 2."
+)
+
+# Verglichen werden die Bestwerte, nicht die einzelnen Genauigkeiten
+ergebnis = wert_von(lambda: abbruch_nach([80.0, 90.0, 50.0, 60.0, 70.0], 2))
+assert ergebnis == 4, (
+    f"abbruch_nach([80.0, 90.0, 50.0, 60.0, 70.0], 2) ergibt {ergebnis!r}, erwartet war 4 "
+    "(Bestwert nach Epoche 4 und nach Epoche 2 ist 90.0).\n"
+    "Tipp: Vergleichen Sie die Bestwerte aus accumulate(..., max), nicht die Genauigkeiten selbst."
 )
 
 # Eine späte Verbesserung zählt: der Vergleich beginnt geduld Epochen vorher
@@ -132,7 +145,7 @@ for _ in range(400):
 # Laufzeit: abbruch_nach liest jede Genauigkeit nur wenige Male
 werte = Zaehlliste([float(stelle) / 1000 for stelle in range(4000)])
 ergebnis = wert_von(lambda: abbruch_nach(werte, 10))
-assert ergebnis is None and werte.lesezugriffe <= 5 * 4000, (
+assert ergebnis is None and werte.lesezugriffe <= 5 * 4000 and abbruch_nach(BEISPIEL, 2) == 6, (
     f"abbruch_nach liest bei 4000 steigenden Genauigkeiten {werte.lesezugriffe}-mal aus der Liste "
     f"(Ergebnis {ergebnis!r}); bei O(n) wären es höchstens einige Tausend.\n"
     "Tipp: Berechnen Sie die Bestwerte einmal mit accumulate, statt für jede Epoche max(...) von vorn zu suchen."

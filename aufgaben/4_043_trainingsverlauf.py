@@ -60,7 +60,7 @@ laufende Produkt:
 
 Mit initial= beginnt die Folge mit einem Startwert, das Ergebnis ist
 dann einen Wert länger: list(accumulate([3, 1], initial=100)) ergibt
-[100, 103, 104]. Wie alle Werkzeuge aus itertools ist accumulate ein
+[100, 103, 104]. Wie die meisten Werkzeuge aus itertools liefert accumulate einen
 lazy Iterator; list(...) holt alle Werte. Für eine leere Folge liefert
 es nichts.
 

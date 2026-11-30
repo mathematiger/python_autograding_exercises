@@ -78,7 +78,7 @@ Fensters) liegt im Objekt. Deshalb rechnet ein Iterator „faul“ (lazy):
 Er berechnet nur, was abgeholt wird. Der Preis: Er lässt sich nur einmal
 durchlaufen. Ein zweites list(schnitt) ergibt [], weil der Iterator am
 Ende steht. Wie man Klassen baut, die man beliebig oft durchlaufen kann,
-zeigt eine spätere Aufgabe; dass Generatorfunktionen mit yield dieselbe Arbeit
+zeigt Aufgabe 4_033; dass Generatorfunktionen mit yield dieselbe Arbeit
 kürzer erledigen, wissen Sie aus Aufgabe 3_022, hier geht es aber um das
 Protokoll darunter.
 

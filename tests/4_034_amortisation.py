@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_034_amortisation.py - nicht von Hand ändern.
 # vorlage-hash: 0eea76491981954d
-# text-hash: c0a2738c197d6dbb
+# text-hash: 404cd9c3f8262b3d
 # thema: kontrollfluss
 # inhalt: Unendliche Generatoren
 
@@ -65,8 +65,9 @@ assert ergebnis == 3, f"amortisationsjahr(10000, 3000, 500, 15) ergibt {ergebnis
 
 # Laufzeit zu kurz: None
 ergebnis = amortisationsjahr(10000, 3000, 500, 2)
-assert ergebnis is None, (
-    f"amortisationsjahr(10000, 3000, 500, 2) ergibt {ergebnis!r}, erwartet war None (nach 2 Jahren ist der Saldo -3500).\n"
+assert ergebnis is None and amortisationsjahr(10000, 3000, 500, 15) == 3, (
+    f"amortisationsjahr(10000, 3000, 500, 2) ergibt {ergebnis!r} und mit Laufzeit 15 "
+    f"{amortisationsjahr(10000, 3000, 500, 15)!r}, erwartet war None und 3 (nach 2 Jahren ist der Saldo -3500).\n"
     "Tipp: Betrachten Sie nur die ersten laufzeit Jahre, etwa mit zip(range(laufzeit), ...)."
 )
 
@@ -84,11 +85,17 @@ assert ergebnis == 1, f"amortisationsjahr(0, 0, 0, 5) ergibt {ergebnis!r}, erwar
 
 # Laufzeit 0: kein Jahr, also None
 ergebnis = amortisationsjahr(0, 100, 0, 0)
-assert ergebnis is None, f"amortisationsjahr(0, 100, 0, 0) ergibt {ergebnis!r}, erwartet war None (keine Jahre Laufzeit)."
+assert ergebnis is None and amortisationsjahr(0, 100, 0, 1) == 1, (
+    f"amortisationsjahr(0, 100, 0, 0) ergibt {ergebnis!r} und mit Laufzeit 1 {amortisationsjahr(0, 100, 0, 1)!r}, "
+    "erwartet war None (keine Jahre Laufzeit) und 1."
+)
 
 # Nie amortisiert, obere Grenze der Laufzeit: None statt Endlosschleife
 ergebnis = amortisationsjahr(10**9, 0, 0, 100000)
-assert ergebnis is None, f"amortisationsjahr(10**9, 0, 0, 100000) ergibt {ergebnis!r}, erwartet war None."
+assert ergebnis is None and amortisationsjahr(10**9, 10**9, 0, 100000) == 1, (
+    f"amortisationsjahr(10**9, 0, 0, 100000) ergibt {ergebnis!r} und amortisationsjahr(10**9, 10**9, 0, 100000) "
+    f"{amortisationsjahr(10**9, 10**9, 0, 100000)!r}, erwartet war None und 1."
+)
 
 # next mit Standardwert wird benutzt
 assert verwendet("next"), "Suchen Sie das erste passende Jahr mit next(..., None) über salden."
@@ -101,18 +108,25 @@ assert ergebnis == 2 and schritte <= 60, (
     "Tipp: Hören Sie beim ersten Jahr mit Saldo ≥ 0 auf, statt alle 100 000 Jahre auszurechnen."
 )
 
-# Viele zufällige Anlagen
+# salden für viele zufällige Anlagen
+zufall = Zufall(4034)
+for runde in range(300):
+    investition = zufall.choice([0, zufall.randint(0, 10**4), zufall.randint(0, 10**9)])
+    ersparnis = zufall.choice([0, zufall.randint(0, 3000), zufall.randint(0, 10**6)])
+    steigerung = zufall.choice([0, zufall.randint(0, 100), zufall.randint(0, 10**4)])
+    paare = erste_salden(investition, ersparnis, steigerung, 8)
+    assert paare == vergleich_salden(investition, ersparnis, steigerung, 8), (
+        f"Die ersten acht Werte von salden({investition}, {ersparnis}, {steigerung}) sind {paare!r}, "
+        f"erwartet war {vergleich_salden(investition, ersparnis, steigerung, 8)!r}."
+    )
+
+# amortisationsjahr für viele zufällige Anlagen
 zufall = Zufall(4034)
 for runde in range(300):
     investition = zufall.choice([0, zufall.randint(0, 10**4), zufall.randint(0, 10**9)])
     ersparnis = zufall.choice([0, zufall.randint(0, 3000), zufall.randint(0, 10**6)])
     steigerung = zufall.choice([0, zufall.randint(0, 100), zufall.randint(0, 10**4)])
     laufzeit = zufall.randint(0, 60)
-    paare = erste_salden(investition, ersparnis, steigerung, 8)
-    assert paare == vergleich_salden(investition, ersparnis, steigerung, 8), (
-        f"Die ersten acht Werte von salden({investition}, {ersparnis}, {steigerung}) sind {paare!r}, "
-        f"erwartet war {vergleich_salden(investition, ersparnis, steigerung, 8)!r}."
-    )
     ergebnis = amortisationsjahr(investition, ersparnis, steigerung, laufzeit)
     erwartet = vergleich_jahr(investition, ersparnis, steigerung, laufzeit)
     assert ergebnis == erwartet, (

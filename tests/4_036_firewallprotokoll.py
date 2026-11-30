@@ -175,21 +175,34 @@ assert ergebnis == ["192.0.2.2", "192.0.2.5", "192.0.2.8", "192.0.2.11"] and que
     "Tipp: Nehmen Sie mit zip(range(anzahl), kette) nur die ersten anzahl Pakete."
 )
 
-# Viele zufällige Protokolle, jede Stufe einzeln und alles zusammen
+# Viele zufällige Protokolle: lies
 zufall = Zufall(4036)
+faelle = []
 for runde in range(200):
     zeilen = [zufallszeile(zufall) for _ in range(zufall.randint(0, 12))]
+    faelle.append((zeilen, zufall.randint(0, 5)))
+for zeilen, _ in faelle:
     erwartet_sauber = [zeile.strip() for zeile in zeilen if zeile.strip() and not zeile.strip().startswith("#")]
     ergebnis = list(lies(zeilen))
     assert ergebnis == erwartet_sauber, f"list(lies({zeilen!r}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_sauber!r}"
+
+# Viele zufällige Protokolle: zerlege
+for zeilen, _ in faelle:
+    erwartet_sauber = [zeile.strip() for zeile in zeilen if zeile.strip() and not zeile.strip().startswith("#")]
     erwartet_tupel = vergleich_tupel(zeilen)
     ergebnis = list(zerlege(erwartet_sauber))
     assert ergebnis == erwartet_tupel, f"list(zerlege({erwartet_sauber!r}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_tupel!r}"
+
+# Viele zufällige Protokolle: verworfen
+for zeilen, _ in faelle:
+    erwartet_tupel = vergleich_tupel(zeilen)
     erwartet_drop = [paket for paket in erwartet_tupel if paket[0] == "DROP"]
     ergebnis = list(verworfen(erwartet_tupel))
     assert ergebnis == erwartet_drop, f"list(verworfen({erwartet_tupel!r}))\n  ergibt   {ergebnis!r}\n  erwartet {erwartet_drop!r}"
-    anzahl = zufall.randint(0, 5)
-    erwartet_absender = [paket[1] for paket in erwartet_drop[:anzahl]]
+
+# Viele zufällige Protokolle: erste_angreifer
+for zeilen, anzahl in faelle:
+    erwartet_absender = [paket[1] for paket in vergleich_tupel(zeilen) if paket[0] == "DROP"][:anzahl]
     ergebnis = erste_angreifer(iter(zeilen), anzahl)
     assert ergebnis == erwartet_absender, f"erste_angreifer({zeilen!r}, {anzahl}) ergibt {ergebnis!r}, erwartet war {erwartet_absender!r}."
 
