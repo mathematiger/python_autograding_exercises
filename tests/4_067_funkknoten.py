@@ -90,21 +90,36 @@ assert stimmt, text
 stimmt, text = meldung(messung, "knoten=K0042\ttemp=0.25C\tfeuchte=0%", {"knoten": "K0042", "temp": 0.25, "feuchte": 0})
 assert stimmt, text
 
+GUELTIGE_ZEILE = "knoten=K1 temp=20C feuchte=50%"
+
+
+def liefert_dicts():
+    """True, wenn messung für eine gültige Zeile ein Dictionary liefert (sonst zählt ein None-Test nicht)."""
+    return isinstance(wert_von(messung, GUELTIGE_ZEILE), dict)
+
+
+def ohne_dict_hinweis():
+    """Erklärt, warum ein None-Test noch nicht zählt, oder gibt einen leeren Text zurück."""
+    if liefert_dicts():
+        return ""
+    return f"\nmessung gibt für die gültige Zeile {GUELTIGE_ZEILE!r} kein Dictionary zurück; None allein reicht noch nicht."
+
+
 # messung: fehlende Angabe ergibt None
 stimmt, text = meldung(messung, "[09:35:13] knoten=K17 temp=?C", None, "\nTipp: re.search gibt None zurück, wenn nichts passt.")
-assert stimmt, text
+assert stimmt and liefert_dicts(), text + ohne_dict_hinweis()
 
 # messung: ohne Leerzeichen zwischen den Angaben ergibt None
 stimmt, text = meldung(messung, "knoten=K1temp=20C feuchte=50%", None)
-assert stimmt, text
+assert stimmt and liefert_dicts(), text + ohne_dict_hinweis()
 
 # messung: Feuchte mit vier Ziffern ergibt None
 stimmt, text = meldung(messung, "knoten=K1 temp=20C feuchte=1000%", None, "\nTipp: Die Feuchte hat höchstens drei Ziffern: \\d{1,3}.")
-assert stimmt, text
+assert stimmt and liefert_dicts(), text + ohne_dict_hinweis()
 
 # messung: ein anderes Zeichen statt des Punkts ergibt None
 stimmt, text = meldung(messung, "knoten=K1 temp=20x5C feuchte=50%", None, "\nTipp: \\. ist ein echter Punkt, . dagegen jedes Zeichen.")
-assert stimmt, text
+assert stimmt and liefert_dicts(), text + ohne_dict_hinweis()
 
 # fehler: das Beispiel
 stimmt, text = meldung(

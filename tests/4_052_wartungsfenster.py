@@ -9,9 +9,15 @@ class Testfehler(Exception):
 
 
 def im_block(manager, block):
-    """Führt block(wert) im with-Block aus; gibt ("ok", Ergebnis) zurück oder beschreibt die Ausnahme."""
+    """Führt block(wert) im with-Block aus; gibt ("ok", Ergebnis) zurück oder beschreibt die Ausnahme.
+
+    Merkt sich in block_lief, ob der with-Block überhaupt betreten wurde.
+    """
+    global block_lief
+    block_lief = False
     try:
         with manager as wert:
+            block_lief = True
             ergebnis = block(wert)
     except Testfehler as fehler:
         return ("weitergeflogen", str(fehler))
@@ -34,13 +40,19 @@ def neues_ticket(nummer=4711, bearbeiter=None):
 statusseite = {"VPN": "in Betrieb"}
 protokoll = []
 ergebnis = im_block(wartung(statusseite, "VPN", protokoll), lambda wert: (wert, statusseite["VPN"]))
-assert ergebnis == ("ok", (None, "Wartung")), (
+assert ergebnis[0] == "ok" and ergebnis[1][1] == "Wartung", (
     f"Im with-Block von wartung ergibt (as, statusseite['VPN']) {ergebnis!r}, erwartet war ('ok', (None, 'Wartung')).\n"
-    "Tipp: Setzen Sie den Status vor dem yield; ein yield ohne Wert liefert None."
+    "Tipp: Setzen Sie den Status vor dem yield."
+)
+
+# wartung im Beispiel: as bekommt None
+assert ergebnis[0] == "ok" and ergebnis[1][0] is None, (
+    f"Im with-Block von wartung ergibt (as, statusseite['VPN']) {ergebnis!r}, erwartet war ('ok', (None, 'Wartung')).\n"
+    "Tipp: Ein yield ohne Wert liefert None."
 )
 
 # wartung im Beispiel: danach steht wieder der alte Status da
-assert statusseite == {"VPN": "in Betrieb"}, (
+assert block_lief and statusseite == {"VPN": "in Betrieb"}, (
     f"Nach dem with-Block ist statusseite {statusseite!r}, erwartet war {{'VPN': 'in Betrieb'}}.\n"
     "Tipp: Merken Sie sich den alten Status vor dem yield und setzen Sie ihn danach zurück."
 )
@@ -63,7 +75,7 @@ assert protokoll[2:] == [("beginn", "E-Mail"), ("ende", "E-Mail")], f"protokoll 
 # wartung: ein Dienst, der vorher fehlte, wird danach wieder entfernt
 statusseite = {"VPN": "in Betrieb"}
 im_block(wartung(statusseite, "Drucker", []), lambda _: None)
-assert statusseite == {"VPN": "in Betrieb"}, (
+assert block_lief and statusseite == {"VPN": "in Betrieb"}, (
     f"Nach einer Wartung des vorher fehlenden Diensts Drucker ist statusseite {statusseite!r}, erwartet war {{'VPN': 'in Betrieb'}}.\n"
     "Tipp: Merken Sie sich mit in, ob der Dienst vorher da war."
 )
@@ -72,7 +84,7 @@ assert statusseite == {"VPN": "in Betrieb"}, (
 statusseite = {"VPN": "in Betrieb"}
 protokoll = []
 ergebnis = im_block(wartung(statusseite, "VPN", protokoll), scheitert)
-assert statusseite == {"VPN": "in Betrieb"}, (
+assert block_lief and statusseite == {"VPN": "in Betrieb"}, (
     f"Nach einer Ausnahme im Block ist statusseite {statusseite!r}, erwartet war {{'VPN': 'in Betrieb'}}.\n"
     "Tipp: Schreiben Sie yield in ein try und stellen Sie den Status in finally wieder her."
 )
@@ -92,7 +104,7 @@ assert ergebnis == ("weitergeflogen", "Update fehlgeschlagen"), (
 # wartung: ein vorher fehlender Dienst wird auch nach einer Ausnahme entfernt
 statusseite = {}
 im_block(wartung(statusseite, "WLAN", []), scheitert)
-assert statusseite == {}, f"Nach einer abgebrochenen Wartung des vorher fehlenden Diensts WLAN ist statusseite {statusseite!r}, erwartet war {{}}."
+assert block_lief and statusseite == {}, f"Nach einer abgebrochenen Wartung des vorher fehlenden Diensts WLAN ist statusseite {statusseite!r}, erwartet war {{}}."
 
 # wartung verschachtelt: zwei Dienste zugleich
 statusseite = {"VPN": "in Betrieb", "E-Mail": "in Betrieb"}
@@ -118,7 +130,7 @@ assert ergebnis == ("ok", (True, "Kim")), (
 )
 
 # bearbeitung im Beispiel: danach ist das Ticket wieder frei
-assert ticket["bearbeiter"] is None and ticket["notizen"] == [], (
+assert block_lief and ticket["bearbeiter"] is None and ticket["notizen"] == [], (
     f"Nach dem with-Block ist das Ticket {ticket!r}, erwartet war bearbeiter None und keine Notiz."
 )
 
@@ -141,7 +153,7 @@ assert ergebnis[0] == "RuntimeError", (
 assert "Kim" in str(ergebnis[1]), f"Die Meldung des RuntimeError ist {ergebnis[1]!r}; erwartet war eine Meldung, die Kim nennt."
 
 # bearbeitung: beim RuntimeError bleibt das Ticket unverändert
-assert ticket == neues_ticket(bearbeiter="Kim"), (
+assert ergebnis[0] == "RuntimeError" and ticket == neues_ticket(bearbeiter="Kim"), (
     f"Das Ticket ist danach {ticket!r}; erwartet war es unverändert mit bearbeiter 'Kim'.\n"
     "Tipp: Lösen Sie den Fehler vor dem try aus, sonst gibt finally das Ticket frei."
 )

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_064_bauplan.py - nicht von Hand ändern.
 # vorlage-hash: 1375008d864f3cb1
-# text-hash: beb8ebc54203ec4f
+# text-hash: d24ce4821c2f9117
 # thema: algorithmen
 # inhalt: Topologische Sortierung (Kahn)
 
@@ -210,32 +210,48 @@ assert len(zeilen) == 3 and vergleichbar(zeilen[1]) == vergleichbar(str(erwartet
     "['bericht', 'kasse', 'lager']"
 ), f"Ihr Programm gibt aus:\n{AUSGABE}\nerwartet waren Bauplan, Stufen und ['bericht', 'kasse', 'lager']."
 
-# Viele zufällige Graphen ohne Ring
+# Viele zufällige Graphen ohne Ring: bauplan
 zufall = Zufall(4064)
 for _ in range(200):
     graph = zufallsgraph(zufall, zufall.randint(1, 9), zufall.randint(0, 15), False)
     fehler = plan_fehler(aufruf(bauplan, graph), graph)
     assert fehler is None, f"Für {graph}:\n{fehler}"
+
+# Viele zufällige Graphen ohne Ring: stufen
+zufall = Zufall(4065)
+for _ in range(200):
+    graph = zufallsgraph(zufall, zufall.randint(1, 9), zufall.randint(0, 15), False)
     ergebnis = aufruf(stufen, graph)
     assert ergebnis == erwartete_stufen(graph), f"stufen({graph}) ergibt {ergebnis!r}, erwartet war {erwartete_stufen(graph)}."
 
-# Viele zufällige Graphen, oft mit Ring
-for _ in range(200):
-    graph = zufallsgraph(zufall, zufall.randint(1, 7), zufall.randint(0, 8), True)
-    betroffen = ohne_platz(graph)
-    for funktion in [bauplan, stufen]:
+
+def pruefe_ringe(funktion, zufall):
+    """Prüft funktion an 200 zufälligen Graphen, oft mit Ring; gibt None oder die erste Abweichung zurück."""
+    for _ in range(200):
+        graph = zufallsgraph(zufall, zufall.randint(1, 7), zufall.randint(0, 8), True)
+        betroffen = ohne_platz(graph)
         fehler = fehler_von(funktion, graph)
-        if betroffen:
-            assert isinstance(fehler, ZyklusFehler) and fehler.module == betroffen, (
-                f"{funktion.__name__}({graph}) löst {fehler!r} aus, erwartet war ein ZyklusFehler mit module {betroffen}."
-            )
-        else:
-            assert fehler is None, f"{funktion.__name__}({graph}) löst {fehler!r} aus, obwohl es keinen Ring gibt."
+        if betroffen and not (isinstance(fehler, ZyklusFehler) and fehler.module == betroffen):
+            return f"{funktion.__name__}({graph}) löst {fehler!r} aus, erwartet war ein ZyklusFehler mit module {betroffen}."
+        if not betroffen and fehler is not None:
+            return f"{funktion.__name__}({graph}) löst {fehler!r} aus, obwohl es keinen Ring gibt."
+    return None
+
+
+# Viele zufällige Graphen, oft mit Ring: bauplan
+abweichung = pruefe_ringe(bauplan, Zufall(4066))
+assert abweichung is None, abweichung
+
+# Viele zufällige Graphen, oft mit Ring: stufen
+abweichung = pruefe_ringe(stufen, Zufall(4067))
+assert abweichung is None, abweichung
 
 # Obere Grenze: 10 000 Module und 50 000 Abhängigkeiten
 graph = zufallsgraph(zufall, 10000, 50000, False)
 fehler = plan_fehler(aufruf(bauplan, graph), graph)
 assert fehler is None, "Bei 10 000 Modulen stimmt der Bauplan nicht: " + fehler[:300]
+
+# Obere Grenze: stufen bei 10 000 Modulen
 ergebnis = aufruf(stufen, graph)
 assert isinstance(ergebnis, list) and sum(len(stufe) for stufe in ergebnis) == 10000, "Bei 10 000 Modulen stimmen die Stufen nicht."
 
@@ -243,9 +259,11 @@ assert isinstance(ergebnis, list) and sum(len(stufe) for stufe in ergebnis) == 1
 kette = {f"k{nummer}": [f"k{nummer - 1}"] for nummer in range(1999, 0, -1)}
 kette["k0"] = []
 try:
-    _, schritte = zaehle_schritte(bauplan, kette)
+    plan, schritte = zaehle_schritte(bauplan, kette)
 except Exception as fehler:
-    schritte = f"(Abbruch: {type(fehler).__name__}: {fehler})"
+    plan, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
+if plan_fehler(plan, kette) is not None:
+    schritte = "(kein gültiger Bauplan für die Kette)"
 assert isinstance(schritte, int) and schritte <= 30 * 4000, (
     f"Für eine Kette aus 2000 Modulen braucht bauplan {schritte} Schritte, erlaubt sind 30 · (2000 + 1999) ≈ 120000.\n"
     "Tipp: Suchen Sie nicht in jeder Runde alle Module nach einem fertigen ab; senken Sie Zähler und nutzen Sie eine deque."
@@ -253,9 +271,11 @@ assert isinstance(schritte, int) and schritte <= 30 * 4000, (
 
 # Laufzeit: stufen bei derselben Kette
 try:
-    _, schritte = zaehle_schritte(stufen, kette)
+    ergebnis, schritte = zaehle_schritte(stufen, kette)
 except Exception as fehler:
-    schritte = f"(Abbruch: {type(fehler).__name__}: {fehler})"
+    ergebnis, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
+if ergebnis != [[f"k{nummer}"] for nummer in range(2000)]:
+    schritte = "(keine richtigen Stufen für die Kette)"
 assert isinstance(schritte, int) and schritte <= 30 * 4000, (
     f"Für eine Kette aus 2000 Modulen braucht stufen {schritte} Schritte, erlaubt sind etwa 120000."
 )

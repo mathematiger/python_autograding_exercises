@@ -53,9 +53,11 @@ def lesezugriffe(wartend):
     """Ruft bis_mehr mit einer Zaehlliste auf; liefert die Zahl der Lesezugriffe oder den Fehler als Text."""
     liste = Zaehlliste(wartend)
     try:
-        bis_mehr(liste)
+        ergebnis = bis_mehr(liste)
     except Exception as fehler:
         return f"(Abbruch: {type(fehler).__name__}: {fehler})"
+    if not isinstance(ergebnis, list) or len(ergebnis) != len(wartend):
+        return f"(kein Ergebnis: bis_mehr gibt keine Liste mit {len(wartend)} Abständen zurück)"
     return liste.lesezugriffe
 
 
@@ -84,10 +86,10 @@ assert stimmt, text
 # Die Liste wartend bleibt unverändert
 wartend = list(BEISPIEL)
 try:
-    bis_mehr(wartend)
-except Exception:
-    pass
-assert wartend == BEISPIEL, f"Nach bis_mehr(wartend) ist wartend {wartend}, erwartet war die unveränderte Liste {BEISPIEL}."
+    ergebnis = bis_mehr(wartend)
+except Exception as fehler:
+    ergebnis = f"{type(fehler).__name__}: {fehler}"
+assert isinstance(ergebnis, list) and wartend == BEISPIEL, f"Nach bis_mehr(wartend) ist wartend {wartend}, erwartet war die unveränderte Liste {BEISPIEL}."
 
 # Randfall: leeres Protokoll
 stimmt, text = pruefe([])

@@ -47,8 +47,8 @@ try:
     fehlerart = "keine Ausnahme"
 except Exception as fehler:
     fehlerart = type(fehler).__name__
-assert fehlerart == "AttributeError", (
-    f"db.watt = 999 ergibt {fehlerart}, erwartet war AttributeError: ein benanntes Tupel ist unveränderlich."
+assert isinstance(db, tuple) and fehlerart == "AttributeError", (
+    f"db.watt = 999 ergibt {fehlerart} (db ist {db!r}), erwartet war AttributeError: ein benanntes Tupel ist unveränderlich."
 )
 
 # Stromkreis mit Standardspannung 230

@@ -77,7 +77,8 @@ Fabrik, die selbst ein defaultdict baut:
 Vorsicht: Schon das Lesen eines fehlenden Schlüssels legt ihn an. Nach
 print(gruppen["Vertrieb"]) gibt es die Gruppe "Vertrieb" mit einer
 leeren Liste, und ein Tippfehler fällt nie auf. Nur
-schluessel in gruppen und gruppen.get(schluessel) fragen, ohne anzulegen. Darum gibt man nach außen meist ein gewöhnliches Dictionary
+schluessel in gruppen und gruppen.get(schluessel) fragen, ohne
+anzulegen. Darum gibt man nach außen meist ein gewöhnliches Dictionary
 zurück: dict(gruppen) kopiert die Einträge in ein dict, bei zwei Ebenen
 muss man auch jedes innere umwandeln.
 """

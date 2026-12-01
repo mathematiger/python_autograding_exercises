@@ -86,6 +86,9 @@ Aufgabe 4_054 entsteht so eine Kette ohne eine einzige Schleife:
 
     df.assign(name=lambda d: d["name"].str.strip().str.lower())
 
+Nach dem Filtern mit einer Maske nummeriert reset_index(drop=True) die
+Zeilen wieder mit 0, 1, 2, … (Aufgabe 4_054).
+
 Die .str-Methoden sind kürzer und lesbarer als apply mit einer eigenen
 Funktion (schneller sind sie bei Texten kaum, denn auch sie gehen Zelle
 für Zelle durch), und sie überspringen fehlende Werte, statt mit einem

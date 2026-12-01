@@ -34,11 +34,12 @@ class Testsitzung:
 class Testnetz:
     """Ein Verwaltungsnetz für die Tests: zählt Verbindungsversuche und offene Sitzungen."""
 
-    def __init__(self, switches, nicht_erreichbar=(), abgelehnt=()):
-        """switches: host → {befehl: antwort}; nicht_erreichbar: TimeoutError; abgelehnt: ConnectionRefusedError."""
+    def __init__(self, switches, nicht_erreichbar=(), abgelehnt=(), getrennt=()):
+        """switches: host → {befehl: antwort}; nicht_erreichbar: TimeoutError; abgelehnt: ConnectionRefusedError; getrennt: ConnectionResetError."""
         self.switches = switches
         self.nicht_erreichbar = set(nicht_erreichbar)
         self.abgelehnt = set(abgelehnt)
+        self.getrennt = set(getrennt)
         self.offene = []
         self.versuche = []
         self.sitzungen = []
@@ -50,6 +51,8 @@ class Testnetz:
             raise TimeoutError(f"{host} antwortet nicht")
         if host in self.abgelehnt:
             raise ConnectionRefusedError(f"{host} lehnt ab")
+        if host in self.getrennt:
+            raise ConnectionResetError(f"{host} hat die Verbindung getrennt")
         sitzung = Testsitzung(self, host)
         self.sitzungen.append(sitzung)
         return sitzung
@@ -82,7 +85,7 @@ assert ergebnis == "IOS 15.2", (
 )
 
 # mit_sitzung im Beispiel: danach ist die Sitzung geschlossen
-assert netz.offene == [], (
+assert len(netz.sitzungen) == 1 and netz.offene == [], (
     f"Nach mit_sitzung sind noch {netz.offene} offen (close-Aufrufe: {[s.geschlossen for s in netz.sitzungen]}), erwartet war keine offene Sitzung.\n"
     "Tipp: with closing(netz.verbinde(host)) as sitzung: ruft am Ende sitzung.close() auf."
 )
@@ -100,7 +103,7 @@ assert ergebnis is True, f"Die Aktion bekommt {ergebnis!r}; erwartet war, dass s
 # mit_sitzung: nach einer Ausnahme in der Aktion ist die Sitzung geschlossen
 netz = beispielnetz()
 ergebnis = wert_von(lambda: mit_sitzung(netz, "sw-1", wirf))
-assert netz.offene == [], (
+assert len(netz.sitzungen) == 1 and netz.offene == [], (
     f"Nach einer Ausnahme in der Aktion ist noch {netz.offene} offen.\n"
     "Tipp: closing schließt die Sitzung auch dann, wenn im with-Block eine Ausnahme fliegt."
 )
@@ -140,6 +143,14 @@ ergebnis = wert_von(lambda: befrage_alle(netz, ["a", "b", "c"], "x"))
 assert ergebnis == {"a": "1", "c": "3"}, (
     f"befrage_alle mit einem Switch, der die Anmeldung ablehnt, ergibt {ergebnis!r}, erwartet war {{'a': '1', 'c': '3'}}.\n"
     "Tipp: ConnectionRefusedError ist eine Unterart von ConnectionError."
+)
+
+# befrage_alle: auch eine andere Art von ConnectionError (ConnectionResetError) wird übersprungen
+netz = Testnetz({"a": {"x": "1"}, "c": {"x": "3"}}, getrennt=["b"])
+ergebnis = wert_von(lambda: befrage_alle(netz, ["a", "b", "c"], "x"))
+assert ergebnis == {"a": "1", "c": "3"}, (
+    f"befrage_alle mit einem Switch, der die Verbindung trennt (ConnectionResetError), ergibt {ergebnis!r}, erwartet war {{'a': '1', 'c': '3'}}.\n"
+    "Tipp: suppress(TimeoutError, ConnectionError) fängt alle Unterarten von ConnectionError."
 )
 
 # befrage_alle: nach einem nicht erreichbaren Switch geht es weiter
@@ -203,10 +214,25 @@ netz = Testnetz({"a": {"x": "1"}, "b": {"x": "2"}})
 ergebnis = wert_von(lambda: erster_erreichbarer(netz, ["b", "a"], "x"))
 assert ergebnis == ("b", "2"), f"erster_erreichbarer(netz, ['b', 'a'], 'x') ergibt {ergebnis!r}, erwartet war ('b', '2')."
 
-# erster_erreichbarer: keiner erreichbar oder keine Hosts
+# erster_erreichbarer: ein Switch, der die Verbindung trennt, wird übersprungen
+netz = Testnetz({"b": {"x": "2"}}, getrennt=["a"])
+ergebnis = wert_von(lambda: erster_erreichbarer(netz, ["a", "b"], "x"))
+assert ergebnis == ("b", "2"), (
+    f"erster_erreichbarer, wenn a die Verbindung trennt (ConnectionResetError), ergibt {ergebnis!r}, erwartet war ('b', '2').\n"
+    "Tipp: suppress(TimeoutError, ConnectionError) fängt alle Unterarten von ConnectionError."
+)
+
+# erster_erreichbarer: keiner erreichbar
 netz = Testnetz({}, nicht_erreichbar=["a"], abgelehnt=["b"])
-ergebnis = wert_von(lambda: [erster_erreichbarer(netz, ["a", "b"], "x"), erster_erreichbarer(netz, [], "x")])
-assert ergebnis == [None, None], f"erster_erreichbarer ohne erreichbaren Switch ergibt {ergebnis!r}, erwartet war jeweils None."
+ergebnis = wert_von(lambda: erster_erreichbarer(netz, ["a", "b"], "x"))
+assert ergebnis is None and netz.versuche == ["a", "b"], (
+    f"erster_erreichbarer ohne erreichbaren Switch ergibt {ergebnis!r} nach Versuchen bei {netz.versuche}, erwartet war None nach Versuchen bei ['a', 'b']."
+)
+
+# erster_erreichbarer: keine Hosts
+netz = Testnetz({})
+ergebnis = wert_von(lambda: erster_erreichbarer(netz, [], "x"))
+assert ergebnis is None, f"erster_erreichbarer(netz, [], 'x') ergibt {ergebnis!r}, erwartet war None."
 
 # Die Ausgabe des Programms
 erwartet = "IOS 15.2\n{'sw-1': 'IOS 15.2', 'sw-3': 'IOS 16.9'}\n('sw-3', 'IOS 16.9')\nset()"

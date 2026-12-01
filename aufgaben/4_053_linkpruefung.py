@@ -68,7 +68,9 @@ Iterator (Aufgabe 3_020); erst beim Durchlaufen wartet man auf die
 einzelnen Ergebnisse. Löst ein Aufruf eine Ausnahme aus, fliegt sie
 genau dann, wenn man sein Ergebnis abholt, und die übrigen Ergebnisse
 sind verloren. Darum fängt man erwartbare Fehler in der Funktion selbst
-ab, die man an map gibt. Braucht die Funktion ein festes zusätzliches
+ab, die man an map gibt. Den Namen der Klasse einer gefangenen Ausnahme
+liefert type(fehler).__name__ als Text, etwa "TimeoutError" für einen
+TimeoutError. Braucht die Funktion ein festes zusätzliches
 Argument, hilft functools.partial (Aufgabe 4_028) oder ein lambda. Der
 with-Block wartet am Ende, bis alle Threads fertig sind, und gibt sie
 frei (Kontextmanager, Aufgabe 4_051).

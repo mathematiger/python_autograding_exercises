@@ -163,8 +163,8 @@ assert isinstance(ergebnis, tuple) and tuple(als_dict(teil) for teil in ergebnis
 # veraenderung lässt beide Counter unverändert
 vorher = Counter({"label": 3, "kontrast": 2})
 nachher = Counter({"label": 1, "alt-text": 4})
-wert_von(veraenderung, vorher, nachher)
-assert dict(vorher) == {"label": 3, "kontrast": 2} and dict(nachher) == {"label": 1, "alt-text": 4}, (
+ergebnis = wert_von(veraenderung, vorher, nachher)
+assert isinstance(ergebnis, tuple) and dict(vorher) == {"label": 3, "kontrast": 2} and dict(nachher) == {"label": 1, "alt-text": 4}, (
     f"Nach veraenderung sind vorher {vorher!r} und nachher {nachher!r}, sie sollten unverändert sein.\n"
     "Tipp: subtract ändert den Counter selbst; der Operator - gibt einen neuen zurück."
 )
@@ -190,23 +190,33 @@ assert isinstance(ergebnis, Counter) and als_dict(ergebnis) == {}, meldung(
 
 # gesamt lässt die übergebenen Counter unverändert
 zaehlungen = [Counter({"label": 2}), Counter({"label": 1})]
-wert_von(gesamt, zaehlungen)
-assert [dict(zaehlung) for zaehlung in zaehlungen] == [{"label": 2}, {"label": 1}], (
+ergebnis = wert_von(gesamt, zaehlungen)
+assert isinstance(ergebnis, Counter) and [dict(zaehlung) for zaehlung in zaehlungen] == [{"label": 2}, {"label": 1}], (
     f"Nach gesamt ist die Liste {zaehlungen!r}, die Counter sollten unverändert sein.\n"
     "Tipp: update ändert den ersten Counter; beginnen Sie mit einem neuen."
 )
 
-# Viele zufällige Prüfläufe
-zufall = Zufall(4059)
 regeln = ["alt-text", "label", "kontrast", "fokus", "sprache", "ueberschrift"]
 seiten = ["/start", "/antrag", "/termine", "/hilfe"]
+
+# Viele zufällige Prüfläufe: je_regel
+zufall = Zufall(4059)
+for _ in range(200):
+    befunde = [(zufall.choice(seiten), zufall.choice(regeln)) for _ in range(zufall.randint(0, 15))]
+    ergebnis = wert_von(je_regel, befunde)
+    assert als_dict(ergebnis) == vergleich_je_regel(befunde), meldung(f"je_regel({befunde})", ergebnis, vergleich_je_regel(befunde))
+
+# Viele zufällige Prüfläufe: dringendste
+zufall = Zufall(4060)
 for _ in range(200):
     befunde = [(zufall.choice(seiten), zufall.choice(regeln)) for _ in range(zufall.randint(0, 15))]
     n = zufall.randint(0, 7)
-    ergebnis = wert_von(je_regel, befunde)
-    assert als_dict(ergebnis) == vergleich_je_regel(befunde), meldung(f"je_regel({befunde})", ergebnis, vergleich_je_regel(befunde))
     ergebnis = wert_von(dringendste, befunde, n)
     assert ergebnis == vergleich_dringendste(befunde, n), meldung(f"dringendste({befunde}, {n})", ergebnis, vergleich_dringendste(befunde, n))
+
+# Viele zufällige Prüfläufe: veraenderung
+zufall = Zufall(4061)
+for _ in range(200):
     vorher = Counter({regel: zufall.randint(1, 5) for regel in zufall.sample(regeln, zufall.randint(0, 6))})
     nachher = Counter({regel: zufall.randint(1, 5) for regel in zufall.sample(regeln, zufall.randint(0, 6))})
     ergebnis = wert_von(veraenderung, Counter(vorher), Counter(nachher))
@@ -214,6 +224,10 @@ for _ in range(200):
     assert isinstance(ergebnis, tuple) and tuple(als_dict(teil) for teil in ergebnis) == erwartet, meldung(
         f"veraenderung({vorher!r}, {nachher!r})", ergebnis, erwartet
     )
+
+# Viele zufällige Prüfläufe: gesamt
+zufall = Zufall(4062)
+for _ in range(200):
     zaehlungen = [Counter({regel: zufall.randint(1, 9) for regel in zufall.sample(regeln, 2)}) for _ in range(zufall.randint(0, 5))]
     ergebnis = wert_von(gesamt, [Counter(zaehlung) for zaehlung in zaehlungen])
     assert als_dict(ergebnis) == vergleich_gesamt(zaehlungen), meldung(f"gesamt({zaehlungen!r})", ergebnis, vergleich_gesamt(zaehlungen))

@@ -78,6 +78,7 @@ enthält die Bytes, die nicht passten.
     fehler.__cause__              # die mit from angegebene Ursache oder None
     fehler.__context__            # die Ausnahme, in deren except die neue entstand, oder None
     fehler.__suppress_context__   # True nach from None (und nach jedem from)
+    type(fehler).__name__         # der Name der Klasse als Text, etwa "KeyError"
 
 bytes kennen Sie aus Aufgabe 4_024. bytes.fromhex("6869") macht aus den
 Hex-Ziffern die Bytes b"hi", und .decode("utf-8") macht daraus den Text

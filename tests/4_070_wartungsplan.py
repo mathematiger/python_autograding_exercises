@@ -1,10 +1,11 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_070_wartungsplan.py - nicht von Hand ändern.
 # vorlage-hash: ab0119c3219240c7
-# text-hash: 72a716edef6fe518
+# text-hash: 62f299eac2c925c7
 # thema: texte_zahlen
 # inhalt: json: eigene Objekte speichern
 
 import os
+import shutil
 import tempfile
 
 USV = Wartung("USV Serverraum", 180, {"Kaya", "Berg"}, Status.GEPLANT)
@@ -177,13 +178,13 @@ assert "Klimagerät Büro 2" in text, (
 )
 
 # speichern: eingerückt mit zwei Leerzeichen
-erwartet = json.dumps(gelesen, ensure_ascii=False, indent=2)
+erwartet = json.dumps(gelesen, ensure_ascii="\\u" in text, indent=2)  # Umlaute prüft der Test davor
 assert text.strip() == erwartet, f"In der Datei steht\n{kurz(text)}\nerwartet war (mit indent=2)\n{kurz(erwartet)}"
 
 # speichern verändert den Plan nicht
 plan = kopie(PLAN)
 wert_von(lambda: speichern(plan, datei("unveraendert.json")))
-assert plan == PLAN, f"Nach speichern ist plan {kurz(plan)}; er sollte unverändert bleiben."
+assert os.path.exists(datei("unveraendert.json")) and plan == PLAN, f"Nach speichern ist plan {kurz(plan)}; er sollte unverändert bleiben."
 
 # speichern und laden: ein Plan ohne Wartungen
 ergebnis = hin_und_zurueck({"stand": "2026-12-01", "wartungen": []}, "leer.json")
@@ -215,3 +216,6 @@ for nummer in range(150):
 plan = {"stand": "2026-11-23", "wartungen": [zufallswartung(zufall) for _ in range(1000)]}
 ergebnis = hin_und_zurueck(plan, "gross.json")
 assert ergebnis == plan, "Ein Plan mit 1000 Wartungen kommt nicht unverändert zurück."
+
+# Aufräumen: den Ordner für die Testdateien wieder löschen
+shutil.rmtree(ORDNER, ignore_errors=True)

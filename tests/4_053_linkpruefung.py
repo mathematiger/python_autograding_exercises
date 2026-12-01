@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_053_linkpruefung.py - nicht von Hand ändern.
 # vorlage-hash: 507faf6cd81633de
-# text-hash: 1f73aeed84cf1e15
+# text-hash: 92d6c768116892dc
 # thema: nebenlaeufigkeit
 # inhalt: ThreadPoolExecutor.map
 

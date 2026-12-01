@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_054_kontrastpruefung.py - nicht von Hand ändern.
 # vorlage-hash: cf731580d478e790
-# text-hash: 7979013da9030ed4
+# text-hash: 84c5596dde9ee651
 # thema: datenanalyse
 # inhalt: assign, query, Method Chaining
 
@@ -106,7 +106,7 @@ assert isinstance(ergebnis, pd.DataFrame) and list(ergebnis.columns) == SPALTEN 
 )
 
 # mit_kontrast verändert die übergebene Tabelle nicht
-assert df.equals(tabelle(BEISPIEL)), (
+assert isinstance(ergebnis, pd.DataFrame) and df.equals(tabelle(BEISPIEL)), (
     "mit_kontrast hat den übergebenen DataFrame verändert.\nTipp: assign gibt eine neue Tabelle zurück; df['kontrast'] = … ändert df selbst."
 )
 
@@ -139,8 +139,8 @@ assert isinstance(ergebnis, pd.DataFrame) and "kontrast" in ergebnis, (
 
 # mit_mindestwert verändert die übergebene Tabelle nicht
 df = tabelle(BEISPIEL)
-ergebnis_von(lambda: mit_mindestwert(df))
-assert df.equals(tabelle(BEISPIEL)), "mit_mindestwert hat den übergebenen DataFrame verändert."
+ergebnis = ergebnis_von(lambda: mit_mindestwert(df))
+assert isinstance(ergebnis, pd.DataFrame) and df.equals(tabelle(BEISPIEL)), "mit_mindestwert hat den übergebenen DataFrame verändert (oder gibt keinen DataFrame zurück)."
 
 # verstoesse im Beispiel: die richtigen Elemente
 ergebnis = zeilen(ergebnis_von(lambda: verstoesse(tabelle(BEISPIEL))))
@@ -193,6 +193,14 @@ assert ergebnis == [], (
     "Tipp: Vergleichen Sie den gerundeten Kontrast mit <, nicht <=."
 )
 
+# verstoesse: verglichen wird der gerundete Kontrast (4.4968 wird 4.5)
+fast = {"seite": "Profil", "element": "Fast", "vorne": 1.0, "hinten": 0.1835, "pt": 12, "fett": False}
+ergebnis = zeilen(ergebnis_von(lambda: verstoesse(tabelle([fast]))))
+assert ergebnis == [], (
+    f"Ein Element mit Kontrast 4.4968, gerundet 4.5, ergibt in verstoesse {ergebnis!r}, erwartet war [].\n"
+    "Tipp: Vergleichen Sie den gerundeten Kontrast aus mit_kontrast, nicht den ungerundeten."
+)
+
 # verstoesse: Schrift heller als Hintergrund und umgekehrt ergeben denselben Kontrast
 gedreht = [dict(zeile, vorne=zeile["hinten"], hinten=zeile["vorne"]) for zeile in BEISPIEL]
 ergebnis = zeilen(ergebnis_von(lambda: verstoesse(tabelle(gedreht))))
@@ -206,8 +214,8 @@ assert isinstance(ergebnis, pd.DataFrame) and len(ergebnis) == 0 and list(ergebn
 
 # verstoesse verändert die übergebene Tabelle nicht
 df = tabelle(BEISPIEL)
-ergebnis_von(lambda: verstoesse(df))
-assert df.equals(tabelle(BEISPIEL)), "verstoesse hat den übergebenen DataFrame verändert."
+ergebnis = ergebnis_von(lambda: verstoesse(df))
+assert isinstance(ergebnis, pd.DataFrame) and df.equals(tabelle(BEISPIEL)), "verstoesse hat den übergebenen DataFrame verändert (oder gibt keinen DataFrame zurück)."
 
 # knapp im Beispiel
 ergebnis = zeilen(ergebnis_von(lambda: knapp(tabelle(BEISPIEL), 1.0)))
@@ -234,6 +242,14 @@ gleichstand = [
 ergebnis = zeilen(ergebnis_von(lambda: knapp(tabelle(gleichstand), 1.0)))
 assert gleich(ergebnis, erwartet_knapp(gleichstand, 1.0)), (
     f"knapp ergibt {ergebnis!r}, erwartet war {erwartet_knapp(gleichstand, 1.0)}.\nTipp: sort_values(['kontrast', 'element'])"
+)
+
+# knapp: verglichen wird der gerundete Kontrast (4.4968 wird 4.5)
+ergebnis = zeilen(ergebnis_von(lambda: knapp(tabelle([fast]), 0.5)))
+erwartet = [{"seite": "Profil", "element": "Fast", "kontrast": 4.5, "mindest": 4.5}]
+assert gleich(ergebnis, erwartet), (
+    f"knapp(..., 0.5) ergibt für ein Element mit Kontrast 4.4968, gerundet 4.5, {ergebnis!r}, erwartet war {erwartet}.\n"
+    "Tipp: Vergleichen Sie den gerundeten Kontrast aus mit_kontrast, nicht den ungerundeten."
 )
 
 # knapp mit Abstand 0 findet nichts

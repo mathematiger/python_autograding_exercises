@@ -86,7 +86,10 @@ holt man mit @ hinein: query("preis < @grenze"). Das ist kürzer und
 lesbarer als df[(df["a"] > 1) & (df["b"] < 2)] mit Masken (Aufgabe
 3_041). Die runden Klammern um die ganze Kette erlauben einen
 Zeilenumbruch vor jedem Punkt. Für die hellere von zwei Spalten
-liefert df[["a", "b"]].max(axis=1) je Zeile das Maximum.
+liefert df[["a", "b"]].max(axis=1) je Zeile das Maximum. Hängt ein Wert
+je Zeile von einer Bedingung ab, übersetzt map mit einem Dictionary
+jeden Eintrag einer Spalte: d["teuer"].map({True: "A", False: "B"})
+macht aus True "A" und aus False "B".
 """
 
 import pandas as pd

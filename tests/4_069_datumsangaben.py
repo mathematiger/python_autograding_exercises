@@ -98,12 +98,13 @@ for unveraendert in ["Jahr 1/2/20265", "kurz 3/4/26"]:
     )
     assert stimmt, text
 
-# vereinheitliche: vor dem Monat beginnt ein neues Wort, sonst bleibt der Text stehen
-for unveraendert in ["Nummer 011/23/2026", "x3/4/2026"]:
-    stimmt, text = meldung(
-        vereinheitliche, unveraendert, unveraendert, "\nTipp: \\b auch am Anfang des Musters."
-    )
-    assert stimmt, text
+# vereinheitliche: steht vor dem Monat eine Ziffer, bleibt der Text stehen
+stimmt, text = meldung(vereinheitliche, "Nummer 011/23/2026", "Nummer 011/23/2026", "\nTipp: \\b auch am Anfang des Musters.")
+assert stimmt, text
+
+# vereinheitliche: steht vor dem Monat ein Buchstabe, bleibt der Text stehen
+stimmt, text = meldung(vereinheitliche, "x3/4/2026", "x3/4/2026", "\nTipp: \\b auch am Anfang des Musters.")
+assert stimmt, text
 
 # vereinheitliche: ein Text ohne Datum und der leere Text
 for unveraendert in ["Bestellung freigegeben.", ""]:
@@ -144,12 +145,17 @@ assert not fehlt, f"Ihr Code verwendet {fehlt} nicht. Die Aufgabe verlangt re.su
 erwartet = f"{NOTIZ_DEUTSCH}\n{STELLEN}"
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Notizen
+# Viele zufällige Notizen: vereinheitliche
 zufall = Zufall(4069)
 for _ in range(500):
     notiz, deutsch_erwartet, stellen = zufallstext(zufall, zufall.randint(0, 6))
     stimmt, text = meldung(vereinheitliche, notiz, deutsch_erwartet)
     assert stimmt, text
+
+# Viele zufällige Notizen: fundstellen
+zufall = Zufall(4069)
+for _ in range(500):
+    notiz, deutsch_erwartet, stellen = zufallstext(zufall, zufall.randint(0, 6))
     stimmt, text = meldung(fundstellen, notiz, stellen)
     assert stimmt, text
 

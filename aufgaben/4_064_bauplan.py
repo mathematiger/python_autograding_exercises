@@ -66,7 +66,8 @@ topologische Sortierung. Das Verfahren von Kahn findet sie so:
 2. Alle Module mit Zähler 0 in eine Warteschlange legen.
 3. Solange die Warteschlange nicht leer ist: vorn eines herausnehmen und
    an den Plan hängen; bei jedem Modul in gebraucht_von[modul], also
-   jedem, das dieses Modul braucht, den Zähler um eins senken und es hinten anstellen, sobald er 0 wird.
+   jedem, das dieses Modul braucht, den Zähler um eins senken und es
+   hinten anstellen, sobald er 0 wird.
 
     from collections import deque
 

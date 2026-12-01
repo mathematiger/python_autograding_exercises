@@ -78,7 +78,7 @@ assert type(ergebnis) is list and ergebnis == [1, 2], (
     f"verlauf() ergibt {ergebnis!r}, erwartet war die Liste [1, 2].\nTipp: list(self.letzte)."
 )
 
-# verlauf vor dem Füllen des Fensters
+# verlauf ohne Sprint
 ergebnis = aufruf(mit_sprints([], 3).verlauf)
 assert isinstance(ergebnis, (list, deque)) and list(ergebnis) == [], f"Ohne Sprints ergibt verlauf() {ergebnis!r}, erwartet war []."
 
@@ -156,33 +156,38 @@ assert isinstance(fehler, ValueError), (
 )
 
 # nach_release im Beispiel: ein Schritt vor
-ergebnis = aufruf(nach_release, list(TEAMS), 1)
+ergebnis = als_liste(aufruf(nach_release, list(TEAMS), 1))
 assert ergebnis == ["App", "Daten", "Netz", "Web"], (
     f"nach_release(teams, 1) ergibt {ergebnis!r}, erwartet war ['App', 'Daten', 'Netz', 'Web'].\n"
     "Tipp: deque(teams), dann rotate; rotate(1) dreht nach rechts, das Weiterrücken nach vorn ist rotate(-1)."
 )
 
 # nach_release im Beispiel: ein Schritt zurück
-ergebnis = aufruf(nach_release, list(TEAMS), -1)
+ergebnis = als_liste(aufruf(nach_release, list(TEAMS), -1))
 assert ergebnis == ["Netz", "Web", "App", "Daten"], f"nach_release(teams, -1) ergibt {ergebnis!r}, erwartet war ['Netz', 'Web', 'App', 'Daten']."
 
 # nach_release im Beispiel: mehr Schritte als Teams
-ergebnis = aufruf(nach_release, list(TEAMS), 6)
+ergebnis = als_liste(aufruf(nach_release, list(TEAMS), 6))
 assert ergebnis == ["Daten", "Netz", "Web", "App"], f"nach_release(teams, 6) ergibt {ergebnis!r}, erwartet war ['Daten', 'Netz', 'Web', 'App']."
 
-# nach_release gibt eine Liste zurück und lässt teams unverändert
+# nach_release gibt eine Liste zurück
 teams = list(TEAMS)
 ergebnis = aufruf(nach_release, teams, 2)
-assert type(ergebnis) is list and teams == TEAMS, (
-    f"nach_release(teams, 2) ergibt {ergebnis!r} und teams ist danach {teams}; erwartet war eine neue Liste, teams unverändert."
+assert type(ergebnis) is list, (
+    f"nach_release(teams, 2) ergibt {ergebnis!r}, erwartet war eine Liste.\nTipp: Wandeln Sie die deque am Ende mit list(...) um."
+)
+
+# nach_release lässt teams unverändert
+assert isinstance(als_liste(ergebnis), list) and teams == TEAMS, (
+    f"Nach nach_release(teams, 2) ist teams {teams} (Ergebnis {ergebnis!r}), erwartet war teams unverändert {TEAMS}."
 )
 
 # nach_release: Randfall 0 Schritte
-ergebnis = aufruf(nach_release, list(TEAMS), 0)
+ergebnis = als_liste(aufruf(nach_release, list(TEAMS), 0))
 assert ergebnis == TEAMS, f"nach_release(teams, 0) ergibt {ergebnis!r}, erwartet war {TEAMS}."
 
 # nach_release: Randfall ein einziges Team
-ergebnis = aufruf(nach_release, ["Web"], -7)
+ergebnis = als_liste(aufruf(nach_release, ["Web"], -7))
 assert ergebnis == ["Web"], f"nach_release(['Web'], -7) ergibt {ergebnis!r}, erwartet war ['Web']."
 
 # nach_release benutzt rotate
@@ -215,7 +220,7 @@ for _ in range(300):
 for _ in range(300):
     teams = [f"T{nummer}" for nummer in range(zufall.randint(1, 8))]
     schritte = zufall.randint(-20, 20)
-    ergebnis = aufruf(nach_release, list(teams), schritte)
+    ergebnis = als_liste(aufruf(nach_release, list(teams), schritte))
     assert ergebnis == erwartete_reihe(teams, schritte), (
         f"nach_release({teams}, {schritte}) ergibt {ergebnis!r}, erwartet war {erwartete_reihe(teams, schritte)}."
     )
@@ -224,10 +229,12 @@ for _ in range(300):
 punkte = [zufall.randint(0, 500) for _ in range(100000)]
 v = mit_sprints(punkte, 20)
 assert als_liste(aufruf(v.verlauf)) == punkte[-20:], "Nach 100 000 Sprints mit Fenster 20 stimmt verlauf() nicht."
+
+# Obere Grenze: letzte behält nur 20 Werte
 assert len(getattr(v, "letzte", [])) == 20, "Nach 100 000 Sprints sollte letzte nur 20 Werte enthalten."
 
 # Obere Grenze: 1000 Teams und sehr große Schritte
 teams = [f"Team{nummer}" for nummer in range(1000)]
 for schritte in [10**9, -(10**9), 999, -1001]:
-    ergebnis = aufruf(nach_release, list(teams), schritte)
+    ergebnis = als_liste(aufruf(nach_release, list(teams), schritte))
     assert ergebnis == erwartete_reihe(teams, schritte), f"Bei 1000 Teams stimmt nach_release(teams, {schritte}) nicht."

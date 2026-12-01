@@ -86,7 +86,8 @@ f mit jedem Objekt auf, das json nicht kennt, und schreibt stattdessen,
 was f zurückgibt; kann f nichts damit anfangen, löst es selbst einen
 TypeError aus. object_hook=g ruft beim Lesen g mit jedem JSON-Objekt auf,
 das gerade als Dictionary fertig geworden ist (die inneren zuerst), und
-setzt ein, was g zurückgibt:
+setzt ein, was g zurückgibt (Punkt ist hier eine Datenklasse mit x und
+y wie in Aufgabe 4_012):
 
     def schreiben(objekt):
         if isinstance(objekt, Punkt):

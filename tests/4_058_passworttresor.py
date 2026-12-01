@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_058_passworttresor.py - nicht von Hand ändern.
 # vorlage-hash: 4b31cf1c961925d3
-# text-hash: 34e3bc178b212155
+# text-hash: 0240e9e47632623c
 # thema: fehler
 # inhalt: raise … from, Fehler umwandeln
 

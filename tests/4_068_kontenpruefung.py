@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_068_kontenpruefung.py - nicht von Hand ändern.
 # vorlage-hash: 9dd55e2d1624d33e
-# text-hash: 8e73284424141987
+# text-hash: de0cc0339b492719
 # thema: datenanalyse
 # inhalt: pandas: .str-Methoden
 
@@ -118,8 +118,8 @@ assert datensaetze(ergebnis) == erwartet_bereinigt(BEISPIEL), (
 
 # bereinigt verändert konten nicht
 konten = tabelle(BEISPIEL)
-ergebnis_von(lambda: bereinigt(konten))
-assert konten.equals(tabelle(BEISPIEL)), (
+ergebnis = ergebnis_von(lambda: bereinigt(konten))
+assert isinstance(ergebnis, pd.DataFrame) and konten.equals(tabelle(BEISPIEL)), (
     "Nach bereinigt(konten) hat sich konten verändert. Geben Sie mit assign oder copy() eine neue Tabelle zurück."
 )
 
@@ -145,8 +145,17 @@ assert datensaetze(ergebnis) == erwartet_mit_domain(BEISPIEL), (
 
 # mit_domain verändert konten nicht
 konten = tabelle(BEISPIEL)
-ergebnis_von(lambda: mit_domain(konten))
-assert konten.equals(tabelle(BEISPIEL)), "Nach mit_domain(konten) hat sich konten verändert."
+ergebnis = ergebnis_von(lambda: mit_domain(konten))
+assert isinstance(ergebnis, pd.DataFrame) and konten.equals(tabelle(BEISPIEL)), (
+    "Nach mit_domain(konten) hat sich konten verändert (oder mit_domain gibt keinen DataFrame zurück)."
+)
+
+# mit_domain: leere Tabelle
+ergebnis = ergebnis_von(lambda: mit_domain(tabelle([])))
+assert isinstance(ergebnis, pd.DataFrame) and list(ergebnis.columns) == SPALTEN + ["domain"] and len(ergebnis) == 0, (
+    f"mit_domain einer leeren Tabelle ergibt {datensaetze(ergebnis)!r}; erwartet war eine leere Tabelle mit {SPALTEN + ['domain']}.\n"
+    "Tipp: Manche Wege (etwa .str.partition) liefern bei null Zeilen keine Spalten; .str.split('@').str[1] klappt auch dann."
+)
 
 # dienstkonten: das Beispiel
 ergebnis = ergebnis_von(lambda: dienstkonten(tabelle(BEISPIEL)))
@@ -156,13 +165,16 @@ assert werte == ["svc_backup", "svc_monitor"], (
     "Tipp: Prüfen Sie den bereinigten Namen mit .str.startswith('svc_'); SVC_Monitor zählt mit."
 )
 
-# dienstkonten: ganze Zeilen aus bereinigt, Index 0, 1, …
+# dienstkonten: ganze Zeilen aus bereinigt
 erwartet = erwartet_dienst(BEISPIEL)
-assert datensaetze(ergebnis) == erwartet and list(ergebnis.index) == [0, 1], (
-    f"dienstkonten(konten) ergibt\n{datensaetze(ergebnis)}\nmit dem Index "
-    f"{list(ergebnis.index) if isinstance(ergebnis, pd.DataFrame) else '–'}; erwartet war\n{erwartet}\n"
-    "mit dem Index [0, 1].\nTipp: reset_index(drop=True)."
+assert datensaetze(ergebnis) == erwartet, (
+    f"dienstkonten(konten) ergibt\n{datensaetze(ergebnis)}\nerwartet war\n{erwartet}\n"
+    "Tipp: Filtern Sie das Ergebnis von bereinigt(konten), dann sind alle Spalten bereinigt."
 )
+
+# dienstkonten: der Index ist 0, 1, …
+index = list(ergebnis.index) if isinstance(ergebnis, pd.DataFrame) else ergebnis
+assert index == [0, 1], f"Der Index von dienstkonten(konten) ist {index!r}, erwartet war [0, 1].\nTipp: reset_index(drop=True)."
 
 # dienstkonten: der Name muss mit svc_ beginnen, nicht es nur enthalten
 zeilen = [("altsvc_x", "a@firma.de", ""), ("svc-x", "b@firma.de", ""), (" svc_y ", "c@firma.de", "")]
@@ -232,20 +244,38 @@ erwartet = "\n".join(
 )
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Kontenlisten
-zufall = Zufall(4068)
-for _ in range(60):
-    zeilen = zufallszeilen(zufall, zufall.randint(0, 8))
-    konten = tabelle(zeilen)
-    for name, ergebnis, erwartet in [
-        ("bereinigt", datensaetze(ergebnis_von(lambda: bereinigt(konten))), erwartet_bereinigt(zeilen)),
-        ("mit_domain", datensaetze(ergebnis_von(lambda: mit_domain(konten))), erwartet_mit_domain(zeilen)),
-        ("dienstkonten", datensaetze(ergebnis_von(lambda: dienstkonten(konten))), erwartet_dienst(zeilen)),
-        ("admins_extern", liste_von(lambda: admins_extern(konten, "firma.de")), erwartet_admins(zeilen, "firma.de")),
-    ]:
-        assert ergebnis == erwartet, f"Für die Zeilen\n{zeilen}\nergibt {name}\n{ergebnis}\nerwartet war\n{erwartet}"
+
+
+def zufallsabweichung(name, berechne, vergleich, zufall):
+    """Prüft eine Funktion an 60 zufälligen Kontenlisten; gibt None oder die erste Abweichung zurück."""
+    for _ in range(60):
+        zeilen = zufallszeilen(zufall, zufall.randint(0, 8))
+        ergebnis = berechne(tabelle(zeilen))
+        if ergebnis != vergleich(zeilen):
+            return f"Für die Zeilen\n{zeilen}\nergibt {name}\n{ergebnis}\nerwartet war\n{vergleich(zeilen)}"
+    return None
+
+
+# Viele zufällige Kontenlisten: bereinigt
+abweichung = zufallsabweichung("bereinigt", lambda konten: datensaetze(ergebnis_von(lambda: bereinigt(konten))), erwartet_bereinigt, Zufall(4068))
+assert abweichung is None, abweichung
+
+# Viele zufällige Kontenlisten: mit_domain
+abweichung = zufallsabweichung("mit_domain", lambda konten: datensaetze(ergebnis_von(lambda: mit_domain(konten))), erwartet_mit_domain, Zufall(4069))
+assert abweichung is None, abweichung
+
+# Viele zufällige Kontenlisten: dienstkonten
+abweichung = zufallsabweichung("dienstkonten", lambda konten: datensaetze(ergebnis_von(lambda: dienstkonten(konten))), erwartet_dienst, Zufall(4070))
+assert abweichung is None, abweichung
+
+# Viele zufällige Kontenlisten: admins_extern
+abweichung = zufallsabweichung(
+    "admins_extern", lambda konten: liste_von(lambda: admins_extern(konten, "firma.de")), lambda zeilen: erwartet_admins(zeilen, "firma.de"), Zufall(4071)
+)
+assert abweichung is None, abweichung
 
 # Obere Grenze: 10 000 Konten
+zufall = Zufall(4072)
 zeilen = zufallszeilen(zufall, 10000)
 konten = tabelle(zeilen)
 assert datensaetze(ergebnis_von(lambda: dienstkonten(konten))) == erwartet_dienst(zeilen), (

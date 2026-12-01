@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_065_zufriedenheit.py - nicht von Hand ändern.
 # vorlage-hash: be553c6724a61d9f
-# text-hash: 6eedf5305d86747a
+# text-hash: 88a51a290a1d8107
 # thema: funktionen
 # inhalt: itemgetter, attrgetter, methodcaller
 
@@ -72,7 +72,7 @@ assert ergebnis == gleich, f"sortiert({gleich!r}, 'minuten', 'note') ergibt {erg
 # sortiert: neue Liste, die alte bleibt
 liste = list(EINSAETZE)
 ergebnis = wert_von(sortiert, liste, "note")
-assert liste == EINSAETZE and ergebnis is not liste, (
+assert isinstance(ergebnis, list) and liste == EINSAETZE and ergebnis is not liste, (
     "sortiert soll eine neue Liste zurückgeben und die übergebene nicht verändern; benutzen Sie sorted statt sort."
 )
 
@@ -138,8 +138,8 @@ assert ergebnis == [], f"bereinigt([], ('strip',)) ergibt {ergebnis!r}, erwartet
 
 # bereinigt verändert die Liste nicht
 kommentare = [" A ", " b "]
-wert_von(bereinigt, kommentare, ("strip",))
-assert kommentare == [" A ", " b "], f"Nach bereinigt ist die Liste {kommentare!r}; sie sollte unverändert bleiben."
+ergebnis = wert_von(bereinigt, kommentare, ("strip",))
+assert isinstance(ergebnis, list) and kommentare == [" A ", " b "], f"Nach bereinigt ist die Liste {kommentare!r}; sie sollte unverändert bleiben."
 
 # bereinigt benutzt methodcaller
 assert verwendet("methodcaller"), "Ihr Code verwendet methodcaller nicht. Bauen Sie jeden Schritt mit methodcaller(*schritt)."
@@ -183,10 +183,14 @@ einsaetze = [zufallseinsatz(zufall) for _ in range(100000)]
 assert wert_von(sortiert, einsaetze, "note", "techniker") == vergleich_sortiert(einsaetze, ["note", "techniker"]), (
     "Bei 100 000 Einsätzen stimmt sortiert nicht."
 )
+
+# Obere Grenze: 100 000 Zeilen für spalten
 zeilen = [{"kunde": "K", "note": nummer % 6 + 1} for nummer in range(100000)]
 assert wert_von(spalten, zeilen, "note") == [(nummer % 6 + 1,) for nummer in range(100000)], (
     "Bei 100 000 Zeilen stimmt spalten nicht."
 )
+
+# Obere Grenze: 100 000 Kommentare für bereinigt
 kommentare = [" Gut-gemacht "] * 100000
 assert wert_von(bereinigt, kommentare, ("strip",), ("lower",)) == ["gut-gemacht"] * 100000, (
     "Bei 100 000 Kommentaren stimmt bereinigt nicht."

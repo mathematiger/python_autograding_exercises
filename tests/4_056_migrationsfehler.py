@@ -68,7 +68,7 @@ assert getattr(fehler, "vm", None) == "app-7" and str(fehler) == "Umzug abgebroc
     "erwartet waren 'app-7' und 'Umzug abgebrochen'.\nTipp: super().__init__(meldung) und self.vm = vm"
 )
 
-# HostInWartung: Attribute und Meldung
+# HostInWartung: die Attribute vm und host
 fehler = wert_von(lambda: HostInWartung("web-2", "esx-3"))
 assert (getattr(fehler, "vm", None), getattr(fehler, "host", None)) == ("web-2", "esx-3"), (
     f"HostInWartung('web-2', 'esx-3') hat vm={getattr(fehler, 'vm', None)!r} und host={getattr(fehler, 'host', None)!r}, erwartet waren 'web-2' und 'esx-3'."
@@ -79,17 +79,27 @@ assert vergleichbar(str(fehler)) == vergleichbar("esx-3 ist in Wartung, web-2 ka
     f"Die Meldung von HostInWartung('web-2', 'esx-3') ist {str(fehler)!r}, erwartet war 'esx-3 ist in Wartung, web-2 kann nicht umziehen'."
 )
 
-# ZuWenigRam: Attribute und Meldung
+# ZuWenigRam: die Attribute vm und fehlend
 fehler = wert_von(lambda: ZuWenigRam("db-1", 8))
-assert (getattr(fehler, "vm", None), getattr(fehler, "fehlend", None)) == ("db-1", 8) and vergleichbar(str(fehler)) == vergleichbar("db-1: es fehlen 8 GB RAM"), (
-    f"ZuWenigRam('db-1', 8) hat vm={getattr(fehler, 'vm', None)!r}, fehlend={getattr(fehler, 'fehlend', None)!r} und die Meldung {str(fehler)!r}.\n"
+assert (getattr(fehler, "vm", None), getattr(fehler, "fehlend", None)) == ("db-1", 8), (
+    f"ZuWenigRam('db-1', 8) hat vm={getattr(fehler, 'vm', None)!r} und fehlend={getattr(fehler, 'fehlend', None)!r}, erwartet waren 'db-1' und 8.\n"
     "Tipp: ZuWenigRam ruft super().__init__(vm, fehlend, meldung) auf, KapazitaetsFehler speichert fehlend."
 )
 
-# ZuWenigKerne: Attribute und Meldung
+# ZuWenigRam: die Meldung
+assert vergleichbar(str(fehler)) == vergleichbar("db-1: es fehlen 8 GB RAM"), (
+    f"Die Meldung von ZuWenigRam('db-1', 8) ist {str(fehler)!r}, erwartet war 'db-1: es fehlen 8 GB RAM'."
+)
+
+# ZuWenigKerne: die Attribute vm und fehlend
 fehler = wert_von(lambda: ZuWenigKerne("ci-4", 3))
-assert (getattr(fehler, "vm", None), getattr(fehler, "fehlend", None)) == ("ci-4", 3) and vergleichbar(str(fehler)) == vergleichbar("ci-4: es fehlen 3 Kerne"), (
-    f"ZuWenigKerne('ci-4', 3) hat vm={getattr(fehler, 'vm', None)!r}, fehlend={getattr(fehler, 'fehlend', None)!r} und die Meldung {str(fehler)!r}."
+assert (getattr(fehler, "vm", None), getattr(fehler, "fehlend", None)) == ("ci-4", 3), (
+    f"ZuWenigKerne('ci-4', 3) hat vm={getattr(fehler, 'vm', None)!r} und fehlend={getattr(fehler, 'fehlend', None)!r}, erwartet waren 'ci-4' und 3."
+)
+
+# ZuWenigKerne: die Meldung
+assert vergleichbar(str(fehler)) == vergleichbar("ci-4: es fehlen 3 Kerne"), (
+    f"Die Meldung von ZuWenigKerne('ci-4', 3) ist {str(fehler)!r}, erwartet war 'ci-4: es fehlen 3 Kerne'."
 )
 
 # KapazitaetsFehler direkt: alle drei Angaben

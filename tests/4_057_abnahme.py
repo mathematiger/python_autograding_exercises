@@ -143,13 +143,16 @@ ergebnis = zeilen_von(abnahmebericht, BEISPIEL_ANFORDERUNGEN, BEISPIEL_TESTS)
 erwartet = vergleich_bericht(BEISPIEL_ANFORDERUNGEN, BEISPIEL_TESTS)
 assert gleich(ergebnis, erwartet), (
     f"abnahmebericht ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-    "Tipp: Gruppieren Sie das Ergebnis von status_je_anforderung nach art; (pl.col(\"status\") == \"erfüllt\").sum() zählt die erfüllten."
+    "Tipp: Gruppieren Sie das Ergebnis von status_je_anforderung nach art; (pl.col(\"status\") == \"erfüllt\").sum() zählt die erfüllten.\n"
+    "group_by liefert die Gruppen in keiner festen Reihenfolge; sortieren Sie am Ende mit sort(\"art\")."
 )
 
 # abnahmebericht mit anderen Daten (nicht fest hinschreiben!)
 ergebnis = zeilen_von(abnahmebericht, andere_anforderungen, andere_tests)
 erwartet = vergleich_bericht(andere_anforderungen, andere_tests)
-assert gleich(ergebnis, erwartet), f"abnahmebericht ergibt {ergebnis!r}, erwartet war {erwartet}."
+assert gleich(ergebnis, erwartet), (
+    f"abnahmebericht ergibt {ergebnis!r}, erwartet war {erwartet}.\nTipp: Sortieren Sie das Ergebnis am Ende mit sort(\"art\")."
+)
 
 # abnahmebericht: nur eine Art, alles erfüllt
 nur_eine = [("C1", "nicht funktional", "muss"), ("C2", "nicht funktional", "soll")]

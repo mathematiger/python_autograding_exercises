@@ -72,7 +72,8 @@ eine Funktion erwartet wird: sorted(einsaetze, key=attrgetter("note")),
 map(itemgetter("kunde"), zeilen) (Aufgabe 3_026), max(..., key=...).
 Mit mehreren Namen liefern attrgetter und itemgetter ein Tupel, und
 Tupel vergleicht sorted Element für Element; so sortiert man nach
-mehreren Feldern auf einmal. Vorsicht: Mit genau einem Namen kommt kein
+mehreren Feldern auf einmal. Weil sorted stabil ist (Aufgabe 3_027),
+behalten Elemente mit gleichem Schlüssel ihre Reihenfolge. Vorsicht: Mit genau einem Namen kommt kein
 Tupel heraus, sondern der Wert selbst, itemgetter("kunde")(zeile) ist
 "Meyer", nicht ("Meyer",). Wer immer ein Tupel braucht, muss den Fall
 eines einzigen Namens selbst behandeln.
