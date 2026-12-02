@@ -20,7 +20,7 @@ Trotz dieser Prüfungen kann eine Aufgabe Fehler enthalten. Wird sie deshalb üb
 
 ## Wie weit der Kurs ist
 
-Der Kurs ist vollständig: 338 Aufgaben in fünf Stufen bilden zusammen einen Python-Kurs zum Selbststudium. Arbeiten Sie eine Stufe von oben nach unten durch. Jede Aufgabe baut nur auf frühere Aufgaben derselben Stufe oder auf Aufgaben einer niedrigeren Stufe auf. Was eine Aufgabe neu einführt, erklärt sie im Abschnitt „Hintergrund“; Sprachmittel aus früheren Aufgaben nennt sie dort mit deren Nummer.
+Der Kurs ist vollständig: 339 Aufgaben in fünf Stufen bilden zusammen einen Python-Kurs zum Selbststudium. Arbeiten Sie eine Stufe von oben nach unten durch. Jede Aufgabe baut nur auf frühere Aufgaben derselben Stufe oder auf Aufgaben einer niedrigeren Stufe auf. Was eine Aufgabe neu einführt, erklärt sie im Abschnitt „Hintergrund“; Sprachmittel aus früheren Aufgaben nennt sie dort mit deren Nummer.
 
 ## Aufgaben
 
@@ -37,7 +37,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [Texte, Zahlen & Dateien](#thema-texte_zahlen) | 16 | 7 | 9 | 6 | 5 | `python pruefe.py texte_zahlen` |
 | [Bedingungen & Schleifen](#thema-kontrollfluss) | 16 | 8 | 8 | 15 | 5 | `python pruefe.py kontrollfluss` |
 | [Funktionen](#thema-funktionen) | 5 | 7 | 5 | 15 | 6 | `python pruefe.py funktionen` |
-| [Algorithmen & Rekursion](#thema-algorithmen) | 1 | 16 | 27 | 9 | 3 | `python pruefe.py algorithmen` |
+| [Algorithmen & Rekursion](#thema-algorithmen) | 1 | 16 | 28 | 9 | 3 | `python pruefe.py algorithmen` |
 | [Datenstrukturen](#thema-datenstrukturen) | 9 | 14 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
 | [Fehler & Testen](#thema-fehler) |  | 5 | 11 | 5 | 4 | `python pruefe.py fehler` |
 | [Klassen & Objekte](#thema-klassen) |  |  | 5 | 14 | 18 | `python pruefe.py klassen` |
@@ -207,7 +207,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-algorithmen"></a>
 <details>
-<summary><b>Algorithmen & Rekursion</b> (56 Aufgaben)</summary>
+<summary><b>Algorithmen & Rekursion</b> (57 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -255,6 +255,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_072_blockverteilung](aufgaben/3_072_blockverteilung.py) | ★★★☆☆ | Schnelles Potenzieren modulo m |
 | [3_073_kostenrisiko](aufgaben/3_073_kostenrisiko.py) | ★★★☆☆ | Monte-Carlo-Simulation, Pi schätzen |
 | [3_074_zufallsbits](aufgaben/3_074_zufallsbits.py) | ★★★☆☆ | Galton-Brett simulieren |
+| [3_078_schluesselaustausch](aufgaben/3_078_schluesselaustausch.py) | ★★★☆☆ | Diffie-Hellman, pow mit Modul |
 | [4_026_vm_platzierung](aufgaben/4_026_vm_platzierung.py) | ★★★★☆ | Rucksackproblem mit Tabelle |
 | [4_027_befehlsvorschlag](aufgaben/4_027_befehlsvorschlag.py) | ★★★★☆ | Editierdistanz mit Tabelle |
 | [4_063_abfragestau](aufgaben/4_063_abfragestau.py) | ★★★★☆ | Monotoner Stack |
@@ -601,7 +602,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (77 Aufgaben)</summary>
+<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (78 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -682,6 +683,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_075_dialogablauf](aufgaben/3_075_dialogablauf.py) | Datenstrukturen | Zustandsautomat mit Dictionary |
 | [3_076_meldungstexte](aufgaben/3_076_meldungstexte.py) | Texte, Zahlen & Dateien | Textstatistik: Wörter, Satzlängen |
 | [3_077_guthabenbuch](aufgaben/3_077_guthabenbuch.py) | Programmaufbau | Kleines Projekt: Guthabenbuch |
+| [3_078_schluesselaustausch](aufgaben/3_078_schluesselaustausch.py) | Algorithmen & Rekursion | Diffie-Hellman, pow mit Modul |
 
 </details>
 

@@ -12,8 +12,12 @@ Blocknummer berechnet: Block k liegt auf dem Knoten
 
 Das sieht zufällig aus und verteilt die Blöcke gleichmäßig, ist aber
 jedes Mal dasselbe. (2147483647 ist die Primzahl 2**31 - 1; die Formel
-stammt von einem bekannten Zufallszahlengenerator.) Die Blocknummern
-sind sehr groß, bis 10**18. Schreiben Sie drei Funktionen:
+stammt von einem bekannten Zufallszahlengenerator.) Die Formel ist
+vereinfacht: Kommt ein Knoten dazu, liegt mit „modulo anzahl_knoten“
+fast jeder Block plötzlich woanders und müsste umziehen. Echte Cluster
+verteilen darum mit Consistent Hashing, bei dem nur wenige Blöcke
+wandern. Die Blocknummern sind sehr groß, bis 10**18. Schreiben Sie
+drei Funktionen:
 
 - `potenz_mod(basis, exponent, modul)` gibt basis hoch exponent modulo
   modul zurück, mit schnellem Potenzieren (siehe Hintergrund).
@@ -70,7 +74,9 @@ halbiert sich jedes Mal, darum genügen für 10**18 etwa 60 Durchläufe
 Man kann es auch rekursiv schreiben (Aufgabe 2_044): a hoch n ist
 (a hoch (n // 2))², für ungerades n noch mal a. Python kann das übrigens
 schon: pow(basis, exponent, modul) rechnet genau so. Für die Aufgabe
-schreiben Sie es selbst, damit Sie sehen, wie es geht.
+schreiben Sie es selbst, damit Sie sehen, wie es geht. Wofür man
+schnelles Potenzieren in der Praxis braucht, kommt in Aufgabe 3_078
+(Schlüsselaustausch für einen VPN-Tunnel).
 """
 
 BASIS = 16807

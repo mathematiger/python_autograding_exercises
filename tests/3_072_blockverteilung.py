@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_072_blockverteilung.py - nicht von Hand ändern.
 # vorlage-hash: e65b962b2ec9422a
-# text-hash: cb0e4dabf09eabe1
+# text-hash: 05db31d5e6b3fe29
 # thema: algorithmen
 # inhalt: Schnelles Potenzieren modulo m
 
