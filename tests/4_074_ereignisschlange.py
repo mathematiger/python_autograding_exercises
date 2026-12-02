@@ -54,6 +54,18 @@ class Gezaehlt(int):
         Gezaehlt.zaehle()
         return int.__ne__(self, anderes)
 
+    def __neg__(self):
+        """Gibt -self wieder als Gezaehlt zurück, damit auch key=lambda eintrag: -eintrag[1] mitzählt."""
+        return Gezaehlt(-int(self))
+
+    def __pos__(self):
+        """Gibt +self wieder als Gezaehlt zurück."""
+        return Gezaehlt(int(self))
+
+    def __abs__(self):
+        """Gibt abs(self) wieder als Gezaehlt zurück."""
+        return Gezaehlt(abs(int(self)))
+
     __hash__ = int.__hash__
 
 
@@ -123,10 +135,10 @@ assert ergebnis == [("Ablage", 99), ("Menü", 50)], (
 )
 
 # langsamste: bei gleicher Dauer der frühere zuerst
-protokoll = [("x", 7), ("Suche", 80), ("Bericht", 80), ("Anmelden", 80), ("y", 3)]
+protokoll = [("x", 7), ("Bericht", 80), ("Suche", 80), ("Anmelden", 80)]
 ergebnis = langsamste(list(protokoll), 2)
-assert ergebnis == [("Suche", 80), ("Bericht", 80)], (
-    f"langsamste({protokoll}, 2) ergibt {ergebnis!r}, erwartet war [('Suche', 80), ('Bericht', 80)]: "
+assert ergebnis == [("Bericht", 80), ("Suche", 80)], (
+    f"langsamste({protokoll}, 2) ergibt {ergebnis!r}, erwartet war [('Bericht', 80), ('Suche', 80)]: "
     "bei gleicher Dauer der frühere Eintrag zuerst.\n"
     "Tipp: nlargest mit key ist stabil; wer selbst Tupel in einen Heap legt, braucht die Position als zweites Element."
 )
@@ -155,9 +167,10 @@ assert ergebnis == [("c", 1), ("a", 0), ("b", 0)], (
 
 # langsamste: das Protokoll bleibt unverändert
 protokoll = list(BEISPIEL)
-langsamste(protokoll, 3)
-assert protokoll == BEISPIEL, (
-    f"Nach langsamste(protokoll, 3) ist das Protokoll {protokoll!r}, erwartet war es unverändert.\n"
+ergebnis = langsamste(protokoll, 3)
+assert ergebnis == [("Export", 1450), ("Suche", 870), ("Bericht", 870)] and protokoll == BEISPIEL, (
+    f"Nach langsamste(protokoll, 3) ist das Ergebnis {ergebnis!r} und das Protokoll {protokoll!r}; erwartet war das "
+    "Ergebnis aus dem Beispiel und das Protokoll unverändert (dieser Test zählt erst, wenn das Ergebnis stimmt).\n"
     "Tipp: Entfernen oder sortieren Sie nicht in der übergebenen Liste."
 )
 
@@ -318,12 +331,17 @@ for _ in range(200):
 # Laufzeit: langsamste sortiert nicht das ganze Protokoll
 zufall = Zufall(47)
 n = 100_000
-protokoll = [(f"a{i}", Gezaehlt(zufall.randint(0, 60_000))) for i in range(n)]
-vergleiche = zaehle_vergleiche(lambda: langsamste(protokoll, 20), abbruch=10 * n)
-assert vergleiche is not None and vergleiche <= 5 * n, (
+einfach = [(f"a{i}", zufall.randint(0, 60_000)) for i in range(n)]
+protokoll = [(aktion, Gezaehlt(dauer)) for aktion, dauer in einfach]
+erwartet = vergleich_langsamste(einfach, 20)
+ergebnisse = []
+vergleiche = zaehle_vergleiche(lambda: ergebnisse.append(langsamste(protokoll, 20)), abbruch=10 * n)
+richtig = ergebnisse == [erwartet]
+assert vergleiche is not None and vergleiche <= 5 * n and richtig, (
     f"langsamste mit n = {n} Einträgen und k = 20 braucht "
     f"{'mehr als ' + str(10 * n) if vergleiche is None else vergleiche} Vergleiche der Dauern, "
-    f"erlaubt sind höchstens {5 * n} (O(n log k)).\n"
+    f"erlaubt sind höchstens {5 * n} (O(n log k)); das Ergebnis ist {'richtig' if richtig else 'falsch'}. "
+    "Dieser Test zählt erst, wenn auch das Ergebnis stimmt.\n"
     "Tipp: Ganz sortieren braucht etwa n·log2(n) ≈ 17·n Vergleiche, k-mal das Maximum suchen k·n. heapq.nlargest "
     "vergleicht fast jeden Eintrag nur einmal mit dem kleinsten der bisher k größten."
 )
@@ -332,21 +350,25 @@ assert vergleiche is not None and vergleiche <= 5 * n, (
 zufall = Zufall(4007)
 m = 2000
 prioritaeten = [Gezaehlt(zufall.randint(0, 9)) for _ in range(m)]
+herausgeholt = []
 
 
 def fuellen_und_leeren():
-    """Reiht m Ereignisse ein und holt sie alle wieder heraus."""
+    """Reiht m Ereignisse ein und holt sie alle wieder heraus (in die Liste herausgeholt)."""
     schlange = Ereignisschlange()
     for nummer, prioritaet in enumerate(prioritaeten):
         schlange.einreihen({"nr": nummer}, prioritaet)
-    abarbeiten(schlange)
+    herausgeholt.extend(abarbeiten(schlange))
 
 
 vergleiche = zaehle_vergleiche(fuellen_und_leeren, abbruch=300_000)
-assert vergleiche is not None and vergleiche <= 150_000, (
+erwartet = [{"nr": nummer} for nummer in sorted(range(m), key=lambda nummer: int(prioritaeten[nummer]))]
+richtig = herausgeholt == erwartet
+assert vergleiche is not None and vergleiche <= 150_000 and richtig, (
     f"{m}-mal einreihen und {m}-mal naechstes brauchen "
     f"{'mehr als 300000' if vergleiche is None else vergleiche} Vergleiche der Prioritäten, "
-    "erlaubt sind höchstens 150000 (O(m log m)).\n"
+    f"erlaubt sind höchstens 150000 (O(m log m)); die Ereignisse kommen in {'richtiger' if richtig else 'falscher'} "
+    "Reihenfolge heraus. Dieser Test zählt erst, wenn auch die Reihenfolge stimmt.\n"
     "Tipp: Nach jedem Einfügen sortieren oder bei jedem naechstes mit min suchen kostet O(m) Vergleiche je Aufruf; "
     "heappush und heappop brauchen nur O(log m)."
 )

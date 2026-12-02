@@ -82,7 +82,8 @@ dass es für jede vorstellbare Datenmenge höchstens 4 ist):
             eltern[x], x = wurzel, eltern[x]
         return wurzel
 
-(Die Zuweisung rechts wird erst ganz ausgewertet: x bekommt den alten
+(Python wertet erst die ganze rechte Seite aus und weist dann von links
+nach rechts zu: eltern[x] bekommt die Wurzel, danach x den alten
 Elternknoten.) Rekursiv geht es kürzer, aber ohne Vereinigen nach Größe
 können die Wege länger als das Rekursionslimit von etwa 1000 werden. Die
 Größe merkt man sich nur für die Wurzeln; nach dem Vereinigen zählt die

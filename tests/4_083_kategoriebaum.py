@@ -142,16 +142,25 @@ assert ergebnis == DURCHLAUF, (
     + "\nTipp: Erst die Kategorie, dann jedes Kind mit allem darunter (nicht erst alle Kinder, dann die Enkel)."
 )
 
-# durchlauf: ein Teilbaum beginnt bei Tiefe 0, oder bei der übergebenen tiefe
+# durchlauf: ein Teilbaum beginnt bei Tiefe 0
 baum = von_hand(ZEILEN)
 kabel = baum.kinder[1]
 ergebnis, fehler = als_liste(kabel.durchlauf)
-mit_tiefe, zweiter_fehler = als_liste(lambda: kabel.durchlauf(5))
 erwartet = [(0, "Kabel"), (1, "Netzwerkkabel"), (2, "Cat 6"), (2, "Cat 7")]
-assert ergebnis == erwartet and mit_tiefe == [(t + 5, n) for t, n in erwartet], (
-    f"Für die Kategorie Kabel ergibt list(kabel.durchlauf()) {ergebnis!r} und list(kabel.durchlauf(5)) "
-    f"{mit_tiefe!r}; erwartet waren {erwartet!r} und dieselben Paare mit Tiefe 5, 6, 7."
-    + absturz(fehler or zweiter_fehler)
+assert ergebnis == erwartet, (
+    f"Für die Kategorie Kabel ergibt list(kabel.durchlauf()) {ergebnis!r}, erwartet war {erwartet!r}."
+    + absturz(fehler)
+)
+
+# durchlauf: beginnt bei der übergebenen tiefe
+baum = von_hand(ZEILEN)
+kabel = baum.kinder[1]
+ergebnis, fehler = als_liste(lambda: kabel.durchlauf(5))
+erwartet = [(5, "Kabel"), (6, "Netzwerkkabel"), (7, "Cat 6"), (7, "Cat 7")]
+assert ergebnis == erwartet, (
+    f"Für die Kategorie Kabel ergibt list(kabel.durchlauf(5)) {ergebnis!r}, erwartet war {erwartet!r}."
+    + absturz(fehler)
+    + "\nTipp: Die erste Kategorie bekommt die übergebene tiefe, ihre Kinder tiefe + 1."
 )
 
 # durchlauf: ein einzelnes Blatt
@@ -168,13 +177,22 @@ assert type(ergebnis).__name__ == "generator", (
     "Tipp: Schreiben Sie die Werte mit yield, statt eine Liste zu bauen und zurückzugeben." + absturz(fehler)
 )
 
-# durchlauf: lässt sich mehrfach durchlaufen und verändert den Baum nicht
+# durchlauf: lässt sich mehrfach durchlaufen
 baum = von_hand(ZEILEN)
 erster, fehler = als_liste(baum.durchlauf)
 zweiter, zweiter_fehler = als_liste(baum.durchlauf)
-assert erster == zweiter == DURCHLAUF and gestalt(baum) == gestalt(von_hand(ZEILEN)), (
-    f"Zwei Durchläufe ergeben {erster!r} und {zweiter!r}; erwartet war beide Male {DURCHLAUF!r}, und der Baum soll "
-    "unverändert bleiben." + absturz(fehler or zweiter_fehler)
+assert erster == zweiter == DURCHLAUF, (
+    f"Zwei Durchläufe ergeben {erster!r} und {zweiter!r}; erwartet war beide Male {DURCHLAUF!r}."
+    + absturz(fehler or zweiter_fehler)
+)
+
+# durchlauf: verändert den Baum nicht
+baum = von_hand(ZEILEN)
+ergebnis, fehler = als_liste(baum.durchlauf)
+assert ergebnis == DURCHLAUF and gestalt(baum) == gestalt(von_hand(ZEILEN)), (
+    f"Nach list(baum.durchlauf()) hat der Baum die Gestalt\n{gestalt(baum)!r},\nerwartet war\n"
+    f"{gestalt(von_hand(ZEILEN))!r}.\nDieser Test zählt erst, wenn der Durchlauf selbst stimmt; erhalten: "
+    f"{ergebnis!r}." + absturz(fehler)
 )
 
 # blaetter: das Beispiel
@@ -225,16 +243,26 @@ assert ergebnis == ["IT-Zubehör"], f"baum.pfad_zu('IT-Zubehör') ergibt {ergebn
 # pfad_zu: ein Name, den es nicht gibt
 baum = von_hand(ZEILEN)
 ergebnis, fehler = rufe(baum.pfad_zu, "Drucker")
-assert fehler is None and ergebnis is None, (
-    f"baum.pfad_zu('Drucker') ergibt {ergebnis!r}, erwartet war None." + absturz(fehler)
-    + "\nTipp: Prüfen Sie, ob ein Kind None liefert, bevor Sie seinen Pfad benutzen."
+treffer, treffer_fehler = rufe(baum.pfad_zu, "Cat 7")
+assert fehler is None and ergebnis is None and treffer == ["IT-Zubehör", "Kabel", "Netzwerkkabel", "Cat 7"], (
+    (
+        f"baum.pfad_zu('Drucker') ergibt {ergebnis!r}, erwartet war None." + absturz(fehler)
+        + "\nTipp: Prüfen Sie, ob ein Kind None liefert, bevor Sie seinen Pfad benutzen."
+    )
+    if fehler or ergebnis is not None
+    else f"Dieser Test zählt erst, wenn pfad_zu vorhandene Namen findet: baum.pfad_zu('Cat 7') ergibt {treffer!r}, "
+    "erwartet war ['IT-Zubehör', 'Kabel', 'Netzwerkkabel', 'Cat 7']." + absturz(treffer_fehler)
 )
 
 # pfad_zu: ein Name über der Kategorie wird nicht gefunden
 baum = von_hand(ZEILEN)
 ergebnis, fehler = rufe(baum.kinder[1].pfad_zu, "Mäuse")
-assert fehler is None and ergebnis is None, (
+treffer, treffer_fehler = rufe(baum.kinder[1].pfad_zu, "Cat 6")
+assert fehler is None and ergebnis is None and treffer == ["Kabel", "Netzwerkkabel", "Cat 6"], (
     f"kabel.pfad_zu('Mäuse') ergibt {ergebnis!r}, erwartet war None: Mäuse liegt nicht unter Kabel." + absturz(fehler)
+    if fehler or ergebnis is not None
+    else f"Dieser Test zählt erst, wenn pfad_zu vorhandene Namen findet: kabel.pfad_zu('Cat 6') ergibt {treffer!r}, "
+    "erwartet war ['Kabel', 'Netzwerkkabel', 'Cat 6']." + absturz(treffer_fehler)
 )
 
 # baue_baum: gibt eine Kategorie zurück, die Wurzel
@@ -333,10 +361,18 @@ assert fehler is None and schritte <= 20, (
 # Laufzeit: baue_baum braucht O(n log n) Schritte, nicht O(n²)
 klein = zufallsbaum(zufall, 500)
 gross = zufallsbaum(zufall, 2000)
-_, schritte_klein = zaehle_schritte(baue_baum, klein)
-_, schritte_gross = zaehle_schritte(baue_baum, gross)
-assert schritte_gross <= 6 * schritte_klein + 100, (
-    f"baue_baum braucht für 500 Zeilen {schritte_klein} Schritte und für 2000 Zeilen {schritte_gross}; erlaubt ist "
+wurzel_klein, schritte_klein = zaehle_schritte(baue_baum, klein)
+wurzel_gross, schritte_gross = zaehle_schritte(baue_baum, gross)
+richtig_gebaut = all(
+    isinstance(wurzel, Kategorie) and gestalt(wurzel) == gestalt(von_hand(zeilen))
+    for wurzel, zeilen in [(wurzel_klein, klein), (wurzel_gross, gross)]
+)
+assert richtig_gebaut and schritte_gross <= 6 * schritte_klein + 100, (
+    "Dieser Test zählt erst, wenn baue_baum für 500 und 2000 zufällige Zeilen den richtigen Baum baut; erhalten "
+    f"wurde als Wurzel {getattr(wurzel_klein, 'name', wurzel_klein)!r} bzw. "
+    f"{getattr(wurzel_gross, 'name', wurzel_gross)!r} (erwartet 'K0'), aber nicht der richtige Baum."
+    if not richtig_gebaut
+    else f"baue_baum braucht für 500 Zeilen {schritte_klein} Schritte und für 2000 Zeilen {schritte_gross}; erlaubt ist "
     "für die vierfache Menge höchstens etwa das Sechsfache (O(n log n)). Bei O(n²) ist es das Sechzehnfache.\n"
     "Tipp: Suchen Sie die Eltern nicht jedes Mal in der Liste der Zeilen, sondern in einem Dictionary id → Kategorie."
 )

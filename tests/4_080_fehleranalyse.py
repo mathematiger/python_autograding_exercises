@@ -23,8 +23,20 @@ def vergleich_hoechste(tabelle):
 
 
 def kurz(tabelle):
-    """Zeigt kurze Tabellen ganz, lange nur mit ihrer Länge."""
-    return repr(tabelle) if len(tabelle) <= 6 else f"<Tabelle mit {len(tabelle)} Einträgen>"
+    """Zeigt kurze Tabellen (und alles, was keine Liste ist, etwa None) ganz, lange nur mit ihrer Länge."""
+    if not isinstance(tabelle, list) or len(tabelle) <= 6:
+        return repr(tabelle)
+    return f"<Tabelle mit {len(tabelle)} Einträgen>"
+
+
+def analyse_fehlt(analyse, fehler, aufruf):
+    """Liefert eine Meldung, wenn der Aufruf abstürzt oder kein Dictionary ergibt, sonst None."""
+    if fehler is not None:
+        return f"{aufruf} löst {type(fehler).__name__}: {fehler} aus."
+    if not isinstance(analyse, dict):
+        hinweis = " Haben Sie return vergessen?" if analyse is None else ""
+        return f"{aufruf} gibt {analyse!r} zurück, erwartet war ein Dictionary.{hinweis}"
+    return None
 
 
 def ohne_form(analyse):
@@ -93,14 +105,19 @@ assert tabelle == [("Zeitstempel falsch", 140)] and ergebnis is tabelle, (
 ergebnis, fehler = rufe(erfasse, "Tippfehler im Hostnamen", 1, 1, 1)
 groesste, zweiter_fehler = rufe(erfasse, "Datenverlust unbemerkt", 10, 10, 10)
 assert ergebnis == [("Tippfehler im Hostnamen", 1)] and groesste == [("Datenverlust unbemerkt", 1000)], (
-    f"erfasse(..., 1, 1, 1) ergibt {kurz(ergebnis or [])} und erfasse(..., 10, 10, 10) ergibt {kurz(groesste or [])}; erwartet waren "
+    f"erfasse(..., 1, 1, 1) ergibt {kurz(ergebnis)} und erfasse(..., 10, 10, 10) ergibt {kurz(groesste)}; erwartet waren "
     "die RPZ 1 und 1000." + absturz(fehler or zweiter_fehler)
 )
 
 # erfasse: der Standardwert der Funktion bleibt None
-assert erfasse.__defaults__ == (None,), (
+ergebnis, fehler = rufe(erfasse, "Lüfter laut", 9, 2, 5)
+ergebnis_stimmt = ergebnis == [("Lüfter laut", 90)]
+assert ergebnis_stimmt and erfasse.__defaults__ == (None,), (
     f"erfasse.__defaults__ ist {erfasse.__defaults__!r}, erwartet war (None,). Lassen Sie den vorgegebenen "
     "Funktionskopf mit tabelle=None stehen."
+    if ergebnis_stimmt
+    else f"erfasse('Lüfter laut', 9, 2, 5) ergibt {kurz(ergebnis)}, erwartet war [('Lüfter laut', 90)]. "
+    "Dieser Test zählt erst, wenn das Ergebnis stimmt." + absturz(fehler)
 )
 
 # neue_analyse: das Beispiel
@@ -136,48 +153,67 @@ assert ohne_form(ergebnis) == erwartet, f"neue_analyse('Druckdienst', ()) ergibt
 # neue_analyse: zwei Analysen haben getrennte Listen eintraege
 erste, fehler = rufe(neue_analyse, "Monitoring")
 zweite, zweiter_fehler = rufe(neue_analyse, "Backup")
-if fehler is None and zweiter_fehler is None:
+meldung = analyse_fehlt(erste, fehler, "neue_analyse('Monitoring')") or analyse_fehlt(
+    zweite, zweiter_fehler, "neue_analyse('Backup')"
+)
+if meldung is None and isinstance(erste.get("eintraege"), list):
     erste["eintraege"].append(("Sensor liefert keine Werte", 144))
-assert zweite is not None and zweite["eintraege"] == [], (
-    f"Nach erste['eintraege'].append(...) hat auch die zweite Analyse die eintraege {zweite and zweite['eintraege']!r}, "
+assert meldung is None and zweite.get("eintraege") == [], meldung or (
+    f"Nach erste['eintraege'].append(...) hat auch die zweite Analyse die eintraege {zweite.get('eintraege')!r}, "
     "erwartet war []. Beide teilen sich eine Liste.\nTipp: Schreiben Sie [] direkt in das Dictionary, das "
-    "neue_analyse zurückgibt; dann entsteht bei jedem Aufruf eine neue Liste." + absturz(fehler or zweiter_fehler)
+    "neue_analyse zurückgibt; dann entsteht bei jedem Aufruf eine neue Liste."
 )
 
 # neue_analyse: zwei Analysen haben getrennte Listen beteiligte
 erste, fehler = rufe(neue_analyse, "Monitoring")
 zweite, zweiter_fehler = rufe(neue_analyse, "Backup")
-if fehler is None and zweiter_fehler is None and isinstance(erste["beteiligte"], list):
+meldung = analyse_fehlt(erste, fehler, "neue_analyse('Monitoring')") or analyse_fehlt(
+    zweite, zweiter_fehler, "neue_analyse('Backup')"
+)
+if meldung is None and isinstance(erste.get("beteiligte"), list):
     erste["beteiligte"].append("Entwicklung")
-assert zweite is not None and ohne_form(zweite)["beteiligte"] == ["Betrieb"], (
+assert meldung is None and ohne_form(zweite).get("beteiligte") == ["Betrieb"], meldung or (
     "Nach erste['beteiligte'].append('Entwicklung') hat die zweite Analyse die Beteiligten "
-    f"{zweite and zweite['beteiligte']!r}, erwartet war ['Betrieb']." + absturz(fehler or zweiter_fehler)
+    f"{zweite.get('beteiligte')!r}, erwartet war ['Betrieb']."
 )
 
 # neue_analyse: eine übergebene Liste wird nicht geteilt
 namen = ["Betrieb", "Entwicklung"]
 ergebnis, fehler = rufe(neue_analyse, "Monitoring", namen)
-if fehler is None and isinstance(ergebnis.get("beteiligte"), list):
+meldung = analyse_fehlt(ergebnis, fehler, "neue_analyse('Monitoring', namen)")
+if meldung is None and isinstance(ergebnis.get("beteiligte"), list):
     ergebnis["beteiligte"].append("Qualitätssicherung")
-assert namen == ["Betrieb", "Entwicklung"], (
+assert meldung is None and namen == ["Betrieb", "Entwicklung"], meldung or (
     f"Nach neue_analyse('Monitoring', namen) und einem append an ['beteiligte'] ist namen {namen!r}, erwartet war "
     "['Betrieb', 'Entwicklung']: Die Analyse soll eine eigene Liste haben.\nTipp: list(beteiligte) legt eine neue "
-    "Liste an, auch wenn beteiligte schon eine Liste ist." + absturz(fehler)
+    "Liste an, auch wenn beteiligte schon eine Liste ist."
 )
 
 # neue_analyse: spätere Analysen beginnen wieder mit den Standardwerten
+meldung = None
 for system in ["Monitoring", "Backup", "Druckdienst"]:
     analyse, fehler = rufe(neue_analyse, system)
+    meldung = meldung or analyse_fehlt(analyse, fehler, f"neue_analyse({system!r})")
     # Nur an Listen anhängen; ob beteiligte eine Liste ist, prüft ein eigener Test.
-    if fehler is None and isinstance(analyse.get("beteiligte"), list):
+    if meldung is None and isinstance(analyse.get("beteiligte"), list):
         analyse["beteiligte"].append("Entwicklung")
-    if fehler is None and isinstance(analyse.get("eintraege"), list):
+    if meldung is None and isinstance(analyse.get("eintraege"), list):
         analyse["eintraege"].append(("Fehler", 1))
 ergebnis, fehler = rufe(neue_analyse, "Mailserver")
 erwartet = {"system": "Mailserver", "beteiligte": ["Betrieb"], "eintraege": []}
-assert ohne_form(ergebnis) == erwartet and neue_analyse.__defaults__ == (("Betrieb",),), (
-    f"Nach drei veränderten Analysen ergibt neue_analyse('Mailserver') {ergebnis!r}, erwartet war {erwartet!r}; "
-    f"neue_analyse.__defaults__ ist {neue_analyse.__defaults__!r}." + absturz(fehler)
+assert meldung is None and ohne_form(ergebnis) == erwartet, meldung or (
+    f"Nach drei veränderten Analysen ergibt neue_analyse('Mailserver') {ergebnis!r}, erwartet war {erwartet!r}."
+    + absturz(fehler)
+)
+
+# neue_analyse: der Standardwert der Funktion bleibt ("Betrieb",)
+ergebnis_stimmt = meldung is None and ohne_form(ergebnis) == erwartet
+assert ergebnis_stimmt and neue_analyse.__defaults__ == (("Betrieb",),), (
+    f"neue_analyse.__defaults__ ist {neue_analyse.__defaults__!r}, erwartet war (('Betrieb',),). Lassen Sie den "
+    "vorgegebenen Funktionskopf stehen und verändern Sie den Standardwert nicht."
+    if ergebnis_stimmt
+    else f"neue_analyse('Mailserver') ergibt {ergebnis!r}, erwartet war {erwartet!r}. "
+    "Dieser Test zählt erst, wenn das Ergebnis stimmt."
 )
 
 # hoechste_rpz: das Beispiel
@@ -234,17 +270,26 @@ assert isinstance(fehler, ValueError), (
 
 # hoechste_rpz: leere Tabelle mit standard=None gibt None zurück
 ergebnis, fehler = rufe(hoechste_rpz, [], None)
-assert fehler is None and ergebnis is None, (
+mit_standard, fehler_standard = rufe(hoechste_rpz, [], ("x", 0))
+standard_stimmt = mit_standard == ("x", 0)
+assert standard_stimmt and fehler is None and ergebnis is None, (
     f"hoechste_rpz([], None) soll None zurückgeben, löst aber {type(fehler).__name__}: {fehler} aus.\n"
     "Tipp: None ist hier ein erlaubter Standardwert. Prüfen Sie nicht standard is None, sondern standard is FEHLT."
-    if fehler
+    if standard_stimmt and fehler
     else f"hoechste_rpz([], None) ergibt {ergebnis!r}, erwartet war None."
+    if standard_stimmt
+    else f"hoechste_rpz([], ('x', 0)) ergibt {mit_standard!r}, erwartet war ('x', 0). Dieser Test zählt erst, "
+    "wenn eine leere Tabelle den übergebenen Standardwert ergibt." + absturz(fehler_standard)
 )
 
 # hoechste_rpz verändert die Tabelle nicht
 tabelle = list(TABELLE)
-rufe(hoechste_rpz, tabelle)
-assert tabelle == TABELLE, f"hoechste_rpz hat die Tabelle verändert, sie ist jetzt {tabelle!r}, erwartet war {TABELLE!r}."
+ergebnis, fehler = rufe(hoechste_rpz, tabelle)
+assert ergebnis == ("Alarm-Mail landet im Spam", 180) and tabelle == TABELLE, (
+    f"hoechste_rpz(tabelle) ergibt {ergebnis!r} (erwartet ('Alarm-Mail landet im Spam', 180)), die Tabelle ist "
+    f"danach {tabelle!r} (erwartet unverändert {TABELLE!r}).\nDieser Test zählt erst, wenn auch das Ergebnis stimmt."
+    + absturz(fehler)
+)
 
 # 300 zufällige Analysen: erfasse und hoechste_rpz
 zufall = Zufall(4080)
@@ -259,7 +304,7 @@ for _ in range(300):
             ergebnis, fehler = rufe(erfasse, f"Fehlerart {nummer}", b, a, e, tabelle)
         erwartet.append((f"Fehlerart {nummer}", b * a * e))
         assert tabelle == erwartet, (
-            f"Nach erfasse(..., {b}, {a}, {e}) ist die Tabelle {kurz(tabelle or [])}, erwartet war {erwartet!r}."
+            f"Nach erfasse(..., {b}, {a}, {e}) ist die Tabelle {kurz(tabelle)}, erwartet war {erwartet!r}."
             + absturz(fehler)
         )
     ergebnis, fehler = rufe(hoechste_rpz, list(erwartet))
@@ -269,12 +314,19 @@ for _ in range(300):
     )
 
 # Obere Grenze: 100 000 Einträge erfassen und den höchsten finden
-tabelle = erfasse("F0", 1, 1, 1)
-for nummer in range(1, 100000):
-    erfasse(f"F{nummer}", nummer % 10 + 1, nummer % 7 + 1, nummer % 9 + 1, tabelle)
-erwartet = vergleich_hoechste(tabelle)
-ergebnis, fehler = rufe(hoechste_rpz, tabelle)
-assert len(tabelle) == 100000 and ergebnis == erwartet, (
+tabelle, fehler = rufe(erfasse, "F0", 1, 1, 1)
+ist_tabelle = tabelle == [("F0", 1)]
+erwartet, ergebnis = None, None
+if ist_tabelle:
+    for nummer in range(1, 100000):
+        erfasse(f"F{nummer}", nummer % 10 + 1, nummer % 7 + 1, nummer % 9 + 1, tabelle)
+    erwartet = vergleich_hoechste(tabelle)
+    ergebnis, fehler = rufe(hoechste_rpz, tabelle)
+assert ist_tabelle and len(tabelle) == 100000 and ergebnis == erwartet, (
     f"Mit 100 000 erfassten Einträgen hat die Tabelle {len(tabelle)} Einträge und hoechste_rpz ergibt {ergebnis!r}, "
     f"erwartet waren 100 000 Einträge und {erwartet!r}." + absturz(fehler)
+    if ist_tabelle
+    else f"erfasse('F0', 1, 1, 1) ergibt {kurz(tabelle)}, erwartet war [('F0', 1)]."
+    + (" Haben Sie return vergessen?" if tabelle is None and fehler is None else "")
+    + absturz(fehler)
 )

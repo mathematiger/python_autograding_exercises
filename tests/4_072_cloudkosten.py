@@ -251,8 +251,12 @@ ergebnis = wert_von(kosten_je_tag, tabelle([]))
 assert isinstance(ergebnis, pd.Series) and len(ergebnis) == 0, f"kosten_je_tag ohne Zeilen ergibt {ergebnis!r}, erwartet war eine leere Serie."
 
 # Ohne Python-Schleife
-assert not verwendet("for") and not verwendet("while") and not verwendet("apply") and not verwendet("iterrows"), (
+kosten = wert_von(ausserhalb_kosten, tabelle(ZEILEN))
+schleife = verwendet("for") or verwendet("while") or verwendet("apply") or verwendet("iterrows")
+assert isinstance(kosten, (int, float)) and abs(kosten - 2.5) < 0.001 and not schleife, (
     "Ihr Code benutzt eine Schleife, apply oder iterrows. Rechnen Sie mit .dt, Masken und resample auf ganzen Spalten."
+    if schleife
+    else f"Dieser Test zählt erst, wenn ausserhalb_kosten das Beispiel richtig berechnet: erhalten {kosten!r}, erwartet 2.5."
 )
 
 # Die Ausgabe des Programms

@@ -111,8 +111,10 @@ man, welchen Eintrag man als Nächstes aus derselben Liste holt:
 Die Listennummer im Tupel ist doppelt wichtig: Sie macht die
 Reihenfolge bei Gleichstand fest, und sie verhindert, dass Python bei
 gleichem Wert das dritte Element vergleicht. Läge dort etwa die
-Meldung, würden gleich alte Einträge alphabetisch statt in ihrer
-Reihenfolge herauskommen; bei Objekten ohne < gäbe es einen TypeError.
+Meldung und lägen mehrere Einträge einer Liste zugleich im Heap (etwa
+alle auf einmal hineingelegt), kämen gleich alte Einträge alphabetisch
+statt in ihrer Reihenfolge heraus; bei Objekten ohne < gäbe es dann
+einen TypeError.
 
 Statt ergebnis.append schreibt Ihr Generator yield (Aufgabe 3_022).
 Wie in Aufgabe 4_034 entsteht dann jeder Eintrag erst, wenn jemand

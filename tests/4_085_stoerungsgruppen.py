@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_085_stoerungsgruppen.py - nicht von Hand ändern.
 # vorlage-hash: f62341511a58e291
-# text-hash: 22d3a5e499ec958a
+# text-hash: b363df3bc66396cb
 # thema: datenstrukturen
 # inhalt: Union-Find mit Pfadkompression
 
@@ -208,7 +208,8 @@ zufall = Zufall(4085)
 
 # Viele zufällige Verknüpfungen im Vergleich mit Mengen
 for _ in range(80):
-    namen = [f"T-{nummer}" for nummer in range(zufall.randint(1, 30))]
+    # gleich viele Ziffern, damit Text- und Zahlensortierung übereinstimmen
+    namen = [f"T-{nummer:03d}" for nummer in range(1, zufall.randint(1, 30) + 1)]
     gruppen, vergleich = Stoerungsgruppen(namen), Vergleich(namen)
     protokoll = []
     for _ in range(zufall.randint(0, 40)):

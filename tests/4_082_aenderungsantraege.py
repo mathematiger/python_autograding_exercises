@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_082_aenderungsantraege.py - nicht von Hand ändern.
 # vorlage-hash: 808679881d5fa1f3
-# text-hash: 38ce8fbd183a0860
+# text-hash: 3986b228c13d303a
 # thema: funktionen
 # inhalt: LEGB, global, Klassenkörper
 
@@ -107,14 +107,21 @@ assert LETZTE_NUMMER == 3, (
 # neuer_antrag: liest den aktuellen Stand von LETZTE_NUMMER (nicht fest hinschreiben!)
 LETZTE_NUMMER = 41
 ergebnis, fehler = rufe(neuer_antrag, "Dunkles Design", 12)
-assert ergebnis is not None and ergebnis.get("nummer") == "CR-042", (
+assert nummer_als_zahl(ergebnis) == 42, (
     f"Mit LETZTE_NUMMER = 41 ergibt neuer_antrag('Dunkles Design', 12) {ergebnis!r}, erwartet war die Nummer "
     "'CR-042'." + absturz(fehler)
-    + (
-        "\nTipp: Die Nummer ist dreistellig mit führenden Nullen: f\"CR-{nummer:03d}\"."
-        if nummer_als_zahl(ergebnis) == 42
-        else ""
-    )
+)
+
+# neuer_antrag: Nummer mit führenden Nullen, mindestens dreistellig
+LETZTE_NUMMER = 41
+ergebnis, fehler = rufe(neuer_antrag, "Dunkles Design", 12)
+LETZTE_NUMMER = 6
+ergebnis_sieben, fehler_sieben = rufe(neuer_antrag, "Barrierefreiheit", 4)
+nummern_format = [antrag.get("nummer") if isinstance(antrag, dict) else antrag for antrag in (ergebnis, ergebnis_sieben)]
+assert nummern_format == ["CR-042", "CR-007"], (
+    f"Mit LETZTE_NUMMER = 41 und 6 ergeben sich die Nummern {nummern_format!r}, erwartet war ['CR-042', 'CR-007']."
+    + absturz(fehler or fehler_sieben)
+    + "\nTipp: Die Nummer ist mindestens dreistellig mit führenden Nullen: f\"CR-{nummer:03d}\"."
 )
 
 # neuer_antrag: ab 1000 vierstellig
@@ -264,11 +271,13 @@ stimmt, text = pruefe_bereich(
 )
 assert stimmt, text
 
-# bereich: in einer inneren Funktion ist ein eigener Parameter lokal und len eingebaut
-innen = mit_closure(5)
-erstes, text_eins = pruefe_bereich(innen, "wert", "lokal")
-zweites, text_zwei = pruefe_bereich(innen, "len", "eingebaut")
-assert erstes and zweites, text_eins if not erstes else text_zwei
+# bereich: in einer inneren Funktion ist ein eigener Parameter lokal
+stimmt, text = pruefe_bereich(mit_closure(5), "wert", "lokal")
+assert stimmt, text
+
+# bereich: in einer inneren Funktion ist len eingebaut
+stimmt, text = pruefe_bereich(mit_closure(5), "len", "eingebaut")
+assert stimmt, text
 
 # bereich: ein globaler Name verdeckt den eingebauten
 verdeckt_mit_max = type(verdeckt)(verdeckt.__code__, {"max": 3, "LETZTE_NUMMER": 0})
@@ -280,7 +289,11 @@ assert stimmt, text
 
 # bereich: ein Name, den es nirgends gibt
 stimmt, text = pruefe_bereich(fehlt_noch, "gibt_es_nicht", None)
-assert stimmt, text
+stimmt_lokal, text_lokal = pruefe_bereich(neuer_antrag, "titel", "lokal")
+assert stimmt and stimmt_lokal, (
+    text if not stimmt
+    else "Dieser Test zählt erst, wenn bereich auch vorhandene Namen findet: " + text_lokal
+)
 
 # 300 zufällige Teams und Anträge: dauer gegen eine Vergleichslösung
 zufall = Zufall(4082)

@@ -84,10 +84,13 @@ stimmt, text = pruefe_passt(
 )
 assert stimmt, text
 
-# passt: andere Images (nicht fest hinschreiben!)
+# passt: andere Images, die gerade noch passen (nicht fest hinschreiben!)
 stimmt, text = pruefe_passt([800, 200, 700, 300, 400, 900], 3, 6, 225, True)
-stimmt_zwei, text_zwei = pruefe_passt([800, 200, 700, 300, 400, 900], 3, 6, 224, False)
-assert stimmt and stimmt_zwei, text if not stimmt else text_zwei
+assert stimmt, text
+
+# passt: dieselben Images mit 1 MB/s weniger passen nicht mehr
+stimmt, text = pruefe_passt([800, 200, 700, 300, 400, 900], 3, 6, 224, False)
+assert stimmt, text
 
 # passt: mit mehr Nächten reicht eine kleinere Bandbreite
 stimmt, text = pruefe_passt(
@@ -146,8 +149,11 @@ assert stimmt, text
 
 # passt: die Liste groessen bleibt unverändert
 eingabe = list(BEISPIEL)
-wert_von(passt, eingabe, 2, 10, 200)
-assert eingabe == BEISPIEL, f"passt hat die übergebene Liste verändert, sie ist jetzt {eingabe!r}."
+ergebnis = wert_von(passt, eingabe, 2, 10, 200)
+assert ergebnis is True and eingabe == BEISPIEL, (
+    f"passt({BEISPIEL!r}, 2, 10, 200) ergibt {ergebnis!r} (erwartet True), die Liste ist danach {eingabe!r} "
+    f"(erwartet unverändert {BEISPIEL!r}).\nDieser Test zählt erst, wenn auch das Ergebnis stimmt."
+)
 
 # kleinste_bandbreite: das Beispiel mit zwei Nächten
 stimmt, text = pruefe_kleinste(BEISPIEL, 2, 10, 200)
@@ -162,6 +168,7 @@ stimmt, text = pruefe_kleinste([800, 200, 700, 300, 400, 900], 3, 6, 225)
 assert stimmt, text
 
 # kleinste_bandbreite: unmöglich, wenn mehr Images als Sekunden da sind
+stimmt_loesbar, text_loesbar = pruefe_kleinste([1, 1], 1, 2, 1)
 stimmt, text = pruefe_kleinste(
     [1, 1, 1],
     1,
@@ -170,7 +177,9 @@ stimmt, text = pruefe_kleinste(
     "Jede Übertragung dauert mindestens 1 Sekunde, aber es gibt nur 2 Sekunden. Prüfen Sie vor der Suche, "
     "ob die größte sinnvolle Bandbreite passt; sonst geben Sie None zurück.",
 )
-assert stimmt, text
+assert stimmt and stimmt_loesbar, (
+    text if not stimmt else text_loesbar + "\nDieser Test zählt erst, wenn auch der lösbare Fall stimmt."
+)
 
 # kleinste_bandbreite: schon 1 MB/s reicht
 stimmt, text = pruefe_kleinste([3, 4], 1, 10, 1, "Die Suche muss bei 1 beginnen, nicht bei 2 oder 0.")

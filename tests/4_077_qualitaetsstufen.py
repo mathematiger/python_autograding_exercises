@@ -82,10 +82,13 @@ def pruefe_anzahl(werte, von, bis, tipp=""):
 stimmt, text = pruefe_stufe(72.5, "C")
 assert stimmt, text
 
-# stufe: andere Werte mitten in einer Stufe (nicht fest hinschreiben!)
+# stufe: ein anderer Wert mitten in einer Stufe (nicht fest hinschreiben!)
 stimmt, text = pruefe_stufe(60, "D")
-stimmt_zwei, text_zwei = pruefe_stufe(90, "B")
-assert stimmt and stimmt_zwei, text if not stimmt else text_zwei
+assert stimmt, text
+
+# stufe: noch ein Wert mitten in einer Stufe
+stimmt, text = pruefe_stufe(90, "B")
+assert stimmt, text
 
 # stufe: unter der kleinsten Grenze die erste Stufe
 stimmt, text = pruefe_stufe(12, "E")
@@ -218,8 +221,12 @@ assert stimmt, text
 
 # anzahl_im_bereich: die Liste bleibt unverändert
 liste = [40, 55, 70, 88]
-wert_von(anzahl_im_bereich, liste, 50, 90)
-assert liste == [40, 55, 70, 88], f"anzahl_im_bereich hat die Liste verändert, sie ist jetzt {liste!r}."
+ergebnis = wert_von(anzahl_im_bereich, liste, 50, 90)
+assert ergebnis == 3 and liste == [40, 55, 70, 88], (
+    f"anzahl_im_bereich([40, 55, 70, 88], 50, 90) ergibt {ergebnis!r} (erwartet 3), die Liste ist danach "
+    f"{liste!r} (erwartet unverändert [40, 55, 70, 88]).\n"
+    "Dieser Test zählt erst, wenn auch das Ergebnis stimmt."
+)
 
 # Das Modul bisect wird benutzt
 bisect_funktionen = ["bisect", "bisect_left", "bisect_right", "insort", "insort_left", "insort_right"]

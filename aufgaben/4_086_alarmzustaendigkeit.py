@@ -80,14 +80,15 @@ beginnt:
 Das kostet O(L) Schritte, egal ob der Trie zehn oder hunderttausend
 Schlüssel hat. Beim Einfügen legt man fehlende Kinder an, statt
 aufzuhören, und setzt am Ende den Wert (der Stern; ein Wert ist nie
-None, darum bedeutet wert None „kein Schlüssel“). Für das längste Präfix läuft man genauso den Text
-entlang und merkt sich unterwegs den letzten markierten Knoten, bis es
-kein passendes Kind mehr gibt. Für alle Schlüssel mit einem Präfix
-läuft man erst bis zum Knoten des Präfixes und sammelt dann alle
-markierten Knoten darunter, mit Tiefensuche wie in Aufgabe 4_083; den
-bisherigen Weg trägt man als Text mit. Router benutzen dieselbe Idee mit
-Bits statt Zeichen, um für eine IP-Adresse den Eintrag mit dem längsten
-passenden Präfix in der Routingtabelle zu finden.
+None, darum bedeutet wert None „kein Schlüssel“). Für das längste Präfix
+läuft man genauso den Text entlang und merkt sich unterwegs den letzten
+markierten Knoten, bis es kein passendes Kind mehr gibt. Für alle
+Schlüssel mit einem Präfix läuft man erst bis zum Knoten des Präfixes
+und sammelt dann alle markierten Knoten darunter, mit Tiefensuche wie in
+Aufgabe 4_083; den bisherigen Weg trägt man als Text mit. Router
+benutzen dieselbe Idee mit Bits statt Zeichen, um für eine IP-Adresse
+den Eintrag mit dem längsten passenden Präfix in der Routingtabelle zu
+finden.
 """
 
 

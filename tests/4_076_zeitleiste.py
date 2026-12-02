@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_076_zeitleiste.py - nicht von Hand ändern.
 # vorlage-hash: ac70ea2da34eb9fa
-# text-hash: 9d6d1e4b811a6972
+# text-hash: 8ac1f4c2aadaec18
 # thema: algorithmen
 # inhalt: k Listen mit Heap mergen
 
@@ -147,8 +147,9 @@ assert stimmt, text
 # zeitleiste: gleicher Zeitstempel in einem Protokoll, Reihenfolge bleibt
 stimmt, text = pruefe(
     {"hv01": [("09:00:00", "zweiter Versuch"), ("09:00:00", "VM gestartet"), ("09:00:00", "Abbruch")]},
-    "\nTipp: Liegt im Tupel nach Zeitstempel und Gerätenummer die Meldung statt der Position, kommen gleich alte "
-    "Meldungen alphabetisch heraus.",
+    "\nTipp: Legen Sie je Protokoll nur einen Eintrag in den Heap. Liegen alle Einträge auf einmal darin und steht im "
+    "Tupel nach Zeitstempel und Gerätenummer die Meldung statt der Position, kommen gleich alte Meldungen "
+    "alphabetisch heraus.",
 )
 assert stimmt, text
 
@@ -178,13 +179,14 @@ assert stimmt, text
 # Die übergebenen Protokolle bleiben unverändert
 protokolle = kopie(BEISPIEL)
 try:
-    list(zeitleiste(protokolle))
+    ergebnis = list(zeitleiste(protokolle))
     stoerungsfenster(protokolle, "03:12:00", "03:12:10")
-except Exception:
-    pass
-assert protokolle == BEISPIEL, (
-    f"Nach zeitleiste und stoerungsfenster sind die Protokolle {protokolle};\nsie sollten unverändert bleiben.\n"
-    "Tipp: Merken Sie sich im Heap die Position, statt mit pop Einträge zu entfernen."
+except Exception as fehler:
+    ergebnis = f"{type(fehler).__name__}: {fehler}"
+assert ergebnis == vergleich(BEISPIEL) and protokolle == BEISPIEL, (
+    f"Nach zeitleiste und stoerungsfenster sind die Protokolle {protokolle};\nsie sollten unverändert bleiben. "
+    f"list(zeitleiste(protokolle)) ergab dabei {ergebnis!r}\n(dieser Test zählt erst, wenn die Zeitleiste des "
+    "Beispiels stimmt).\nTipp: Merken Sie sich im Heap die Position, statt mit pop Einträge zu entfernen."
 )
 
 # zeitleiste ist ein Generator
@@ -199,12 +201,20 @@ assert ist_iterator, (
     "Tipp: Schreiben Sie yield statt append und return."
 )
 
-# Mit einem Heap aus heapq, ohne sort, sorted und heapq.merge
+# Ohne sort, sorted und heapq.merge
 verboten = [name for name in ["sort", "sorted", "merge"] if verwendet(name)]
+ergebnis = leiste_von(BEISPIEL)
+assert verboten == [] and ergebnis == vergleich(BEISPIEL), (
+    f"Ihr Code verwendet {verboten}, list(zeitleiste(protokolle)) ergibt {ergebnis!r}; erwartet war kein sort, "
+    "sorted oder heapq.merge (dieser Test zählt erst, wenn die Zeitleiste des Beispiels stimmt).\n"
+    "Tipp: Führen Sie die Protokolle mit heapq.heappush und heapq.heappop selbst zusammen."
+)
+
+# Mit einem Heap aus heapq
 mit_heap = verwendet("heappop") or verwendet("heapreplace") or verwendet("heappushpop")
-assert verboten == [] and mit_heap, (
-    f"Ihr Code verwendet {verboten if verboten else 'kein heappop'}. Führen Sie die Protokolle mit heapq.heappush "
-    "und heapq.heappop zusammen; sort, sorted und heapq.merge sind hier nicht erlaubt."
+assert mit_heap, (
+    "Ihr Code verwendet weder heapq.heappop noch heapreplace oder heappushpop; erwartet war, dass zeitleiste "
+    "den kleinsten Kopf mit heapq.heappop aus einem Heap holt und den nächsten mit heapq.heappush hineinlegt."
 )
 
 # zeitleiste liest nur, was gebraucht wird

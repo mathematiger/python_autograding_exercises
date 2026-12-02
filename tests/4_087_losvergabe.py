@@ -185,18 +185,24 @@ assert ergebnis == erwartet, (
 # guenstigste_vergabe: keine vollständige Vergabe möglich
 kapazitaet = {"Nordtech": 1, "Datenwerk": 1, "Kabelprofi": 0, "Servicepunkt": 1}
 ergebnis, fehler = rufe(lambda: guenstigste_vergabe(LOSE, copy.deepcopy(ANGEBOTE), kapazitaet))
-assert fehler is None and ergebnis is None, (
+mit_platz, fehler_platz = rufe(lambda: guenstigste_vergabe(LOSE, copy.deepcopy(ANGEBOTE), dict(KAPAZITAET)))
+assert fehler is None and ergebnis is None and mit_platz == (83000, BESTE), (
     f"Mit kapazitaet = {kapazitaet} ergibt guenstigste_vergabe {ergebnis!r}, erwartet war None: Hardware und "
     "Verkabelung belegen Nordtech und Datenwerk, die Wartung bekommt Servicepunkt, und für die Schulung bleibt "
-    "niemand." + absturz(fehler)
+    f"niemand. Der Test zählt erst, wenn das Beispiel mit der vollen Kapazität (83000, {BESTE!r}) ergibt; "
+    f"erhalten: {mit_platz!r}." + absturz(fehler or fehler_platz)
 )
 
 # guenstigste_vergabe: ein Los, für das nur ausgeschlossene Anbieter geboten haben
 angebote = {"Wartung": {"Servicepunkt": 15000}, "Schulung": {"Nordtech": 5000}}
 ergebnis, fehler = rufe(lambda: guenstigste_vergabe(["Wartung", "Schulung"], angebote, {"Servicepunkt": 0, "Nordtech": 1}))
-assert fehler is None and ergebnis is None, (
+mit_platz, fehler_platz = rufe(lambda: guenstigste_vergabe(["Wartung", "Schulung"], angebote, {"Servicepunkt": 1, "Nordtech": 1}))
+erwartet = (20000, {"Wartung": "Servicepunkt", "Schulung": "Nordtech"})
+assert fehler is None and ergebnis is None and mit_platz == erwartet, (
     f"Bei angebote = {angebote} und kapazitaet = {{'Servicepunkt': 0, 'Nordtech': 1}} ergibt guenstigste_vergabe "
-    f"{ergebnis!r}, erwartet war None: Kapazität 0 heißt, Servicepunkt bekommt nichts." + absturz(fehler)
+    f"{ergebnis!r}, erwartet war None: Kapazität 0 heißt, Servicepunkt bekommt nichts. Der Test zählt erst, wenn "
+    f"dieselben Angebote mit {{'Servicepunkt': 1, 'Nordtech': 1}} {erwartet!r} ergeben; erhalten: {mit_platz!r}."
+    + absturz(fehler or fehler_platz)
 )
 
 # guenstigste_vergabe: keine Lose kosten nichts
@@ -205,11 +211,12 @@ assert ergebnis == (0, {}), f"guenstigste_vergabe([], {{}}, {{'Nordtech': 2}}) e
 
 # guenstigste_vergabe: angebote und kapazitaet bleiben unverändert
 angebote, kapazitaet = copy.deepcopy(ANGEBOTE), dict(KAPAZITAET)
-rufe(lambda: guenstigste_vergabe(LOSE, angebote, kapazitaet))
-assert angebote == ANGEBOTE and kapazitaet == KAPAZITAET, (
+ergebnis, fehler = rufe(lambda: guenstigste_vergabe(LOSE, angebote, kapazitaet))
+assert angebote == ANGEBOTE and kapazitaet == KAPAZITAET and ergebnis == (83000, BESTE), (
     f"Nach guenstigste_vergabe ist kapazitaet {kapazitaet!r} (vorher {KAPAZITAET!r}) und angebote "
-    f"{'verändert' if angebote != ANGEBOTE else 'unverändert'}.\nTipp: Rechnen Sie mit einer Kopie, etwa "
-    "frei = dict(kapazitaet)."
+    f"{'verändert' if angebote != ANGEBOTE else 'unverändert'}; das Ergebnis ist {ergebnis!r}. Der Test zählt "
+    f"erst, wenn das Ergebnis (83000, {BESTE!r}) stimmt.\nTipp: Rechnen Sie mit einer Kopie, etwa "
+    "frei = dict(kapazitaet)." + absturz(fehler)
 )
 
 zufall = Zufall(4087)

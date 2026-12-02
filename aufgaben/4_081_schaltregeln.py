@@ -70,9 +70,11 @@ funktion.__closure__, ihre Namen in funktion.__code__.co_freevars:
     (lambda x: x * 2).__closure__    →  None   (keine äußeren Variablen)
 
 Jeder Aufruf von schwelle hat seine eigene lokale Variable grenze, also
-eine eigene Zelle. Eine Schleife oder Comprehension dagegen hat nur eine
-Variable für alle Durchläufe. Alle darin gebauten Funktionen teilen sich
-deren Zelle und sehen am Ende denselben, letzten Wert:
+eine eigene Zelle. Eine Comprehension oder eine Schleife in einer
+Funktion hat dagegen nur eine Variable für alle Durchläufe. Alle darin
+gebauten Funktionen teilen sich deren Zelle und sehen am Ende denselben,
+letzten Wert (auf Modulebene ist die Schleifenvariable global, ohne
+Zelle; die Wirkung ist dieselbe):
 
     regeln = [lambda wert: wert > g for g in (24.5, 27.0, 30.0)]
     regeln[0].__closure__[0] is regeln[2].__closure__[0]   →  True

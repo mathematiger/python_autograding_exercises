@@ -151,10 +151,19 @@ assert meldung is None and meine.get("sprache") == "de" and meine.get("schriftgr
 standard = neuer_standard()
 symbole = standard["symbole"]
 leisten = standard["symbolleisten"]
-eigene_von(standard)
-assert standard == neuer_standard() and standard["symbole"] is symbole and standard["symbolleisten"] is leisten, (
+meine, meldung = eigene_von(standard)
+ergebnis_stimmt = meldung is None and meine == neuer_standard()
+assert (
+    ergebnis_stimmt
+    and standard == neuer_standard()
+    and standard["symbole"] is symbole
+    and standard["symbolleisten"] is leisten
+), (
     f"eigene_ansicht hat standard verändert, jetzt: {standard!r}\n"
     "Tipp: Ersetzen Sie die Symbolleisten in der Kopie, nicht im Original."
+    if ergebnis_stimmt
+    else (meldung or f"eigene_ansicht(standard) ergibt {meine!r}, erwartet war derselbe Inhalt wie standard.")
+    + "\nDieser Test zählt erst, wenn auch das Ergebnis stimmt."
 )
 
 # eigene_ansicht: eine Ansicht ohne Symbolleisten
@@ -182,18 +191,37 @@ ansicht = neuer_standard()
 alt = ansicht["symbole"]
 ergebnis, fehler = rufe(mit_symbolsatz, ansicht, {"Neu": "neu_kontrast.png"})
 meldung = ist_ansicht(ergebnis, fehler, "mit_symbolsatz(ansicht, {...})")
-assert meldung is None and ansicht["symbole"] is alt and ergebnis is not ansicht, meldung or (
-    "Nach mit_symbolsatz(ansicht, ...) hat ansicht selbst einen anderen Symbolsatz oder das Ergebnis ist ansicht "
-    "selbst. Die Vorschau soll eine neue Ansicht sein, ansicht bleibt unverändert.\n"
+neu_stimmt = meldung is None and ergebnis["symbole"] == {"Neu": "neu_kontrast.png"}
+assert neu_stimmt and ansicht["symbole"] is alt, (
+    "Nach mit_symbolsatz(ansicht, ...) hat ansicht selbst einen anderen Symbolsatz, erwartet war der alte. "
+    "ansicht bleibt unverändert.\n"
+    'Tipp: Machen Sie zuerst eine flache Kopie und ersetzen Sie darin "symbole".'
+    if neu_stimmt
+    else (meldung or f'mit_symbolsatz(ansicht, {{...}})["symbole"] ist {ergebnis["symbole"]!r}, erwartet war der neue.')
+    + "\nDieser Test zählt erst, wenn die Vorschau den neuen Symbolsatz hat."
+)
+
+# mit_symbolsatz: das Ergebnis ist eine neue Ansicht, nicht ansicht selbst
+ansicht = neuer_standard()
+ergebnis, fehler = rufe(mit_symbolsatz, ansicht, {"Neu": "neu_kontrast.png"})
+meldung = ist_ansicht(ergebnis, fehler, "mit_symbolsatz(ansicht, {...})")
+assert meldung is None and ergebnis is not ansicht, meldung or (
+    "mit_symbolsatz(ansicht, ...) gibt ansicht selbst zurück, erwartet war eine neue Ansicht.\n"
     'Tipp: Machen Sie zuerst eine flache Kopie und ersetzen Sie darin "symbole".'
 )
 
 # mit_symbolsatz: der alte Symbolsatz bleibt unverändert
 ansicht = neuer_standard()
-rufe(mit_symbolsatz, ansicht, {"Neu": "neu_kontrast.png"})
-assert ansicht == neuer_standard(), (
+neu = {"Neu": "neu_kontrast.png"}
+ergebnis, fehler = rufe(mit_symbolsatz, ansicht, neu)
+meldung = ist_ansicht(ergebnis, fehler, "mit_symbolsatz(ansicht, {...})")
+neu_stimmt = meldung is None and ergebnis["symbole"] is neu
+assert neu_stimmt and ansicht == neuer_standard(), (
     f"mit_symbolsatz hat ansicht verändert, jetzt: {ansicht!r}\n"
     'Tipp: Ersetzen Sie in der Kopie den Wert unter "symbole", statt den alten Symbolsatz mit update zu ändern.'
+    if neu_stimmt
+    else (meldung or f'mit_symbolsatz(ansicht, neu)["symbole"] ist {ergebnis["symbole"]!r}, erwartet war neu selbst.')
+    + "\nDieser Test zählt erst, wenn die Vorschau den neuen Symbolsatz hat."
 )
 
 # mit_symbolsatz: die Vorschau teilt die Symbolleisten mit der Ansicht

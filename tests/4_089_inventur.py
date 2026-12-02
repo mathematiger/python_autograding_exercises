@@ -100,10 +100,6 @@ assert isinstance(geaendert, dataclasses.FrozenInstanceError) and buchung == Buc
     "Tipp: @dataclass(frozen=True) über class Buchung." + absturz(fehler)
 )
 
-# Fehler: alle Lagerfehler erben von LagerFehler
-fehlend = [klasse.__name__ for klasse in (UnbekannterArtikel, BestandZuGering, LagerGesperrt) if not issubclass(klasse, LagerFehler)]
-assert issubclass(LagerFehler, Exception) and not fehlend, f"Diese Klassen erben nicht von LagerFehler: {fehlend}."
-
 # UnbekannterArtikel: speichert die Nummer
 fehler, problem = rufe(lambda: UnbekannterArtikel("FW-1"))
 assert getattr(fehler, "nummer", None) == "FW-1", (
@@ -175,14 +171,39 @@ assert fehler is None and lager.artikel["SW-24"].bestand == 0, (
     + absturz(fehler)
 )
 
-# abgang: mehr als da ist löst BestandZuGering aus und ändert nichts
+# abgang: mehr als da ist löst BestandZuGering aus
 lager = von_hand(START)
 fehler = ausnahme_von(lambda: lager.abgang("SW-24", 8))
 werte = tuple(getattr(fehler, name, None) for name in ("nummer", "bestand", "menge"))
-assert isinstance(fehler, BestandZuGering) and werte == ("SW-24", 7, 8) and bestaende(lager) == START and lager.journal == [], (
-    f"abgang('SW-24', 8) bei Bestand 7 ergibt {name_von(fehler)} mit nummer, bestand, menge {werte!r}; danach sind "
-    f"die Bestände {bestaende(lager)!r} und das Journal {lager.journal!r}. Erwartet war BestandZuGering mit "
-    "('SW-24', 7, 8) und keine Änderung.\nTipp: Erst prüfen, dann ändern."
+assert isinstance(fehler, BestandZuGering) and werte == ("SW-24", 7, 8), (
+    f"abgang('SW-24', 8) bei Bestand 7 ergibt {name_von(fehler)} mit nummer, bestand, menge {werte!r}; erwartet "
+    "war BestandZuGering mit ('SW-24', 7, 8)."
+)
+
+# abgang: ein abgelehnter Abgang ändert nichts
+lager = von_hand(START)
+fehler = ausnahme_von(lambda: lager.abgang("SW-24", 8))
+assert isinstance(fehler, BestandZuGering) and bestaende(lager) == START and lager.journal == [], (
+    f"abgang('SW-24', 8) bei Bestand 7 ergibt {name_von(fehler)}; danach sind die Bestände {bestaende(lager)!r} "
+    f"und das Journal {lager.journal!r}. Erwartet war BestandZuGering und keine Änderung (der Test zählt erst, "
+    "wenn die Ausnahme kommt).\nTipp: Erst prüfen, dann ändern."
+)
+
+# Fehler: except LagerFehler fängt die Fehler aus abgang und zugang
+lager = von_hand(START)
+gefangen = []
+for aufruf in (lambda: lager.abgang("SW-24", 8), lambda: lager.zugang("FW-1", 2)):
+    try:
+        aufruf()
+        gefangen.append("keine Ausnahme")
+    except LagerFehler as ausnahme:
+        gefangen.append(type(ausnahme).__name__)
+    except Exception as ausnahme:
+        gefangen.append(f"{type(ausnahme).__name__} (kein LagerFehler)")
+assert gefangen == ["BestandZuGering", "UnbekannterArtikel"], (
+    f"Mit except LagerFehler werden bei abgang('SW-24', 8) und zugang('FW-1', 2) {gefangen!r} gefangen; "
+    "erwartet war ['BestandZuGering', 'UnbekannterArtikel'].\nTipp: Lösen Sie die vorgegebenen Fehlerklassen aus, "
+    "die alle von LagerFehler erben, nicht ValueError oder KeyError."
 )
 
 # zugang und abgang: unbekannte Nummer löst UnbekannterArtikel aus und ändert nichts

@@ -43,8 +43,8 @@ Grenzen: titel ist ein nicht leerer Text, tage eine ganze Zahl von 1 bis
 setzen sie auch von außen. In Unterklassen ist 1 ≤ PERSONEN ≤ 50 und
 1 ≤ STUNDEN_PRO_TAG ≤ 8. funktion ist eine mit def oder lambda
 geschriebene Funktion, name ein Name, den sie als Variable benutzt
-(nicht nur als Attribut hinter einem Punkt) oder der einer ihrer
-Parameter ist.
+(nicht nur als Attribut hinter einem Punkt und nicht nur innerhalb
+einer Comprehension) oder der einer ihrer Parameter ist.
 
 Hintergrund: Wo eine Variable gilt, kennen Sie im Groben: lokal in der
 Funktion, global im Modul (Aufgabe 2_013), dazwischen die Variablen
@@ -114,6 +114,9 @@ Dictionary funktion.__globals__, die eingebauten im Modul builtins:
 
     import builtins
     hasattr(builtins, "len")          →  True
+
+Benutzen Sie das Modul builtins, nicht den Namen __builtins__: Der ist
+je nach Umgebung ein Modul oder ein Dictionary.
 """
 
 import builtins

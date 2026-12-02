@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_086_alarmzustaendigkeit.py - nicht von Hand ändern.
 # vorlage-hash: 4c4ff128a8b0b323
-# text-hash: b1a55fedaca0d7bd
+# text-hash: 9419d8d3b9b7d4f9
 # thema: datenstrukturen
 # inhalt: Trie, Präfixsuche, längstes Präfix
 
@@ -122,14 +122,19 @@ assert ergebnis == ("Team Datenbank", "Bereitschaft München", "Team Web"), (
 
 # nachschlagen: ein Anfang, der kein Schlüssel ist, ergibt None
 trie = von_hand(REGELN)
-ergebnis, fehler = rufe(lambda: trie.nachschlagen("db-muc"))
-assert fehler is None and ergebnis is None, f"nachschlagen('db-muc') ergibt {ergebnis!r}, erwartet war None." + absturz(fehler)
+ergebnis, fehler = rufe(lambda: (trie.nachschlagen("db-muc"), trie.nachschlagen("db-muc-prod")))
+assert fehler is None and ergebnis == (None, "Bereitschaft München"), (
+    f"nachschlagen('db-muc') und nachschlagen('db-muc-prod') ergeben {ergebnis!r}, erwartet war "
+    "(None, 'Bereitschaft München'). Der Test zählt erst, wenn auch der vorhandene Schlüssel gefunden wird."
+    + absturz(fehler)
+)
 
 # nachschlagen: ein unbekannter Weg ergibt None
 trie = von_hand(REGELN)
-ergebnis, fehler = rufe(lambda: (trie.nachschlagen("mail"), trie.nachschlagen("webserver")))
-assert fehler is None and ergebnis == (None, None), (
-    f"nachschlagen('mail') und nachschlagen('webserver') ergeben {ergebnis!r}, erwartet war (None, None)."
+ergebnis, fehler = rufe(lambda: (trie.nachschlagen("mail"), trie.nachschlagen("webserver"), trie.nachschlagen("web")))
+assert fehler is None and ergebnis == (None, None, "Team Web"), (
+    f"nachschlagen('mail'), nachschlagen('webserver') und nachschlagen('web') ergeben {ergebnis!r}, erwartet war "
+    "(None, None, 'Team Web'). Der Test zählt erst, wenn auch der vorhandene Schlüssel gefunden wird."
     + absturz(fehler) + "\nTipp: Fehlt unterwegs ein Kind, gibt es den Schlüssel nicht; kinder.get(zeichen) liefert dann None."
 )
 
@@ -163,10 +168,14 @@ assert ergebnis == ("db", "Team Datenbank"), f"laengstes_praefix('db') ergibt {e
 
 # laengstes_praefix: keine Regel passt
 trie = von_hand(REGELN)
-ergebnis, fehler = rufe(lambda: (trie.laengstes_praefix("mail-01"), trie.laengstes_praefix("d"), Trie().laengstes_praefix("db")))
-assert fehler is None and ergebnis == (None, None, None), (
-    f"laengstes_praefix('mail-01'), laengstes_praefix('d') und für einen leeren Trie ergeben {ergebnis!r}, erwartet "
-    "war (None, None, None): 'd' ist nur der Anfang einer Regel, keine Regel." + absturz(fehler)
+ergebnis, fehler = rufe(lambda: (
+    trie.laengstes_praefix("mail-01"), trie.laengstes_praefix("d"), Trie().laengstes_praefix("db"),
+    trie.laengstes_praefix("db-01"),
+))
+assert fehler is None and ergebnis == (None, None, None, ("db", "Team Datenbank")), (
+    f"laengstes_praefix('mail-01'), laengstes_praefix('d'), für einen leeren Trie und laengstes_praefix('db-01') "
+    f"ergeben {ergebnis!r}, erwartet war (None, None, None, ('db', 'Team Datenbank')): 'd' ist nur der Anfang einer "
+    "Regel, keine Regel. Der Test zählt erst, wenn auch die passende Regel für 'db-01' gefunden wird." + absturz(fehler)
 )
 
 # mit_praefix: das Beispiel
@@ -251,18 +260,22 @@ assert ergebnis == [f"srv-{nummer:05d}" for nummer in range(990, 1000)] and schr
     "Knoten des Präfixes und sammeln Sie nur darunter."
 )
 
-# Obere Grenze: 100000 Schlüssel mit bis zu 60 Zeichen
+# Obere Grenze: 100000 Schlüssel, die letzten zehn mit 60 Zeichen
 trie = Trie()
-schluessel_liste = [f"host-{nummer:06d}-" + "x" * (nummer % 49) for nummer in range(100_000)]
+schluessel_liste = [f"{nummer:05d}" for nummer in range(99_990)]
+schluessel_liste += [f"{nummer:05d}-" + "x" * 54 for nummer in range(99_990, 100_000)]
 
 
 def gross_einfuegen():
     """Fügt 100000 Schlüssel ein und fragt danach."""
     for nummer, schluessel in enumerate(schluessel_liste):
         trie.einfuegen(schluessel, f"Team {nummer % 10}")
-    return len(trie), trie.laengstes_praefix(schluessel_liste[-1] + "-a"), len(trie.mit_praefix("host-09999"))
+    return (
+        len(trie), trie.laengstes_praefix(schluessel_liste[-1]), trie.laengstes_praefix("12345-" + "y" * 54),
+        len(trie.mit_praefix("9999")),
+    )
 
 
 ergebnis, fehler = rufe(gross_einfuegen)
-erwartet = (100_000, (schluessel_liste[-1], "Team 9"), 10)
+erwartet = (100_000, (schluessel_liste[-1], "Team 9"), ("12345", "Team 5"), 10)
 assert ergebnis == erwartet, f"Mit 100000 Schlüsseln ergibt das {ergebnis!r}, erwartet war {erwartet!r}." + absturz(fehler)

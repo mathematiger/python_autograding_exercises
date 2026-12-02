@@ -3,11 +3,11 @@ r"""Aufgabe 4_073 – Geheimnisscan                                 Stufe 4 ★�
 Eine Firma will ein internes Werkzeug als Open Source veröffentlichen.
 Bevor der Projektordner hochgeladen wird, prüft die IT-Sicherheit, ob
 darin Geheimnisse stecken, die nicht an die Öffentlichkeit dürfen:
-private Schlüssel (Dateien mit der Endung .pem oder .key), Dateien
-namens .env, in denen Zugangsdaten für den Entwicklungsrechner stehen,
-und Passwörter, die jemand direkt in den Quelltext oder eine
-Konfigurationsdatei geschrieben hat. Ein Projektordner sieht etwa so
-aus:
+Dateien mit der Endung .pem oder .key, die private Schlüssel enthalten
+können, Dateien namens .env, in denen Zugangsdaten für den
+Entwicklungsrechner stehen, und Passwörter, die jemand direkt in den
+Quelltext oder eine Konfigurationsdatei geschrieben hat. Ein
+Projektordner sieht etwa so aus:
 
     projekt/
         README.txt
@@ -25,15 +25,17 @@ Schreiben Sie mit pathlib und tempfile drei Funktionen. Pfade im
 Ergebnis sind relativ zum Projektordner und mit / geschrieben, auch
 unter Windows.
 
-- `verdaechtige_dateien(ordner)` gibt die alphabetisch sortierte Liste
-  aller Dateien in ordner und allen Unterordnern zurück, die auf .pem
-  oder .key enden oder genau .env heißen. Ordner zählen nicht mit.
+- `verdaechtige_dateien(ordner)` gibt die Liste aller Dateien in ordner
+  und allen Unterordnern zurück, die auf .pem oder .key enden oder genau
+  .env heißen, nach den Pfadtexten (mit /) alphabetisch sortiert. Ordner
+  zählen nicht mit.
 - `fundstellen(ordner)` liest alle Dateien mit der Endung .py, .cfg,
   .ini oder .txt und gibt ein Dictionary zurück, das jeder Datei mit
   Fund die Liste der Zeilennummern (ab 1) zuordnet, in denen passwort=
   oder password= steht. Groß- und Kleinschreibung und Leerzeichen zählen
   dabei nicht: Auch DB_PASSWORT = "geheim" ist ein Fund. Die Schlüssel
-  stehen alphabetisch sortiert im Dictionary, Dateien ohne Fund fehlen.
+  stehen nach den Pfadtexten (mit /) alphabetisch sortiert im
+  Dictionary, Dateien ohne Fund fehlen.
 - `schreibe_bericht(funde, ziel)` schreibt den Bericht in die Datei
   ziel: eine Zeile je Datei aus funde in der Form pfad: 3, 7, oder die
   eine Zeile keine Funde. Damit nie ein halber Bericht herumliegt, falls
@@ -97,7 +99,7 @@ mit delete=False bleibt sie nach dem Schließen erhalten:
 datei.name ist der volle Pfad der temporären Datei. Weil replace im
 selben Ordner nur einen Namen umträgt, sieht jedes andere Programm
 entweder den alten oder den ganzen neuen Inhalt, nie einen halben. So
-speichern auch Editoren und Datenbanken ihre Dateien.
+speichern auch Editoren ihre Dateien.
 """
 
 import tempfile

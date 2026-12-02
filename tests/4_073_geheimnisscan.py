@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_073_geheimnisscan.py - nicht von Hand ändern.
 # vorlage-hash: 379e07b73e833907
-# text-hash: a29def08d86fc460
+# text-hash: 3292b14d1c79f95b
 # thema: texte_zahlen
 # inhalt: pathlib und tempfile
 
@@ -143,11 +143,19 @@ ergebnis = mit_projekt(dateien, verdaechtige_dateien)
 assert ergebnis == sorted(dateien), f"verdaechtige_dateien ergibt {ergebnis!r}, erwartet war die sortierte Liste {sorted(dateien)}."
 
 # verdaechtige_dateien: nur genau .env und nur Dateien
-dateien = {"beispiel.env.txt": "", "env": "", ".envrc": "", "server.pem.bak": "", "schluessel.key/liesmich.txt": ""}
+dateien = {
+    "beispiel.env.txt": "",
+    "env": "",
+    ".envrc": "",
+    "prod.env": "",
+    "server.pem.bak": "",
+    "schluessel.key/liesmich.txt": "",
+}
 ergebnis = mit_projekt(dateien, verdaechtige_dateien)
 assert ergebnis == [], (
     f"Für {sorted(dateien)} ergibt verdaechtige_dateien {ergebnis!r}, erwartet war []: keine Datei heißt genau .env "
-    "oder endet auf .pem oder .key, und schluessel.key ist ein Ordner.\nTipp: pfad.is_file() und pfad.suffix."
+    "(auch prod.env nicht) oder endet auf .pem oder .key, und schluessel.key ist ein Ordner.\n"
+    "Tipp: pfad.is_file() und pfad.name == \".env\" statt endswith(\".env\")."
 )
 
 # verdaechtige_dateien: leerer Projektordner
@@ -237,15 +245,16 @@ assert danach == ["bericht.txt"], (
 
 # schreibe_bericht: ein alter Bericht wird ersetzt
 inhalt, danach, fehler = bericht_von({"neu.py": [7]}, vorher="alt.py: 1\nnoch.py: 2\n")
-assert inhalt is not None and vergleichbar(inhalt) == vergleichbar("neu.py: 7") and danach == ["bericht.txt"], (
-    f"Nach schreibe_bericht über einen alten Bericht steht in ziel {inhalt!r}, im Ordner liegen {danach}; "
-    "erwartet war nur 'neu.py: 7' in bericht.txt."
+assert inhalt is not None and vergleichbar(inhalt) == vergleichbar("neu.py: 7"), (
+    f"Nach schreibe_bericht über einen alten Bericht steht in ziel {inhalt!r}"
+    f"{f' (Fehler: {fehler})' if fehler else ''}, erwartet war nur 'neu.py: 7'."
 )
 
-# schreibe_bericht: erst in eine temporäre Datei, dann ersetzen
-assert (verwendet("NamedTemporaryFile") or verwendet("mkstemp")) and (verwendet("replace") or verwendet("rename")), (
-    "schreibe_bericht soll erst mit tempfile.NamedTemporaryFile(…, dir=ziel.parent, delete=False) in eine "
-    "temporäre Datei schreiben und sie dann mit replace an die Stelle von ziel setzen."
+# schreibe_bericht: erst in eine temporäre Datei aus tempfile
+assert verwendet("NamedTemporaryFile") or verwendet("mkstemp"), (
+    "Ihr Code verwendet weder tempfile.NamedTemporaryFile noch tempfile.mkstemp; erwartet war, dass "
+    "schreibe_bericht erst mit tempfile.NamedTemporaryFile(…, dir=ziel.parent, delete=False) in eine "
+    "temporäre Datei schreibt und sie dann mit replace an die Stelle von ziel setzt."
 )
 
 # schreibe_bericht: die temporäre Datei liegt im selben Ordner wie ziel

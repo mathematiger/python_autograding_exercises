@@ -218,10 +218,13 @@ assert ergebnis == ({"a": 0}, {}), f"dijkstra({{}}, 'a') ergibt {kurz(ergebnis)}
 # dijkstra verändert das Netz nicht
 netz = copy.deepcopy(NETZ)
 try:
-    dijkstra(netz, "zentrale")
-except Exception:
-    pass
-assert netz == NETZ, f"Nach dijkstra(netz, 'zentrale') ist netz {kurz(netz)}; es sollte unverändert bleiben."
+    ergebnis = dijkstra(netz, "zentrale")
+except Exception as fehler:
+    ergebnis = f"{type(fehler).__name__}: {fehler}"
+assert teil(ergebnis, 0) == KOSTEN and netz == NETZ, (
+    f"dijkstra(netz, 'zentrale') ergibt als kosten {kurz(teil(ergebnis, 0))}, danach ist netz {kurz(netz)}; "
+    f"erwartet waren die kosten {KOSTEN} und ein unverändertes netz (dieser Test zählt erst, wenn die kosten stimmen)."
+)
 
 # weg_aus: das Beispiel
 ergebnis = wert_von(weg_aus, VORGAENGER, "zentrale", "ost")
@@ -246,9 +249,12 @@ assert ergebnis == ["zentrale"], (
 
 # weg_aus: ein nicht erreichbares Ziel
 ergebnis = wert_von(weg_aus, VORGAENGER, "zentrale", "lager")
-assert ergebnis is None, (
+erreichbar = wert_von(weg_aus, VORGAENGER, "zentrale", "rz")
+assert ergebnis is None and erreichbar == ["zentrale", "nord", "rz"], (
     f"weg_aus(vorgaenger, 'zentrale', 'lager') ergibt {kurz(ergebnis)}, erwartet war None, "
-    "weil lager nicht in vorgaenger steht."
+    "weil lager nicht in vorgaenger steht; weg_aus(vorgaenger, 'zentrale', 'rz') ergibt "
+    f"{kurz(erreichbar)}, erwartet war ['zentrale', 'nord', 'rz'] (dieser Test zählt erst, wenn auch "
+    "der erreichbare Fall stimmt)."
 )
 
 # route: das Beispiel
@@ -266,9 +272,12 @@ assert ergebnis == (120, ["lager", "zentrale", "sued", "ost"]), (
 
 # route: ein nicht erreichbares Ziel
 ergebnis = wert_von(route, NETZ, "zentrale", "lager")
-assert ergebnis is None, (
+erreichbar = wert_von(route, NETZ, "zentrale", "ost")
+assert ergebnis is None and erreichbar == (20, ["zentrale", "sued", "ost"]), (
     f"route(netz, 'zentrale', 'lager') ergibt {kurz(ergebnis)}, erwartet war None: Die Leitung zwischen "
-    "lager und zentrale ist nur in Richtung zentrale aktiv."
+    "lager und zentrale ist nur in Richtung zentrale aktiv. route(netz, 'zentrale', 'ost') ergibt "
+    f"{kurz(erreichbar)}, erwartet war (20, ['zentrale', 'sued', 'ost']) (dieser Test zählt erst, wenn auch "
+    "der erreichbare Fall stimmt)."
 )
 
 # route: Ziel und Start sind gleich
@@ -277,7 +286,12 @@ assert ergebnis == (0, ["rz"]), f"route(netz, 'rz', 'rz') ergibt {kurz(ergebnis)
 
 # route: ein Start, der nicht im Netz vorkommt
 ergebnis = wert_von(route, NETZ, "drucker", "zentrale")
-assert ergebnis is None, f"route(netz, 'drucker', 'zentrale') ergibt {kurz(ergebnis)}, erwartet war None."
+erreichbar = wert_von(route, NETZ, "drucker", "drucker")
+assert ergebnis is None and erreichbar == (0, ["drucker"]), (
+    f"route(netz, 'drucker', 'zentrale') ergibt {kurz(ergebnis)}, erwartet war None; "
+    f"route(netz, 'drucker', 'drucker') ergibt {kurz(erreichbar)}, erwartet war (0, ['drucker']) "
+    "(dieser Test zählt erst, wenn auch der erreichbare Fall stimmt)."
+)
 
 # route: bei gleich teuren Wegen ist jeder richtig
 netz = {"a": {"b": 2, "c": 1}, "b": {"d": 2}, "c": {"e": 1}, "e": {"d": 2}}
@@ -345,13 +359,16 @@ assert fehler is None, f"Bei {leitungszahl(netz)} Leitungen und dijkstra(netz, '
 # Laufzeit: der günstigste offene Router kommt aus dem Heap
 netz = sternnetz(Zufall(75), 800)
 grenze = 40 * (routerzahl(netz) + leitungszahl(netz))
+erwartet = vergleich_kosten(netz, "start")
 try:
-    _, schritte = zaehle_schritte(dijkstra, netz, "start")
+    ergebnis, schritte = zaehle_schritte(dijkstra, netz, "start")
 except Exception as fehler:
-    schritte = f"(Abbruch: {type(fehler).__name__}: {fehler})"
-assert isinstance(schritte, int) and schritte <= grenze, (
+    ergebnis, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
+richtig = teil(ergebnis, 0) == erwartet
+assert isinstance(schritte, int) and schritte <= grenze and richtig, (
     f"Für ein Netz mit {routerzahl(netz)} Routern und {leitungszahl(netz)} Leitungen braucht dijkstra {schritte} "
-    f"Schritte, erlaubt sind 40 · ({routerzahl(netz)} + {leitungszahl(netz)}) = {grenze}.\n"
+    f"Schritte, erlaubt sind 40 · ({routerzahl(netz)} + {leitungszahl(netz)}) = {grenze}; die kosten sind "
+    f"{'richtig' if richtig else 'falsch'}. Dieser Test zählt erst, wenn auch die kosten stimmen.\n"
     "Tipp: Durchsuchen Sie nicht in jeder Runde alle offenen Router (das sind O(Router²) Schritte), sondern "
     "holen Sie den günstigsten mit heapq.heappop aus dem Heap."
 )
@@ -364,13 +381,16 @@ for nummer in range(1, anzahl + 1):
     netz[f"a{nummer}"] = {"knoten": 2 * anzahl - 2 * nummer + 1}
     netz["knoten"][f"b{nummer}"] = 1
 grenze = 40 * (routerzahl(netz) + leitungszahl(netz))
+erwartet = vergleich_kosten(netz, "start")
 try:
-    _, schritte = zaehle_schritte(dijkstra, netz, "start")
+    ergebnis, schritte = zaehle_schritte(dijkstra, netz, "start")
 except Exception as fehler:
-    schritte = f"(Abbruch: {type(fehler).__name__}: {fehler})"
-assert isinstance(schritte, int) and schritte <= grenze, (
+    ergebnis, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
+richtig = teil(ergebnis, 0) == erwartet
+assert isinstance(schritte, int) and schritte <= grenze and richtig, (
     f"Im Netz, in dem der Router knoten {anzahl}-mal billiger wird und {anzahl} Leitungen hat, braucht dijkstra "
-    f"{schritte} Schritte, erlaubt sind {grenze}.\n"
+    f"{schritte} Schritte, erlaubt sind {grenze}; die kosten sind {'richtig' if richtig else 'falsch'}. "
+    "Dieser Test zählt erst, wenn auch die kosten stimmen.\n"
     "Tipp: Jede Verbesserung legt einen neuen Eintrag in den Heap; die alten kommen später heraus. Überspringen "
     "Sie einen Eintrag mit continue, wenn seine Kosten größer als kosten[router] sind, sonst geht knoten jedes "
     "Mal wieder alle seine Leitungen durch."
@@ -399,17 +419,21 @@ def mit_zaehlnamen(netz):
 # Laufzeit: auch min(…) über alle offenen Router sucht jede Runde alle durch
 netz = mit_zaehlnamen(sternnetz(Zufall(75), 800))
 grenze = 20 * (routerzahl(netz) + leitungszahl(netz))
+erwartet = vergleich_kosten(sternnetz(Zufall(75), 800), "start")
 Zaehlname.nachschlagen = 0
 try:
-    dijkstra(netz, Zaehlname("start"))
+    ergebnis = dijkstra(netz, Zaehlname("start"))
     fehler = None
 except Exception as ausnahme:
+    ergebnis = None
     fehler = f"{type(ausnahme).__name__}: {ausnahme}"
 gezaehlt = Zaehlname.nachschlagen
-assert fehler is None and gezaehlt <= grenze, (
+richtig = teil(ergebnis, 0) == erwartet
+assert fehler is None and gezaehlt <= grenze and richtig, (
     f"Für ein Netz mit {routerzahl(netz)} Routern und {leitungszahl(netz)} Leitungen schlägt dijkstra "
     f"{gezaehlt}-mal einen Router in einem Dictionary oder einer Menge nach{f' ({fehler})' if fehler else ''}, "
-    f"erlaubt sind {grenze}.\n"
+    f"erlaubt sind {grenze}; die kosten sind {'richtig' if richtig else 'falsch'}. "
+    "Dieser Test zählt erst, wenn auch die kosten stimmen.\n"
     "Tipp: min(offen, key=kosten.get) geht in jeder Runde alle offenen Router durch, das sind O(Router²) "
     "Schritte; holen Sie den günstigsten mit heapq.heappop aus dem Heap."
 )

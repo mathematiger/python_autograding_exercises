@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_084_prozesskette.py - nicht von Hand ändern.
 # vorlage-hash: 0f8483501c226780
-# text-hash: f29898943b70066d
+# text-hash: 923be2a47b7da1e1
 # thema: datenstrukturen
 # inhalt: Verkettete Liste mit Iterator
 
@@ -155,9 +155,9 @@ assert ablesen(kette) == erwartet, (
 
 # einfuegen_nach: unbekannter Vorgänger löst KeyError aus und ändert nichts
 kette = von_hand(BEISPIEL)
-_, ausnahme = fehler_bei(lambda: kette.einfuegen_nach("Lackierung", "Trocknen", 60))
+_, ausnahme = fehler_bei(lambda: kette.einfuegen_nach("Reinigung", "Akkutausch", 60))
 assert isinstance(ausnahme, KeyError) and ablesen(kette) == BEISPIEL and kette.anzahl == 3, (
-    f"einfuegen_nach('Lackierung', …) löst {type(ausnahme).__name__ if ausnahme else 'nichts'} aus, danach steht in "
+    f"einfuegen_nach('Reinigung', …) löst {type(ausnahme).__name__ if ausnahme else 'nichts'} aus, danach steht in "
     f"der Kette {ablesen(kette)!r} mit anzahl {kette.anzahl!r}; erwartet war KeyError und eine unveränderte Kette.\n"
     "Tipp: Suchen Sie zuerst den Vorgänger und ändern Sie erst danach etwas."
 )
@@ -170,14 +170,21 @@ assert isinstance(ausnahme, KeyError) and stimmig(kette) is None and kette.anzah
     "erwartet war KeyError, und die Kette bleibt leer."
 )
 
-# entfernen: ein Schritt in der Mitte, gibt die Dauer zurück
+# entfernen: ein Schritt in der Mitte
 kette = von_hand(BEISPIEL)
-ergebnis, ausnahme = fehler_bei(lambda: kette.entfernen("Diagnose"))
+_, ausnahme = fehler_bei(lambda: kette.entfernen("Diagnose"))
 erwartet = [("Annahme", 5), ("Reparatur", 45)]
-assert ergebnis == 20 and ablesen(kette) == erwartet, (
-    f"entfernen('Diagnose') gibt {ergebnis!r} zurück, danach steht in der Kette {ablesen(kette)!r}; erwartet war 20 "
-    f"und {erwartet!r}." + absturz(ausnahme)
+assert ablesen(kette) == erwartet, (
+    f"Nach entfernen('Diagnose') steht in der Kette {ablesen(kette)!r}, erwartet war {erwartet!r}." + absturz(ausnahme)
     + "\nTipp: Laufen Sie mit vorher und aktuell durch die Kette und setzen Sie vorher.naechster = aktuell.naechster."
+)
+
+# entfernen gibt die Dauer zurück
+ergebnis, ausnahme = fehler_bei(lambda: (von_hand(BEISPIEL).entfernen("Diagnose"), von_hand(BEISPIEL).entfernen("Annahme")))
+assert ergebnis == (20, 5), (
+    f"entfernen('Diagnose') und entfernen('Annahme') geben {ergebnis!r} zurück, erwartet war (20, 5)."
+    + absturz(ausnahme)
+    + "\nTipp: Geben Sie am Ende aktuell.dauer zurück."
 )
 
 # entfernen: anzahl stimmt danach
@@ -188,11 +195,10 @@ assert problem is None and len(ablesen(kette)) == 2, f"Nach entfernen('Diagnose'
 
 # entfernen: das Beispiel, der erste Schritt
 kette = von_hand(BEISPIEL)
-ergebnis, ausnahme = fehler_bei(lambda: kette.entfernen("Annahme"))
+_, ausnahme = fehler_bei(lambda: kette.entfernen("Annahme"))
 problem = stimmig(kette)
-assert ergebnis == 5 and problem is None and ablesen(kette) == BEISPIEL[1:], (
-    f"entfernen('Annahme') gibt {ergebnis!r} zurück, danach: {problem or ablesen(kette)}; erwartet war 5 und "
-    f"{BEISPIEL[1:]!r}." + absturz(ausnahme)
+assert problem is None and ablesen(kette) == BEISPIEL[1:], (
+    f"Nach entfernen('Annahme'): {problem or ablesen(kette)}; erwartet war {BEISPIEL[1:]!r}." + absturz(ausnahme)
     + "\nTipp: Hat der Schritt keinen Vorgänger, wird sein Nachfolger der neue self.erster."
 )
 
@@ -222,9 +228,9 @@ assert ablesen(kette) == [("Diagnose", 20)] and stimmig(kette) is None, (
 
 # entfernen: unbekannter Name löst KeyError aus und ändert nichts
 kette = von_hand(BEISPIEL)
-_, ausnahme = fehler_bei(lambda: kette.entfernen("Lackierung"))
+_, ausnahme = fehler_bei(lambda: kette.entfernen("Reinigung"))
 assert isinstance(ausnahme, KeyError) and ablesen(kette) == BEISPIEL and stimmig(kette) is None, (
-    f"entfernen('Lackierung') löst {type(ausnahme).__name__ if ausnahme else 'nichts'} aus, danach steht in der "
+    f"entfernen('Reinigung') löst {type(ausnahme).__name__ if ausnahme else 'nichts'} aus, danach steht in der "
     f"Kette {ablesen(kette)!r}; erwartet war KeyError und eine unveränderte Kette."
 )
 
@@ -255,9 +261,12 @@ assert ergebnis == erwartet, f"Das Beispiel ergibt {ergebnis!r}, erwartet war {e
 kette = Prozesskette()
 _, ausnahme = fehler_bei(lambda: [kette.anhaengen(name, dauer) for name, dauer in BEISPIEL])
 sammlungen = [name for name, wert in vars(kette).items() if isinstance(wert, (list, dict, set, tuple))]
-assert not sammlungen, (
+assert not sammlungen and ablesen(kette) == BEISPIEL, (
     f"Ihre Kette speichert zusätzlich {sammlungen}. Verknüpfen Sie die Schritte nur über naechster und merken Sie "
     "sich erster und letzter."
+    if sammlungen
+    else f"Dieser Test zählt erst, wenn anhaengen die Schritte verknüpft: Nach dreimal anhaengen steht in der Kette "
+    f"{ablesen(kette)!r}, erwartet war {BEISPIEL!r}." + absturz(ausnahme)
 )
 
 zufall = Zufall(4084)

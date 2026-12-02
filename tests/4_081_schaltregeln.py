@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_081_schaltregeln.py - nicht von Hand ändern.
 # vorlage-hash: 7b4fb9a118c692f0
-# text-hash: 08c63ee6203229e8
+# text-hash: 11649c5b89e4837d
 # thema: funktionen
 # inhalt: späte Bindung in Closures
 
@@ -231,7 +231,6 @@ assert ergebnis == {"g": 30.0}, (
     "Für die erste von [lambda wert: wert > g for g in (24.5, 27.0, 30.0)] ergibt gebundene_werte "
     f"{ergebnis!r}, erwartet war {{'g': 30.0}}." + (f"\nDie Funktion löst {fehler} aus." if fehler else "")
 )
-
 
 
 def live_fabrik(grenzen):

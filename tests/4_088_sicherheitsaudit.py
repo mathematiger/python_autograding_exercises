@@ -191,9 +191,11 @@ assert ergebnis == [["db"], ["web"]], (
 
 # segmente: hosts und freigaben bleiben unverändert
 hosts, freigaben = list(HOSTS), list(FREIGABEN)
-rufe(lambda: segmente(hosts, freigaben))
-assert hosts == HOSTS and freigaben == FREIGABEN, (
-    f"Nach segmente ist hosts {hosts!r} und freigaben {freigaben!r}; beide sollen unverändert bleiben."
+ergebnis, fehler = rufe(lambda: segmente(hosts, freigaben))
+erwartet = [["backup", "db", "web"], ["drucker"], ["mail", "pc-01", "pc-02"]]
+assert hosts == HOSTS and freigaben == FREIGABEN and ergebnis == erwartet, (
+    f"Nach segmente ist hosts {hosts!r} und freigaben {freigaben!r}; beide sollen unverändert bleiben. Der Test "
+    f"zählt erst, wenn auch das Ergebnis stimmt: erhalten {ergebnis!r}, erwartet {erwartet!r}." + absturz(fehler)
 )
 
 # billigster_angriff: der Aufwand im Beispiel
@@ -238,9 +240,12 @@ assert ergebnis == (2, ["a", "b", "c"]), (
 
 # billigster_angriff: Verbindungen gelten nur in einer Richtung
 ergebnis, fehler = rufe(lambda: billigster_angriff(copy.deepcopy(NETZ), "db", "internet"))
-assert fehler is None and ergebnis is None, (
+erreichbar, _ = rufe(lambda: billigster_angriff(copy.deepcopy(NETZ), "db", "backup"))
+aufwand = erreichbar[0] if isinstance(erreichbar, tuple) and erreichbar else erreichbar
+assert fehler is None and ergebnis is None and aufwand == 1, (
     f"billigster_angriff(netz, 'db', 'internet') ergibt {ergebnis!r}, erwartet war None: Von db führt nur eine "
-    "Verbindung zu backup, und backup hat keine eigenen Verbindungen." + absturz(fehler)
+    "Verbindung zu backup, und backup hat keine eigenen Verbindungen. Der Test zählt erst, wenn "
+    f"billigster_angriff(netz, 'db', 'backup') den Aufwand 1 ergibt; erhalten: {erreichbar!r}." + absturz(fehler)
 )
 
 # billigster_angriff: Start gleich Ziel
@@ -258,15 +263,23 @@ assert ergebnis == (0, ["nas"]), (
 
 # billigster_angriff: ein Start, der nicht in netz steht
 ergebnis, fehler = rufe(lambda: billigster_angriff(copy.deepcopy(NETZ), "laptop", "db"))
-assert fehler is None and ergebnis is None, (
-    f"billigster_angriff(netz, 'laptop', 'db') ergibt {ergebnis!r}, erwartet war None: laptop hat keine Verbindungen."
-    + absturz(fehler) + "\nTipp: netz.get(host, {}) liefert für Hosts ohne eigene Verbindungen ein leeres Dictionary."
+erreichbar, _ = rufe(lambda: billigster_angriff(copy.deepcopy(NETZ), "vpn", "backup"))
+aufwand = erreichbar[0] if isinstance(erreichbar, tuple) and erreichbar else erreichbar
+assert fehler is None and ergebnis is None and aufwand == 3, (
+    f"billigster_angriff(netz, 'laptop', 'db') ergibt {ergebnis!r}, erwartet war None: laptop hat keine "
+    "Verbindungen. Der Test zählt erst, wenn billigster_angriff(netz, 'vpn', 'backup') den Aufwand 3 ergibt; "
+    f"erhalten: {erreichbar!r}." + absturz(fehler)
+    + "\nTipp: netz.get(host, {}) liefert für Hosts ohne eigene Verbindungen ein leeres Dictionary."
 )
 
 # billigster_angriff: netz bleibt unverändert
 netz = copy.deepcopy(NETZ)
-rufe(lambda: billigster_angriff(netz, "internet", "backup"))
-assert netz == NETZ, f"Nach billigster_angriff ist netz {netz!r}; es soll unverändert bleiben."
+ergebnis, fehler = rufe(lambda: billigster_angriff(netz, "internet", "backup"))
+aufwand = ergebnis[0] if isinstance(ergebnis, tuple) and ergebnis else ergebnis
+assert netz == NETZ and aufwand == 10, (
+    f"Nach billigster_angriff ist netz {netz!r}; es soll unverändert bleiben. Der Test zählt erst, wenn auch der "
+    f"Aufwand stimmt: erhalten {ergebnis!r}, erwartet der Aufwand 10." + absturz(fehler)
+)
 
 # einspielreihenfolge: das Beispiel
 ergebnis, fehler = rufe(lambda: einspielreihenfolge(copy.deepcopy(UPDATES)))
@@ -323,8 +336,12 @@ assert ausnahme is not None and "kernel" in str(ausnahme), (
 
 # einspielreihenfolge: updates bleibt unverändert
 updates = copy.deepcopy(UPDATES)
-rufe(lambda: einspielreihenfolge(updates))
-assert updates == UPDATES, f"Nach einspielreihenfolge ist updates {updates!r}; es soll unverändert bleiben."
+ergebnis, fehler = rufe(lambda: einspielreihenfolge(updates))
+erwartet = ["firmware-2.1", "kernel-6.8", "openssl-3.2", "nginx-1.25", "openssh-9.6"]
+assert updates == UPDATES and ergebnis == erwartet, (
+    f"Nach einspielreihenfolge ist updates {updates!r}; es soll unverändert bleiben. Der Test zählt erst, wenn auch "
+    f"das Ergebnis stimmt: erhalten {ergebnis!r}, erwartet {erwartet!r}." + absturz(fehler)
+)
 
 zufall = Zufall(4088)
 
@@ -393,10 +410,14 @@ def gitter(anzahl):
 # Laufzeit: billigster_angriff wächst mit (Hosts + Verbindungen) · log Hosts
 _, schritte_klein = zaehle_schritte(billigster_angriff, gitter(300), "h0", "nirgends")
 ergebnis, schritte_gross = zaehle_schritte(billigster_angriff, gitter(1200), "h0", "nirgends")
-assert ergebnis is None and schritte_gross <= 7 * schritte_klein, (
+erreichbar, _ = rufe(lambda: billigster_angriff(gitter(1200), "h0", "h1199"))
+richtig = aufwand_vergleich(gitter(1200), "h0", "h1199")
+aufwand = erreichbar[0] if isinstance(erreichbar, tuple) and erreichbar else erreichbar
+assert ergebnis is None and aufwand == richtig and schritte_gross <= 7 * schritte_klein, (
     f"billigster_angriff zu einem unerreichbaren Ziel braucht bei 300 Hosts {schritte_klein} Schritte, bei 1200 Hosts "
     f"{schritte_gross} (Ergebnis {ergebnis!r}, erwartet None); bei O((Hosts + Verbindungen) · log Hosts) wäre es "
-    "etwa das Viereinhalbfache.\nTipp: Holen Sie den billigsten offenen Host mit heapq.heappop, statt ihn jedes Mal zu "
+    f"etwa das Viereinhalbfache. Der Test zählt erst, wenn im selben Netz von h0 nach h1199 der Aufwand {richtig} "
+    f"herauskommt; erhalten {kurz(erreichbar)[:120]}.\nTipp: Holen Sie den billigsten offenen Host mit heapq.heappop, statt ihn jedes Mal zu "
     "suchen."
 )
 
@@ -420,6 +441,22 @@ assert ergebnis == sorted(updatekette(1200)) and schritte_gross <= 6 * schritte_
     f"einspielreihenfolge braucht bei 300 Updates {schritte_klein} Schritte, bei 1200 Updates {schritte_gross}; "
     "erwartet war etwa das Vierfache.\nTipp: Zählen Sie die fehlenden Voraussetzungen und senken Sie die Zähler, statt "
     "immer wieder alle Updates durchzusehen."
+)
+
+
+def unabhaengige_updates(anzahl):
+    """Updates ohne Voraussetzungen, rückwärts eingetragen: alle sind gleichzeitig bereit."""
+    return {f"u{nummer:05d}": [] for nummer in reversed(range(anzahl))}
+
+
+# Laufzeit: einspielreihenfolge mit vielen gleichzeitig bereiten Updates
+_, schritte_klein = zaehle_schritte(einspielreihenfolge, unabhaengige_updates(300))
+ergebnis, schritte_gross = zaehle_schritte(einspielreihenfolge, unabhaengige_updates(1200))
+assert ergebnis == sorted(unabhaengige_updates(1200)) and schritte_gross <= 6 * schritte_klein, (
+    f"einspielreihenfolge braucht bei 300 gleichzeitig bereiten Updates {schritte_klein} Schritte, bei 1200 "
+    f"{schritte_gross} (Ergebnis {kurz(ergebnis)[:80]}, erwartet u00000 bis u01199 sortiert); bei "
+    "O((Updates + Voraussetzungen) · log Updates) wäre es etwa das Vierfache.\nTipp: Holen Sie das alphabetisch "
+    "erste bereite Update mit heapq.heappop, statt jedes Mal alle bereiten durchzusehen."
 )
 
 # Obere Grenze: 100000 Hosts und 200000 Freigaben

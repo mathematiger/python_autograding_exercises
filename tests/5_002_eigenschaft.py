@@ -112,37 +112,7 @@ assert neu.fget is lesen and neu.fset is schreiben and alt.fset is None, (
     f"alt.fset muss None bleiben; gefunden: neu.fget={neu.fget!r}, neu.fset={neu.fset!r}, alt.fset={alt.fset!r}."
 )
 
-
-# Eine Unterklasse bekommt einen eigenen Setter, ohne die Oberklasse zu ändern
-class StrengeRegel(Alarmregel):
-    """Alarmregel, deren Schwellwert mindestens 50 % sein muss."""
-
-    @Alarmregel.schwellwert.setter
-    def schwellwert(self, wert):
-        """Setzt den Schwellwert; nur 50 bis 100 Prozent sind erlaubt."""
-        if not 50 <= wert <= 100:
-            raise ValueError("Strenge Regeln brauchen mindestens 50 %.")
-        self._schwellwert = wert
-
-
-try:
-    Alarmregel("CPU", 30)
-    locker = None
-except ValueError as ausnahme:
-    locker = ausnahme
-try:
-    StrengeRegel("CPU", 30)
-    streng = None
-except ValueError as ausnahme:
-    streng = ausnahme
-assert locker is None and streng is not None and StrengeRegel("CPU", 60).schwellwert == 60, (
-    "Mit @Alarmregel.schwellwert.setter in einer Unterklasse darf sich der Setter von Alarmregel nicht ändern: "
-    f"Alarmregel('CPU', 30) löst {'keine Ausnahme' if locker is None else repr(locker)} aus, "
-    f"StrengeRegel('CPU', 30) löst {'keine Ausnahme' if streng is None else repr(streng)} aus.\n"
-    "Tipp: setter darf self.fset nicht überschreiben, sondern muss eine neue Eigenschaft zurückgeben."
-)
-
-# Mit dem Messwert wird richtig verglichen
+# schwellwert bleibt nach setter eine Eigenschaft, und pruefe vergleicht richtig
 regel = Alarmregel("CPU", 90)
 assert isinstance(Alarmregel.__dict__.get("schwellwert"), Eigenschaft) and (
     regel.pruefe(95),
@@ -183,6 +153,36 @@ for versuch in range(1000):
         )
         break
 assert fehlerfall is None, fehlerfall
+
+
+# Eine Unterklasse bekommt einen eigenen Setter, ohne die Oberklasse zu ändern
+class StrengeRegel(Alarmregel):
+    """Alarmregel, deren Schwellwert mindestens 50 % sein muss."""
+
+    @Alarmregel.schwellwert.setter
+    def schwellwert(self, wert):
+        """Setzt den Schwellwert; nur 50 bis 100 Prozent sind erlaubt."""
+        if not 50 <= wert <= 100:
+            raise ValueError("Strenge Regeln brauchen mindestens 50 %.")
+        self._schwellwert = wert
+
+
+try:
+    Alarmregel("CPU", 30)
+    locker = None
+except ValueError as ausnahme:
+    locker = ausnahme
+try:
+    StrengeRegel("CPU", 30)
+    streng = None
+except ValueError as ausnahme:
+    streng = ausnahme
+assert locker is None and streng is not None and StrengeRegel("CPU", 60).schwellwert == 60, (
+    "Mit @Alarmregel.schwellwert.setter in einer Unterklasse darf sich der Setter von Alarmregel nicht ändern: "
+    f"Alarmregel('CPU', 30) löst {'keine Ausnahme' if locker is None else repr(locker)} aus, "
+    f"StrengeRegel('CPU', 30) löst {'keine Ausnahme' if streng is None else repr(streng)} aus.\n"
+    "Tipp: setter darf self.fset nicht überschreiben, sondern muss eine neue Eigenschaft zurückgeben."
+)
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = "Alarm, wenn CPU über 90 %\nAlarm, wenn CPU über 75 % True"

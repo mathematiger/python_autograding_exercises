@@ -67,11 +67,11 @@ nur mit einem Kind pro Knoten:
 
     a.naechster = a.naechster.naechster   # X wieder herausnehmen: A → B → C
 
-Kennt man den Knoten davor, kostet Einfügen und Entfernen also nur zwei
-Zuweisungen, egal wie lang die Liste ist. Dafür muss man zum i-ten
-Element von vorn hinlaufen (O(n)), und wer entfernen will, braucht den
-Vorgänger, also läuft man mit zwei Variablen (vorher, aktuell) durch die
-Kette. Die Reihenfolge der Zuweisungen ist wichtig: Wer zuerst
+Kennt man den Knoten davor, kostet Einfügen also nur zwei Zuweisungen
+und Entfernen eine, egal wie lang die Liste ist. Dafür muss man zum
+i-ten Element von vorn hinlaufen (O(n)), und wer entfernen will, braucht
+den Vorgänger, also läuft man mit zwei Variablen (vorher, aktuell) durch
+die Kette. Die Reihenfolge der Zuweisungen ist wichtig: Wer zuerst
 a.naechster = neu schreibt, hat den Rest der Kette verloren.
 
 Merkt sich die Kette außer dem ersten auch den letzten Knoten, geht
