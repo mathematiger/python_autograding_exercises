@@ -36,6 +36,18 @@ def meldung(funktion, argumente, erwartet, hinweis=""):
     return ergebnis == erwartet, text
 
 
+def erste_abweichung(ergebnis, erwartet, anfragen):
+    """Beschreibt die erste Anfrage, deren Volumen nicht stimmt, oder warum das Ergebnis keine passende Liste ist."""
+    if not isinstance(ergebnis, list):
+        return f"Das Ergebnis ist {kurz(ergebnis)}, erwartet war eine Liste."
+    if len(ergebnis) != len(erwartet):
+        return f"Das Ergebnis hat {len(ergebnis)} Einträge, erwartet waren {len(erwartet)}."
+    for nummer, (wert, soll) in enumerate(zip(ergebnis, erwartet)):
+        if wert != soll:
+            return f"Erste Abweichung bei Anfrage {nummer} {anfragen[nummer]}: ergibt {wert!r}, erwartet war {soll}."
+    return "Alle Volumen stimmen."
+
+
 def zufallsanfragen(zufall, laenge, anzahl):
     """Erzeugt Zeiträume (von, bis) mit 0 ≤ von ≤ bis ≤ laenge."""
     anfragen = []
@@ -172,10 +184,7 @@ except Exception as fehler:
     ergebnis = f"{type(fehler).__name__}: {fehler}"
 erwartet = vergleich(werte, anfragen)
 if ergebnis != erwartet:
-    text = (
-        f"beantworte für 3000 Werte und 3000 lange Zeiträume ergibt {kurz(ergebnis)}, erwartet war {kurz(erwartet)}, "
-        f"beginnend mit {erwartet[:3]}."
-    )
+    text = f"beantworte für 3000 Werte und 3000 lange Zeiträume stimmt nicht. {erste_abweichung(ergebnis, erwartet, anfragen)}"
 else:
     text = (
         f"beantworte für 3000 Werte und 3000 lange Zeiträume braucht {liste.lesezugriffe} Zugriffe auf werte, "
@@ -193,7 +202,5 @@ for wert in werte:
     praefix.append(praefix[-1] + wert)
 erwartet = [praefix[bis] - praefix[von] for von, bis in anfragen]
 assert ergebnis == erwartet, (
-    f"Bei 100 000 Werten und 100 000 Anfragen stimmt beantworte nicht: erste Abweichung bei Anfrage "
-    f"{next((i for i in range(len(erwartet)) if not isinstance(ergebnis, list) or i >= len(ergebnis) or ergebnis[i] != erwartet[i]), '?')}"
-    f", Ergebnis {kurz(ergebnis)}."
+    f"Bei 100 000 Werten und 100 000 Anfragen stimmt beantworte nicht. {erste_abweichung(ergebnis, erwartet, anfragen)}"
 )

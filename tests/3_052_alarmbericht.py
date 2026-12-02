@@ -95,8 +95,10 @@ assert zeilen == [["server", "metrik", "wert"], ["neu01", "ram", "3"]], (
 zeilen = schreibe_und_lies(schreibe_alarme, "alarme.csv", BEISPIEL)
 assert isinstance(zeilen, list) and len(zeilen) == 2 and len(zeilen[1]) == 3, (
     f"Für das Beispiel liest csv.reader aus Ihrer Datei {zeilen!r},\n"
-    "erwartet waren zwei Zeilen mit je drei Feldern.\n"
-    "Tipp: Ein ValueError mit „fields not in fieldnames“ heißt: extrasaction=\"ignore\" fehlt."
+    "erwartet waren zwei Zeilen mit je drei Feldern."
+    + ('\nTipp: Ein ValueError mit „fields not in fieldnames“ heißt: extrasaction="ignore" fehlt.' if "ValueError" in str(zeilen) else "")
+    + ("\nTipp: Das Komma der Meldung trennt hier ein Feld ab; schreiben Sie mit dem Modul csv statt mit join."
+       if isinstance(zeilen, list) and len(zeilen) == 2 and len(zeilen[1]) == 4 else "")
 )
 
 # schreibe_alarme im Beispiel: das Komma in der Meldung bleibt in einem Feld
@@ -105,8 +107,8 @@ assert stimmt, text + "\nTipp: csv.DictWriter(datei, fieldnames=SPALTEN, extrasa
 
 # schreibe_alarme im Beispiel: in der Datei steht die Meldung in Anführungszeichen
 text = roher_text("test.csv")
-assert '03:12,db01,"RAM 97 %, Swap aktiv"' in text, (
-    f"In Ihrer Datei steht:\n{text}\nerwartet war die Zeile 03:12,db01,\"RAM 97 %, Swap aktiv\".\n"
+assert '"RAM 97 %, Swap aktiv"' in text, (
+    f"In Ihrer Datei steht:\n{text}\nerwartet war eine Zeile wie 03:12,db01,\"RAM 97 %, Swap aktiv\".\n"
     "Tipp: csv.writer und csv.DictWriter setzen die Anführungszeichen selbst."
 )
 
@@ -143,9 +145,10 @@ pfad = neuer_pfad("rueckgabe.csv")
 ergebnisse = [schreibe_messwerte(pfad, []), schreibe_alarme(pfad, [])]
 assert ergebnisse == [None, None], f"Die Funktionen geben {ergebnisse} zurück, erwartet war nichts (None)."
 
-# Die Ausgabe des Programms
+# Die Ausgabe des Programms (mit csv.reader gelesen, so dürfen auch weitere Felder in Anführungszeichen stehen)
 erwartet = 'zeit,server,meldung\n03:12,db01,"RAM 97 %, Swap aktiv"'
-assert AUSGABE.replace("\r", "") == erwartet, f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
+gelesen = list(csv.reader(AUSGABE.replace("\r", "").splitlines()))
+assert gelesen == [SPALTEN, ["03:12", "db01", "RAM 97 %, Swap aktiv"]], f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
 zufall = Zufall(3052)
 dateien = []

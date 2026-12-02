@@ -4,6 +4,23 @@
 # thema: funktionen
 # inhalt: functools.partial
 
+TIPP_LAMBDA = (
+    "\nTipp: Tippt jede Taste dasselbe Zeichen, steckt ein lambda in der Schleife dahinter: Es liest ziffer erst "
+    "beim Antippen, dann hat sie ihren letzten Wert. partial(tippe, anzeige, ziffer) merkt sich den Wert sofort."
+)
+TIPP_KOPIE = "\nTipp: Die Tasten sollen die übergebene Liste anzeige verändern, keine Kopie davon."
+
+
+def tipp_zu(anzeigen):
+    """Wählt den Tipp, der zu den Anzeigen nach dem Antippen passt: lambda-Falle, Kopie oder keiner."""
+    if all(anzeige == "" for anzeige in anzeigen):
+        return TIPP_KOPIE
+    zeichen = set("".join(anzeigen))
+    if len(zeichen) == 1:
+        return TIPP_LAMBDA
+    return ""
+
+
 def druecke(folge, anzeige=None):
     """Baut ein Tastenfeld, tippt die Beschriftungen aus folge an und gibt die Anzeige als Text zurück."""
     if anzeige is None:
@@ -17,17 +34,14 @@ def druecke(folge, anzeige=None):
 # Das Beispiel aus der Aufgabe
 ergebnis = druecke(["4", "2", "7", "←", "9"])
 assert ergebnis == "429", (
-    f"Nach den Tasten 4, 2, 7, ←, 9 zeigt die Anzeige {ergebnis!r}, erwartet war '429'.\n"
-    "Tipp: Kommt überall dieselbe Ziffer heraus, steckt ein lambda in der Schleife dahinter; partial(tippe, anzeige, "
-    "ziffer) merkt sich den Wert der Ziffer in jedem Durchlauf."
+    f"Nach den Tasten 4, 2, 7, ←, 9 zeigt die Anzeige {ergebnis!r}, erwartet war '429'." + tipp_zu([ergebnis])
 )
 
 # Jede Zifferntaste tippt ihre eigene Ziffer
 ergebnisse = {ziffer: druecke([ziffer]) for ziffer in "0123456789"}
 falsch = {ziffer: wert for ziffer, wert in ergebnisse.items() if wert != ziffer}
 assert not falsch, (
-    f"Diese Tasten tippen die falsche Ziffer (Taste: Anzeige): {falsch}.\n"
-    "Tipp: Ein lambda in der Schleife liest ziffer erst beim Antippen, dann hat sie ihren letzten Wert."
+    f"Diese Tasten tippen die falsche Ziffer (Taste: Anzeige): {falsch}." + tipp_zu(list(ergebnisse.values()))
 )
 
 # Das Tastenfeld hat genau die zwölf Tasten
@@ -62,8 +76,8 @@ assert ergebnis == ("3", "6", ""), (
 anzeige = ["9"]
 ergebnis = druecke(["1"], anzeige)
 assert anzeige == ["9", "1"], (
-    f"Mit anzeige = ['9'] und Taste 1 ist die Liste danach {anzeige!r}, erwartet war ['9', '1'].\n"
-    "Tipp: Die Tasten sollen die übergebene Liste verändern, keine Kopie."
+    f"Mit anzeige = ['9'] und Taste 1 ist die Liste danach {anzeige!r}, erwartet war ['9', '1']."
+    + (TIPP_KOPIE if anzeige == ["9"] else "")
 )
 
 # Höchstens sechs Stellen
@@ -82,9 +96,15 @@ assert (links, rechts) == (["1", "3"], ["2"]), (
 
 # pruefer_fuer aus dem Beispiel
 pruefer = pruefer_fuer({"pin": (4, 6), "raum": (1, 3)})
-ergebnis = (pruefer["pin"]("429"), pruefer["pin"]("4290"), pruefer["raum"]("B12"), pruefer["raum"]("B123"))
+try:
+    ergebnis = (pruefer["pin"]("429"), pruefer["pin"]("4290"), pruefer["raum"]("B12"), pruefer["raum"]("B123"))
+except TypeError as fehler:
+    ergebnis = f"TypeError: {fehler}"
 assert ergebnis == (False, True, True, False), (
     f'pin mit "429", "4290" und raum mit "B12", "B123" ergeben {ergebnis!r}, erwartet war (False, True, True, False).'
+    + ("\nTipp: Mit partial(pruefe_laenge, minimum, maximum) landet minimum auf dem Platz von text, weil partial "
+       "vorbelegte Positionsargumente vorn einsetzt. Belegen Sie die Grenzen als Schlüsselwortargumente vor: "
+       "partial(pruefe_laenge, minimum=minimum, maximum=maximum)." if isinstance(ergebnis, str) else "")
 )
 
 # Die Prüfer sind partial-Objekte mit den Grenzen als Schlüsselwortargumenten

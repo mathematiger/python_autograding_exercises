@@ -12,9 +12,13 @@ PREISE = [499, 1250, 1999, 2490, 3001, 3990, 4800]
 def wert_von(funktion, preise, zahl):
     """Ruft funktion mit einer Kopie der Preise auf; ein Fehler wird als Text zurückgegeben."""
     try:
-        return funktion(list(preise), zahl)
+        ergebnis = funktion(list(preise), zahl)
     except Exception as fehler:
         return f"{type(fehler).__name__}: {fehler}"
+    # Der Text verlangt ein Paar (i, j); eine Liste [i, j] gilt darum genauso wie das Tupel
+    if isinstance(ergebnis, list) and len(ergebnis) == 2:
+        return tuple(ergebnis)
+    return ergebnis
 
 
 def gibt_es_paar(preise, ziel):
@@ -170,7 +174,9 @@ stimmt, text = pruefe_anzahl([], 5000)
 assert stimmt, text
 
 # Die Ausgabe des Programms
-assert vergleichbar(AUSGABE) == vergleichbar("(2, 4)\n9"), f"Erwartete Ausgabe:\n(2, 4)\n9\nIhr Programm:\n{AUSGABE}"
+assert vergleichbar(AUSGABE) in (vergleichbar("(2, 4)\n9"), vergleichbar("[2, 4]\n9")), (
+    f"Erwartete Ausgabe:\n(2, 4)\n9\nIhr Programm:\n{AUSGABE}"
+)
 
 zufall = Zufall(3060)
 faelle = []

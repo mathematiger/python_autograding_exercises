@@ -4,10 +4,27 @@
 # thema: datenstrukturen
 # inhalt: Listen und for über eine Liste
 
+def tipp_return_in_schleife(wartezeiten, frist, ergebnis, erwartet):
+    """Gibt einen Tipp, wenn das Ergebnis so aussieht, als stünde return im Schleifenblock, sonst ""."""
+    if ergebnis == erwartet:
+        return ""
+    erstes_ueberfaellig = 1 if wartezeiten and wartezeiten[0] > frist else 0
+    # return im Block von for endet nach dem ersten Ticket, return im Block von if beim ersten überfälligen
+    if ergebnis == erstes_ueberfaellig or (ergebnis == 1 and erwartet > 1):
+        return (
+            "\nTipp: Steht return im Schleifenblock, endet die Funktion, sobald es zum ersten Mal erreicht wird, "
+            "und die übrigen Tickets werden nicht mehr gezählt. "
+            "Schreiben Sie return anzahl erst nach der Schleife, auf gleicher Höhe wie for."
+        )
+    return ""
+
+
 # Das Beispiel aus der Aufgabe
 ergebnis = ueberfaellig([95, 40, 61, 12], 60)
+hinweis = tipp_return_in_schleife([95, 40, 61, 12], 60, ergebnis, 2)
 assert ergebnis == 2, (
     f"ueberfaellig([95, 40, 61, 12], 60) ergibt {ergebnis!r}, erwartet war 2 (95 und 61 warten länger als 60)."
+    f"{hinweis}"
 )
 
 # Weitere Warteschlangen (nicht fest 2 hinschreiben!)
@@ -22,7 +39,7 @@ for wartezeiten, frist, erwartet in [
     if ergebnis == ueber_sechzig:
         hinweis = "\nTipp: Vergleichen Sie mit dem Parameter frist, nicht fest mit 60."
     else:
-        hinweis = ""
+        hinweis = tipp_return_in_schleife(wartezeiten, frist, ergebnis, erwartet)
     assert ergebnis == erwartet, (
         f"ueberfaellig({wartezeiten}, {frist}) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
     )

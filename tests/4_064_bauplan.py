@@ -246,36 +246,66 @@ assert abweichung is None, abweichung
 abweichung = pruefe_ringe(stufen, Zufall(4067))
 assert abweichung is None, abweichung
 
-# Obere Grenze: 10 000 Module und 50 000 Abhängigkeiten
-graph = zufallsgraph(zufall, 10000, 50000, False)
-fehler = plan_fehler(aufruf(bauplan, graph), graph)
-assert fehler is None, "Bei 10 000 Modulen stimmt der Bauplan nicht: " + fehler[:300]
+def rekursionstipp(ergebnis):
+    """Ein Tipp, wenn ergebnis von einem RecursionError stammt, sonst ""."""
+    if isinstance(ergebnis, str) and ergebnis.startswith("RecursionError"):
+        return (
+            "\nTipp: Eine rekursive Tiefensuche überschreitet bei so langen Ketten die Rekursionsgrenze; "
+            "arbeiten Sie ohne Rekursion, etwa mit Zählern und einer deque."
+        )
+    return ""
 
-# Obere Grenze: stufen bei 10 000 Modulen
-ergebnis = aufruf(stufen, graph)
-assert isinstance(ergebnis, list) and sum(len(stufe) for stufe in ergebnis) == 10000, "Bei 10 000 Modulen stimmen die Stufen nicht."
 
-# Laufzeit: eine Kette aus 2000 Modulen in O(Module + Abhängigkeiten)
-kette = {f"k{nummer}": [f"k{nummer - 1}"] for nummer in range(1999, 0, -1)}
-kette["k0"] = []
-try:
-    plan, schritte = zaehle_schritte(bauplan, kette)
-except Exception as fehler:
-    plan, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
-if plan_fehler(plan, kette) is not None:
-    schritte = "(kein gültiger Bauplan für die Kette)"
-assert isinstance(schritte, int) and schritte <= 30 * 4000, (
-    f"Für eine Kette aus 2000 Modulen braucht bauplan {schritte} Schritte, erlaubt sind 30 · (2000 + 1999) ≈ 120000.\n"
-    "Tipp: Suchen Sie nicht in jeder Runde alle Module nach einem fertigen ab; senken Sie Zähler und nutzen Sie eine deque."
+lange_kette = {f"k{nummer}": [f"k{nummer - 1}"] for nummer in range(1999, 0, -1)}
+lange_kette["k0"] = []
+
+# Lange Kette: bauplan mit 2000 Modulen hintereinander
+ergebnis = aufruf(bauplan, lange_kette)
+fehler = plan_fehler(ergebnis, lange_kette)
+assert fehler is None, "Bei einer Kette aus 2000 Modulen: " + fehler[:300] + rekursionstipp(ergebnis)
+
+# Lange Kette: stufen mit 2000 Modulen hintereinander
+ergebnis = aufruf(stufen, lange_kette)
+assert ergebnis == [[f"k{nummer}"] for nummer in range(2000)], (
+    f"stufen ergibt für eine Kette aus 2000 Modulen {str(ergebnis)[:200]}, erwartet war [['k0'], ['k1'], …, ['k1999']]."
+    + rekursionstipp(ergebnis)
 )
+
+kette = {f"k{nummer}": [f"k{nummer - 1}"] for nummer in range(499, 0, -1)}
+kette["k0"] = []
+ERLAUBT = 30 * (500 + 499)
+
+
+def schritte_fuer_kette(funktion, stimmt):
+    """Zählt die Schritte von funktion(kette); liefert (Schritte oder None, Meldung zum Anzeigen)."""
+    name = funktion.__name__
+    try:
+        ergebnis, schritte = zaehle_schritte(funktion, copy.deepcopy(kette))
+    except Exception as fehler:
+        return None, f"{name} bricht bei einer Kette aus 500 Modulen mit {type(fehler).__name__}: {fehler} ab."
+    if not stimmt(ergebnis):
+        return None, f"{name} liefert für eine Kette aus 500 Modulen ein falsches Ergebnis: {str(ergebnis)[:200]}"
+    return schritte, f"Für eine Kette aus 500 Modulen braucht {name} {schritte} Schritte, erlaubt sind 30 · (500 + 499) = {ERLAUBT}."
+
+
+# Laufzeit: bauplan bei einer Kette aus 500 Modulen in O(Module + Abhängigkeiten)
+schritte, meldung = schritte_fuer_kette(bauplan, lambda plan: plan_fehler(plan, kette) is None)
+bauplan_schnell = schritte is not None and schritte <= ERLAUBT
+if schritte is not None:
+    meldung += "\nTipp: Suchen Sie nicht in jeder Runde alle Module nach einem fertigen ab; senken Sie Zähler und nutzen Sie eine deque."
+assert bauplan_schnell, meldung
 
 # Laufzeit: stufen bei derselben Kette
-try:
-    ergebnis, schritte = zaehle_schritte(stufen, kette)
-except Exception as fehler:
-    ergebnis, schritte = None, f"(Abbruch: {type(fehler).__name__}: {fehler})"
-if ergebnis != [[f"k{nummer}"] for nummer in range(2000)]:
-    schritte = "(keine richtigen Stufen für die Kette)"
-assert isinstance(schritte, int) and schritte <= 30 * 4000, (
-    f"Für eine Kette aus 2000 Modulen braucht stufen {schritte} Schritte, erlaubt sind etwa 120000."
-)
+schritte, meldung = schritte_fuer_kette(stufen, lambda ergebnis: ergebnis == [[f"k{nummer}"] for nummer in range(500)])
+stufen_schnell = schritte is not None and schritte <= ERLAUBT
+assert stufen_schnell, meldung
+
+graph = zufallsgraph(zufall, 10000, 50000, False)
+
+# Obere Grenze: 10 000 Module und 50 000 Abhängigkeiten (nur, wenn bauplan schnell genug ist)
+fehler = plan_fehler(aufruf(bauplan, graph), graph) if bauplan_schnell else "übersprungen, weil der Laufzeittest nicht bestanden ist."
+assert fehler is None, "Bei 10 000 Modulen stimmt der Bauplan nicht: " + fehler[:300]
+
+# Obere Grenze: stufen bei 10 000 Modulen (nur, wenn stufen schnell genug ist)
+ergebnis = aufruf(stufen, graph) if stufen_schnell else "übersprungen, weil der Laufzeittest nicht bestanden ist."
+assert isinstance(ergebnis, list) and sum(len(stufe) for stufe in ergebnis) == 10000, f"Bei 10 000 Modulen stimmen die Stufen nicht: {str(ergebnis)[:200]}"

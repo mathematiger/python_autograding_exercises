@@ -63,9 +63,10 @@ vergleicht man sie direkt als Texte. Jedes Protokoll ist aufsteigend
 sortiert, gleiche Zeitstempel kommen vor, auch in einem Protokoll.
 Meldungen sind beliebige Texte. Für stoerungsfenster gilt von ≤ bis.
 Bei k Geräten und N Einträgen soll zeitleiste O(N log k) Schritte
-brauchen und jeden Eintrag höchstens zweimal lesen, und zwar erst, wenn
-er an der Reihe ist; stoerungsfenster liest nichts, was nach dem ersten
-Eintrag hinter bis kommt.
+brauchen und jeden Eintrag höchstens zweimal lesen; den nächsten Eintrag
+eines Protokolls liest sie erst, wenn der vorige an der Reihe war.
+stoerungsfenster liest aus jedem Protokoll höchstens den ersten Eintrag
+hinter bis.
 
 Hintergrund: Zwei sortierte Listen haben Sie in Aufgabe 2_055 mit zwei
 Stellen i und j zusammengeführt: Das kleinste Element, das noch fehlt,

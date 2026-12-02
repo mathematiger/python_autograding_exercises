@@ -47,7 +47,6 @@ def zellen(ergebnis):
             elif isinstance(wert, float) and wert == int(wert):
                 wert = int(wert)
             zeilen[zeile][spalte] = wert
-        zeilen[zeile] = dict(zeilen[zeile])
     return zeilen
 
 

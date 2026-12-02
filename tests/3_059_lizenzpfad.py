@@ -137,7 +137,7 @@ stimmt, text = pruefe_pfad(
 assert stimmt, text
 
 # pfad: ein Kreis führt nicht in eine endlose Suche
-stimmt, text = pruefe_pfad(KREIS, "a", "d", "\nTipp: Tragen Sie jedes Paket in besucht ein und gehen Sie nur in neue.")
+stimmt, text = pruefe_pfad(KREIS, "a", "d", "\nTipp: Tragen Sie jedes Paket mit besucht.add(paket) ein und gehen Sie nur in neue.")
 assert stimmt, text
 
 # pfad: im Kreis ohne Weg zum Ziel
@@ -157,6 +157,14 @@ except Exception:
 assert besucht >= {"datenbanktreiber", "verschluesselung"}, (
     f"Nach suche(abhaengigkeiten, 'datenbanktreiber', 'schriften', besucht) ist besucht {besucht}; "
     "erwartet war, dass mindestens 'datenbanktreiber' und 'verschluesselung' darin stehen."
+    + (
+        "\nTipp: Schreiben Sie in suche besucht.add(paket), bevor Sie die nächsten Pakete durchgehen. Ohne diesen "
+        "Eintrag weiß die Suche nicht, wo sie schon war: Bei einem Kreis ruft sie sich endlos auf, und bei vielen "
+        "Wegen zum selben Paket durchsucht sie es immer wieder."
+        if not besucht
+        else "\nTipp: Jedes Paket, das suche betritt, gehört mit besucht.add(paket) in die übergebene Menge, "
+        "nicht in eine neue."
+    )
 )
 
 # suche geht nicht in schon besuchte Pakete

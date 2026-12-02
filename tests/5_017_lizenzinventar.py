@@ -107,11 +107,18 @@ assert ergebnis == 4600, (
     "Tipp: Summieren Sie jahreskosten() nur der lizenzpflichtigen Objekte."
 )
 
-# Testversion ist kostenlos, Notiz unbekannt
-ergebnis = (einordnen(Testversion(5, 120)), einordnen(Notiz("Einkauf")), einordnen(42), einordnen(None))
-assert ergebnis == ("kostenlos", "unbekannt", "unbekannt", "unbekannt"), (
-    "einordnen(Testversion(5, 120)), einordnen(Notiz(...)), einordnen(42) und einordnen(None) ergeben "
-    f"{ergebnis!r}, erwartet war ('kostenlos', 'unbekannt', 'unbekannt', 'unbekannt')."
+# Testversion erbt jahreskosten, setzt es aber auf None: kostenlos
+ergebnis = einordnen(Testversion(5, 120))
+assert ergebnis == "kostenlos", (
+    f"einordnen(Testversion(5, 120)) ergibt {ergebnis!r}, erwartet war 'kostenlos'.\n"
+    "Tipp: Testversion ist mit kostenlos(...) eingetragen und wegen jahreskosten = None nicht lizenzpflichtig."
+)
+
+# Notiz, Zahlen und None sind unbekannt
+ergebnis = (einordnen(Notiz("Einkauf")), einordnen(42), einordnen(None))
+assert ergebnis == ("unbekannt", "unbekannt", "unbekannt"), (
+    "einordnen(Notiz(...)), einordnen(42) und einordnen(None) ergeben "
+    f"{ergebnis!r}, erwartet war ('unbekannt', 'unbekannt', 'unbekannt')."
 )
 
 # Ein unbekanntes Objekt im Inventar löst TypeError aus

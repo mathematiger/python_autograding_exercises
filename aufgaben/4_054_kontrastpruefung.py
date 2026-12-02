@@ -34,8 +34,8 @@ verändert den DataFrame, den sie bekommt.
   Die beiden folgenden Funktionen bauen darauf auf.
 - `verstoesse(elemente)` gibt die Elemente zurück, deren (gerundeter)
   kontrast unter ihrem Mindestwert liegt, mit genau den Spalten seite,
-  element, kontrast und mindest (3.0 oder 4.5), sortiert nach seite und
-  dann nach element, mit dem Index 0, 1, 2, …
+  element, kontrast und mindest (3.0 oder 4.5) in dieser Reihenfolge,
+  sortiert nach seite und dann nach element, mit dem Index 0, 1, 2, …
 - `knapp(elemente, abstand)` gibt mit denselben Spalten die Elemente
   zurück, die bestehen, aber um weniger als abstand: mindest ≤ kontrast
   < mindest + abstand. Sortiert nach kontrast, bei Gleichstand nach

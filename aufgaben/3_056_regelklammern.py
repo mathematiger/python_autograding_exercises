@@ -35,7 +35,8 @@ Das Wörterbuch PASSEND ist vorgegeben: Es ordnet jeder schließenden
 Klammer die öffnende derselben Art zu.
 
 Grenzen: regel ist ein Text mit 0 bis 100 000 Zeichen; er kann beliebige
-Zeichen enthalten, Klammern können beliebig tief verschachtelt sein.
+Zeichen enthalten, Klammern können bis zu 10 000 Ebenen tief
+verschachtelt sein.
 
 Hintergrund: Ein Stapel (englisch Stack) ist eine Liste, an der man nur
 an einem Ende arbeitet: Mit append legt man oben etwas drauf, mit pop()

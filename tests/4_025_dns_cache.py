@@ -127,7 +127,7 @@ assert ergebnis == (None, False), (
     "Tipp: Entfernen Sie den Namen mit ZONE.pop(name, None); das geht auch, wenn er fehlt."
 )
 
-# Wird der Cache voll, fliegt der am längsten nicht gebrauchte Name heraus
+# Der volle Cache behält genau die 256 zuletzt gebrauchten Namen
 zone = {}
 for nummer in range(300):
     zone[f"pc{nummer}.firma.de"] = ("A", f"10.0.{nummer // 256}.{nummer % 256}")
@@ -135,13 +135,18 @@ neu_beginnen(zone)
 for nummer in range(300):
     aufloesen(f"pc{nummer}.firma.de")
 anzahl_vorher = len(ANFRAGEN)
-aufloesen("pc299.firma.de")
-aufloesen("pc0.firma.de")
+aufloesen("pc44.firma.de")
+aufloesen("pc43.firma.de")
 neue = ANFRAGEN[anzahl_vorher:]
-assert neue == ["pc0.firma.de"], (
-    "Nach 300 verschiedenen Namen und dann pc299 und pc0 erwartet: pc299 kommt aus dem Cache, pc0 wurde "
-    f"verdrängt und muss neu angefragt werden; neue Anfragen: {neue}.\n"
-    "Tipp: Mit maxsize=256 behält der Cache nur die 256 zuletzt gebrauchten Namen."
+if neue == ["pc44.firma.de", "pc43.firma.de"]:
+    ursache = "\nTipp: pc44 ist schon verdrängt, der Cache hat also weniger als 256 Plätze; schreiben Sie @lru_cache(maxsize=256)."
+elif neue == []:
+    ursache = "\nTipp: pc43 steht noch im Cache, er hat also mehr als 256 Plätze; schreiben Sie @lru_cache(maxsize=256)."
+else:
+    ursache = ""
+assert neue == ["pc43.firma.de"], (
+    "Nach den 300 Namen pc0 bis pc299 stehen genau die 256 zuletzt gebrauchten im Cache, pc44 bis pc299. Erwartet: "
+    f"pc44 kommt aus dem Cache, pc43 wurde verdrängt und muss neu angefragt werden; neue Anfragen: {neue}.{ursache}"
 )
 
 

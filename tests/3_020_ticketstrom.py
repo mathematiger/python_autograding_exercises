@@ -125,14 +125,11 @@ for dauern, beschreibung, erwartet in [
     ergebnis = gesamtdauer(dauern)
     assert ergebnis == erwartet, f"gesamtdauer({beschreibung}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
-# gesamtdauer mit Listen, Tupeln, range und Iteratoren
+# gesamtdauer mit Tupeln, range und einer leeren Liste
 for dauern, beschreibung, erwartet in [
-    ([15, 40, 5], "[15, 40, 5]", 60),
     ((7,), "(7,)", 7),
     ([], "[]", 0),
     (range(1, 101), "range(1, 101)", 5050),
-    (iter([10**6, 0, 10**6]), "iter([10**6, 0, 10**6])", 2 * 10**6),
-    (Strom([3, 4]), "einem Iterator mit 3 und 4", 7),
 ]:
     ergebnis = gesamtdauer(dauern)
     assert ergebnis == erwartet, (

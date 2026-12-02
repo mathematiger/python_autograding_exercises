@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_054_kontrastpruefung.py - nicht von Hand ändern.
 # vorlage-hash: cf731580d478e790
-# text-hash: 84c5596dde9ee651
+# text-hash: afd09853f04306a2
 # thema: datenanalyse
 # inhalt: assign, query, Method Chaining
 

@@ -84,8 +84,14 @@ stimmt, text = pruefe_pruefziffer(0)
 assert stimmt, text
 
 # Ohne Umweg über einen Text
-assert not verwendet("str") and not verwendet("repr"), (
-    "Ihr Code wandelt die Zahl in einen Text um. Rechnen Sie stattdessen mit // 10 und % 10."
+umweg = verwendet("str") or verwendet("repr")
+for funktion in ["ziffern", "pruefziffer"]:
+    # f"{nummer}" und format(nummer) wandeln ebenso in einen Text um
+    if verwendet("f-String", in_funktion=funktion) or verwendet("format", in_funktion=funktion):
+        umweg = True
+assert not umweg, (
+    "Ihr Code wandelt die Zahl in einen Text um (mit str, repr, format oder einem f-String). "
+    "Rechnen Sie stattdessen mit // 10 und % 10."
 )
 
 # Viele zufällige Nummern

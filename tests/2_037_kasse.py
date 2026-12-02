@@ -337,6 +337,33 @@ assert absturz is None and anzahl_menues(ausgabe) == 2 and len(rest) > len(nur_e
     f"Mit den Eingaben ['abc', '0'] erwartet: Menü, ein Hinweis, Menü. {tipp}"
 )
 
+def zeilen_ohne_menue(ausgabe):
+    """Liefert die Zeilen der Ausgabe ohne Menü und Leerzeilen, locker verglichen und ohne Ziffern."""
+    menuezeilen = [ohne_striche(zeile) for zeile in MENUE.splitlines()]
+    zeilen = []
+    for zeile in ausgabe.splitlines():
+        locker = ohne_striche(zeile)
+        if locker and locker not in menuezeilen:
+            # Ohne Ziffern, damit auch ein Hinweis auffällt, der die Eingabe wiederholt („9 gibt es nicht“)
+            zeilen.append("".join(zeichen for zeichen in locker if not zeichen.isdigit()))
+    return zeilen
+
+
+# Bei 0 endet das Programm ohne den Hinweis für eine ungültige Auswahl
+bei_null = zeilen_ohne_menue(starte("0"))
+hinweiszeilen = zeilen_ohne_menue(starte("9", "0"))
+for zeile in bei_null:
+    if zeile in hinweiszeilen:
+        hinweiszeilen.remove(zeile)
+doppelt = [zeile for zeile in hinweiszeilen if zeile in bei_null]
+assert doppelt == [], (
+    "Mit der Eingabe 0 gibt Ihr Programm denselben Hinweis aus wie bei der ungültigen Auswahl 9; "
+    "erwartet war, dass es bei 0 ohne diesen Hinweis endet. Ihr Programm gibt bei 0 aus:\n"
+    f"{starte('0')}\n"
+    'Tipp: 0 ist eine gültige Auswahl. Geben Sie den Hinweis nur bei anderen Eingaben als 1, 2 und 0 aus, '
+    'zum Beispiel mit elif auswahl != "0":.'
+)
+
 # Das Hauptprogramm benutzt die vier Funktionen
 fehlend = []
 for name in ["berechne_positionsbetrag", "berechne_rabatt", "berechne_endbetrag", "zeige_artikel"]:

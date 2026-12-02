@@ -60,16 +60,23 @@ assert ergebnis == ["bind", "build"], f'vorschlaege("bild", ["build", "bind", "l
 # Die Distanz ordnet vor dem Alphabet, die Eingabe selbst kommt zuerst
 ergebnis = vorschlaege("test", ["zest", "tests", "test", "atest", "best", "toast"])
 erwartet = ["test", "atest", "best", "tests", "zest", "toast"]
+if isinstance(ergebnis, list) and sorted(ergebnis) == sorted(erwartet):
+    tipp = "\nTipp: Die richtigen Befehle sind dabei, nur die Reihenfolge stimmt nicht: zuerst nach Distanz, erst bei gleicher Distanz alphabetisch."
+elif isinstance(ergebnis, list) and ergebnis == erwartet[:-1]:
+    tipp = "\nTipp: toast hat genau die Distanz 2 = hoechstens; erlaubt ist eine Distanz bis einschließlich hoechstens."
+else:
+    tipp = ""
 assert ergebnis == erwartet, (
-    f'vorschlaege("test", ["zest", "tests", "test", "atest", "best", "toast"]) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
-    "Tipp: Zuerst nach Distanz, erst bei gleicher Distanz alphabetisch."
+    f'vorschlaege("test", ["zest", "tests", "test", "atest", "best", "toast"]) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    + tipp
 )
 
 # Ränder: hoechstens 0
 ergebnis = (vorschlaege("tset", ["test"], hoechstens=0), vorschlaege("test", ["test", "tests"], hoechstens=0))
 assert ergebnis == ([], ["test"]), (
     f'vorschlaege("tset", ["test"], hoechstens=0) und vorschlaege("test", ["test", "tests"], hoechstens=0) ergeben '
-    f"{ergebnis!r}, erwartet war ([], ['test']).\nTipp: Erlaubt ist eine Distanz bis einschließlich hoechstens."
+    f"{ergebnis!r}, erwartet war ([], ['test'])."
+    + ("\nTipp: Erlaubt ist eine Distanz bis einschließlich hoechstens." if ergebnis[1] == [] else "")
 )
 
 # Ränder: keine Befehle
@@ -79,14 +86,6 @@ assert ergebnis == [], f'vorschlaege("x", []) ergibt {ergebnis!r}, erwartet war 
 # Ränder: leere Eingabe
 ergebnis = vorschlaege("", ["ab", "a", "abc"])
 assert ergebnis == ["a", "ab"], f'vorschlaege("", ["ab", "a", "abc"]) ergibt {ergebnis!r}, erwartet war ["a", "ab"].'
-
-# Ränder: hoechstens 0, keine Befehle, keine Treffer, leere Eingabe
-ergebnis = (vorschlaege("tset", ["test"], hoechstens=0), vorschlaege("test", ["test", "tests"], hoechstens=0),
-            vorschlaege("x", []), vorschlaege("", ["ab", "a", "abc"]))
-erwartet = ([], ["test"], [], ["a", "ab"])
-assert ergebnis == erwartet, (
-    f"vorschlaege mit hoechstens 0, ohne Befehle und mit leerer Eingabe ergibt {ergebnis!r}, erwartet war {erwartet!r}."
-)
 
 # befehle bleibt unverändert
 befehle = ["test", "build", "deploy"]

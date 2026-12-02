@@ -22,7 +22,13 @@ assert [vergleichbar(art) for art in arten] == [vergleichbar(art) for art in ["V
     "Tipp: Die letzte Zeile jedes Tracebacks beginnt mit der Art der Ausnahme, vor dem Doppelpunkt."
 )
 
-# Hilfsfunktion für die folgenden drei Tests
+# Hilfsfunktionen für die folgenden drei Tests
+def stelle_stimmt(nummer, funktion, zeile):
+    """Prüft Funktion und Zeile eines Tracebacks; Groß-/Kleinschreibung, Leerzeichen und () zählen nicht."""
+    angegeben = stellen[nummer - 1]
+    return vergleichbar(angegeben[0]) == vergleichbar(funktion) and angegeben[1] == zeile
+
+
 def stelle_falsch(nummer):
     """Baut die Meldung, wenn Funktion und Zeile eines Tracebacks nicht stimmen."""
     return (
@@ -33,13 +39,13 @@ def stelle_falsch(nummer):
 
 
 # Traceback 1 (ValueError): Funktion und Zeile stehen im untersten File-Eintrag
-assert stellen[0][:2] == ("lies_alter", 3), stelle_falsch(1)
+assert stelle_stimmt(1, "lies_alter", 3), stelle_falsch(1)
 
 # Traceback 2 (KeyError): Funktion und Zeile stehen im untersten File-Eintrag
-assert stellen[1][:2] == ("durchschnittsalter", 10), stelle_falsch(2)
+assert stelle_stimmt(2, "durchschnittsalter", 10), stelle_falsch(2)
 
 # Traceback 3 (ZeroDivisionError): Funktion und Zeile stehen im untersten File-Eintrag
-assert stellen[2][:2] == ("durchschnittsalter", 13), stelle_falsch(3)
+assert stelle_stimmt(3, "durchschnittsalter", 13), stelle_falsch(3)
 
 # Das Beispiel aus der Aufgabe
 kunden = [

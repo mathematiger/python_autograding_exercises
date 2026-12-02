@@ -79,24 +79,51 @@ def meldung(name, zeilen, ergebnis, erwartet, tipp=""):
     return f"Für die Tabelle\n{zeilen_text}\nergibt {name} {ergebnis!r},\nerwartet war {erwartet!r}.{tipp}"
 
 
+def temperatur_passt(wert, zeile, mittel):
+    """True, wenn eine vorhandene Temperatur gleich bleibt und eine Lücke den gerundeten Mittelwert bekommt."""
+    if wert is None:
+        return False
+    if not fehlt(zeile["temperatur"]):
+        return abs(wert - zeile["temperatur"]) <= 1e-9
+    # pandas und Python runden Grenzfälle wie 20.25 nicht immer gleich, beides ist richtig
+    gerundet = abs(wert * 10 - round(wert * 10)) < 1e-6
+    return gerundet and abs(wert - mittel) <= 0.05 + 1e-9
+
+
+def temperatur_fehler(ergebnis, zeilen):
+    """Beschreibt die erste falsche Temperatur in aufgefuellt(...) oder gibt None zurück."""
+    werte = spalte(ergebnis, "temperatur")
+    if not isinstance(werte, list):
+        return f"aufgefuellt ergibt {werte}."
+    if len(werte) != len(zeilen):
+        return f"Die Spalte temperatur hat {len(werte)} Werte, erwartet waren {len(zeilen)}."
+    vorhanden = vorhandene_temperaturen(zeilen)
+    mittel = sum(vorhanden) / len(vorhanden)
+    for nummer, (wert, zeile) in enumerate(zip(werte, zeilen)):
+        if temperatur_passt(wert, zeile, mittel):
+            continue
+        if fehlt(zeile["temperatur"]):
+            return (
+                f"In Zeile {nummer} ({zeile['sensor']}) fehlt die Temperatur; aufgefüllt wurde {wert!r}, erwartet war "
+                f"{round(mittel, 1)} (Mittelwert {mittel:.4f}, auf eine Stelle gerundet)."
+            )
+        return f"In Zeile {nummer} ({zeile['sensor']}) ist die Temperatur {wert!r}, erwartet war unverändert {zeile['temperatur']}."
+    return None
+
+
 def temperaturen_passen(ergebnis, zeilen):
     """True, wenn vorhandene Temperaturen gleich bleiben und Lücken den gerundeten Mittelwert bekommen."""
-    werte = spalte(ergebnis, "temperatur")
-    if not isinstance(werte, list) or len(werte) != len(zeilen):
-        return False
-    vorhanden = vorhandene_temperaturen(zeilen)
-    for wert, zeile in zip(werte, zeilen):
-        if wert is None:
-            return False
-        if not fehlt(zeile["temperatur"]):
-            if abs(wert - zeile["temperatur"]) > 1e-9:
-                return False
-            continue
-        mittel = sum(vorhanden) / len(vorhanden)
-        gerundet = abs(wert * 10 - round(wert * 10)) < 1e-6
-        if not gerundet or abs(wert - mittel) > 0.05 + 1e-9:
-            return False
-    return True
+    return temperatur_fehler(ergebnis, zeilen) is None
+
+
+def erster_unterschied(name, erhalten, erwartet):
+    """Beschreibt bei zwei langen Listen die Länge oder die erste abweichende Stelle."""
+    if not isinstance(erhalten, list):
+        return f"{name} ergibt {erhalten}."
+    for nummer, (wert, soll) in enumerate(zip(erhalten, erwartet)):
+        if wert != soll:
+            return f"{name} hat an Stelle {nummer} {wert!r}, erwartet war {soll!r}."
+    return f"{name} hat {len(erhalten)} Einträge, erwartet waren {len(erwartet)}."
 
 
 # luecken im Beispiel: ein Dictionary mit allen vier Spalten
@@ -191,11 +218,18 @@ assert temperaturen_passen(ergebnis_rund, rund), meldung(
     "\nDer Mittelwert ist 22.366…, gerundet 22.4.\nTipp: round(mittel, 1) rundet auf eine Stelle.",
 )
 
-# aufgefuellt im Beispiel: die fehlende Luftfeuchte bleibt leer, alles andere bleibt gleich
+# aufgefuellt im Beispiel: die fehlende Luftfeuchte bleibt leer
 erwartet = [40.0, 55.0, 61.0, None, 45.0]
-assert spalte(ergebnis, "feuchte") == erwartet and spalte(ergebnis, "sensor") == ["T-01", "T-02", "T-03", "T-04", "T-05"], meldung(
+assert spalte(ergebnis, "feuchte") == erwartet, meldung(
     "aufgefuellt(...)[\"feuchte\"]", BEISPIEL, spalte(ergebnis, "feuchte"), erwartet,
     "\nTipp: Füllen Sie nur raum und temperatur auf, nicht die ganze Tabelle.",
+)
+
+# aufgefuellt im Beispiel: alle Zeilen bleiben in ihrer Reihenfolge
+erwartet = ["T-01", "T-02", "T-03", "T-04", "T-05"]
+assert spalte(ergebnis, "sensor") == erwartet, meldung(
+    "aufgefuellt(...)[\"sensor\"]", BEISPIEL, spalte(ergebnis, "sensor"), erwartet,
+    "\nTipp: aufgefuellt füllt Lücken, es entfernt keine Zeilen.",
 )
 
 # aufgefuellt mit einer anderen Tabelle (nicht fest hinschreiben!)
@@ -206,8 +240,12 @@ zeilen = [
     {"sensor": "C-4", "raum": "Kantine", "temperatur": None, "feuchte": 50.0},
 ]
 ergebnis = ergebnis_von(aufgefuellt, zeilen)
-assert temperaturen_passen(ergebnis, zeilen) and spalte(ergebnis, "raum") == ["unbekannt", "unbekannt", "Serverraum", "Kantine"], meldung(
-    "aufgefuellt(...)", zeilen, ergebnis, "raum ['unbekannt', 'unbekannt', 'Serverraum', 'Kantine'], temperatur [24.0, 30.0, 18.0, 24.0]"
+erwartet = ["unbekannt", "unbekannt", "Serverraum", "Kantine"]
+assert spalte(ergebnis, "raum") == erwartet, meldung("aufgefuellt(...)[\"raum\"]", zeilen, spalte(ergebnis, "raum"), erwartet)
+
+# aufgefuellt mit einer anderen Tabelle: zwei fehlende Temperaturen (nicht fest hinschreiben!)
+assert temperaturen_passen(ergebnis, zeilen), meldung(
+    "aufgefuellt(...)[\"temperatur\"]", zeilen, spalte(ergebnis, "temperatur"), [24.0, 30.0, 18.0, 24.0]
 )
 
 # aufgefuellt: negative Temperaturen im Mittelwert
@@ -223,12 +261,19 @@ assert temperaturen_passen(ergebnis, zeilen), meldung("aufgefuellt(...)[\"temper
 # aufgefuellt: eine Tabelle ohne Lücken bleibt, wie sie ist
 zeilen = [{"sensor": "E-1", "raum": "Foyer", "temperatur": 21.0, "feuchte": 42.0}]
 ergebnis = ergebnis_von(aufgefuellt, zeilen)
-assert spalte(ergebnis, "raum") == ["Foyer"] and spalte(ergebnis, "temperatur") == [21.0], meldung("aufgefuellt", zeilen, ergebnis, zeilen)
+zeilen_erhalten = ergebnis.to_dict("records") if isinstance(ergebnis, pd.DataFrame) else ergebnis
+assert zeilen_erhalten == zeilen, meldung("aufgefuellt", zeilen, zeilen_erhalten, zeilen)
 
-# Leere Tabelle: vollstaendige und aufgefuellt geben leere Tabellen zurück
-ergebnisse = [ergebnis_von(vollstaendige, []), ergebnis_von(aufgefuellt, [])]
-assert all(isinstance(e, pd.DataFrame) and len(e) == 0 for e in ergebnisse), (
-    f"Für eine leere Tabelle ergeben vollstaendige und aufgefuellt {ergebnisse!r}, erwartet waren zwei leere DataFrames."
+# Leere Tabelle: vollstaendige gibt eine leere Tabelle zurück
+ergebnis = ergebnis_von(vollstaendige, [])
+assert isinstance(ergebnis, pd.DataFrame) and len(ergebnis) == 0, (
+    f"Für eine leere Tabelle ergibt vollstaendige {ergebnis!r}, erwartet war ein leerer DataFrame."
+)
+
+# Leere Tabelle: aufgefuellt gibt eine leere Tabelle zurück
+ergebnis = ergebnis_von(aufgefuellt, [])
+assert isinstance(ergebnis, pd.DataFrame) and len(ergebnis) == 0, (
+    f"Für eine leere Tabelle ergibt aufgefuellt {ergebnis!r}, erwartet war ein leerer DataFrame."
 )
 
 # Die übergebene Tabelle bleibt unverändert
@@ -265,23 +310,37 @@ def zufallszeilen(anzahl):
     return zeilen
 
 
-for _ in range(40):
-    zeilen = zufallszeilen(zufall.randint(1, 10))
+zufallstabellen = [zufallszeilen(zufall.randint(1, 10)) for _ in range(40)]
+
+# Viele zufällige Tabellen: luecken
+for zeilen in zufallstabellen:
     ergebnis = ergebnis_von(luecken, zeilen)
     assert ergebnis == vergleich_luecken(zeilen), meldung("luecken", zeilen, ergebnis, vergleich_luecken(zeilen))
+
+# Viele zufällige Tabellen: vollstaendige
+for zeilen in zufallstabellen:
     ergebnis = spalte(ergebnis_von(vollstaendige, zeilen), "sensor")
     assert ergebnis == vergleich_vollstaendige(zeilen), meldung("vollstaendige(...)[\"sensor\"]", zeilen, ergebnis, vergleich_vollstaendige(zeilen))
-    ergebnis = ergebnis_von(aufgefuellt, zeilen)
-    erwartet_raum = ["unbekannt" if fehlt(zeile["raum"]) else zeile["raum"] for zeile in zeilen]
-    assert temperaturen_passen(ergebnis, zeilen) and spalte(ergebnis, "raum") == erwartet_raum, meldung(
-        "aufgefuellt(...)", zeilen, ergebnis, "Räume und Temperaturen aufgefüllt"
-    )
+
+# Viele zufällige Tabellen: aufgefuellt füllt die Räume
+for zeilen in zufallstabellen:
+    ergebnis = spalte(ergebnis_von(aufgefuellt, zeilen), "raum")
+    erwartet = ["unbekannt" if fehlt(zeile["raum"]) else zeile["raum"] for zeile in zeilen]
+    assert ergebnis == erwartet, meldung("aufgefuellt(...)[\"raum\"]", zeilen, ergebnis, erwartet)
+
+# Viele zufällige Tabellen: aufgefuellt füllt die Temperaturen
+for zeilen in zufallstabellen:
+    fehler = temperatur_fehler(ergebnis_von(aufgefuellt, zeilen), zeilen)
+    assert fehler is None, f"Für die zufällige Tabelle mit den Temperaturen {[zeile['temperatur'] for zeile in zeilen]} stimmt aufgefuellt nicht:\n{fehler}"
 
 # Obere Grenze: 10 000 Zeilen
 zeilen = zufallszeilen(10000)
 ergebnis = ergebnis_von(luecken, zeilen)
 assert ergebnis == vergleich_luecken(zeilen), f"Bei 10 000 Zeilen ergibt luecken {ergebnis!r}, erwartet war {vergleich_luecken(zeilen)!r}."
 # Obere Grenze: vollstaendige bei 10 000 Zeilen
-assert spalte(ergebnis_von(vollstaendige, zeilen), "sensor") == vergleich_vollstaendige(zeilen), "Bei 10 000 Zeilen stimmt vollstaendige nicht."
+ergebnis = spalte(ergebnis_von(vollstaendige, zeilen), "sensor")
+erwartet = vergleich_vollstaendige(zeilen)
+assert ergebnis == erwartet, "Bei 10 000 Zeilen stimmt vollstaendige nicht: " + erster_unterschied("Die Spalte sensor", ergebnis, erwartet)
 # Obere Grenze: aufgefuellt bei 10 000 Zeilen
-assert temperaturen_passen(ergebnis_von(aufgefuellt, zeilen), zeilen), "Bei 10 000 Zeilen stimmt aufgefuellt nicht."
+fehler = temperatur_fehler(ergebnis_von(aufgefuellt, zeilen), zeilen)
+assert fehler is None, f"Bei 10 000 Zeilen stimmt aufgefuellt nicht: {fehler}"

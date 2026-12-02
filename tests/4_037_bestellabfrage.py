@@ -161,21 +161,27 @@ assert verwendet("sql") or verwendet("execute"), "Schreiben Sie die Abfragen in 
 erwartet = "[1001, 1003]\n[('Becker', 15400, 2), (\"O'Brien\", 7900, 1), ('Nowak', 6499, 2)]\n['Becker', 'Nowak']"
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Tabellen
+# Viele zufällige Tabellen: bestellungen_von
 zufall = Zufall(4037)
+faelle = []
 for _ in range(40):
     nummern, kunden, betraege = zufallsbestellungen(zufall, zufall.randint(0, 25), zufall.randint(1, 9))
-    df = tabelle(nummern, kunden, betraege)
-    kunde = zufall.choice(kunden + ["niemand"])
+    faelle.append((nummern, kunden, betraege, zufall.choice(kunden + ["niemand"]), zufall.randint(1, 5)))
+for nummern, kunden, betraege, kunde, _ in faelle:
     erwartet = sorted(nummer for nummer, name in zip(nummern, kunden) if name == kunde)
-    ergebnis = als_python(ergebnis_von(bestellungen_von, df, kunde))
+    ergebnis = als_python(ergebnis_von(bestellungen_von, tabelle(nummern, kunden, betraege), kunde))
     assert ergebnis == erwartet, f"Bei {list(zip(nummern, kunden))} ergibt bestellungen_von(…, {kunde!r}) {ergebnis!r}, erwartet war {erwartet!r}."
+
+# Viele zufällige Tabellen: umsatz_je_kunde
+for nummern, kunden, betraege, _, _ in faelle:
     erwartet = vergleich_umsatz(nummern, kunden, betraege)
-    ergebnis = als_python(ergebnis_von(umsatz_je_kunde, df))
+    ergebnis = als_python(ergebnis_von(umsatz_je_kunde, tabelle(nummern, kunden, betraege)))
     assert ergebnis == erwartet, f"Bei {list(zip(nummern, kunden, betraege))} ergibt umsatz_je_kunde {ergebnis!r}, erwartet war {erwartet!r}."
-    mindestanzahl = zufall.randint(1, 5)
+
+# Viele zufällige Tabellen: stammkunden
+for nummern, kunden, betraege, _, mindestanzahl in faelle:
     erwartet = sorted(zeile[0] for zeile in vergleich_umsatz(nummern, kunden, betraege) if zeile[2] >= mindestanzahl)
-    ergebnis = als_python(ergebnis_von(stammkunden, df, mindestanzahl))
+    ergebnis = als_python(ergebnis_von(stammkunden, tabelle(nummern, kunden, betraege), mindestanzahl))
     assert ergebnis == erwartet, f"Bei {list(zip(nummern, kunden))} ergibt stammkunden(…, {mindestanzahl}) {ergebnis!r}, erwartet war {erwartet!r}."
 
 # Obere Grenze: 100 000 Bestellungen von 500 Kunden mit Beträgen bis 10**7

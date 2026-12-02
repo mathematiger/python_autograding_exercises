@@ -95,8 +95,8 @@ assert ergebnis == ["192.168.1.1", "192.168.1.2", "192.168.1.3"], (
 )
 
 # hostadressen mit anderen Werten (nicht fest hinschreiben!), letzter gehört dazu
-ergebnis = ergebnis_von(lambda: list(hostadressen("10.20", 254, 255)))
-assert ergebnis == ["10.20.254", "10.20.255"], f'list(hostadressen("10.20", 254, 255)) ergibt {ergebnis!r}, erwartet war ["10.20.254", "10.20.255"].'
+ergebnis = ergebnis_von(lambda: list(hostadressen("10.20.30", 253, 254)))
+assert ergebnis == ["10.20.30.253", "10.20.30.254"], f'list(hostadressen("10.20.30", 253, 254)) ergibt {ergebnis!r}, erwartet war ["10.20.30.253", "10.20.30.254"].'
 
 # hostadressen mit erster gleich letzter
 ergebnis = ergebnis_von(lambda: list(hostadressen("a", 0, 0)))
@@ -229,11 +229,11 @@ assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{e
 # Viele zufällige Netze und Messreihen
 zufall = Zufall(5030)
 for _ in range(200):
-    erster = zufall.randint(0, 300)
+    erster = zufall.randint(1, 242)
     letzter = erster + zufall.randint(-2, 12)
-    erwartet = [f"172.16.{nummer}" for nummer in range(erster, letzter + 1)]
-    ergebnis = ergebnis_von(lambda: list(hostadressen("172.16", erster, letzter)))
-    assert ergebnis == erwartet, f'list(hostadressen("172.16", {erster}, {letzter})) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    erwartet = [f"172.16.5.{nummer}" for nummer in range(erster, letzter + 1)]
+    ergebnis = ergebnis_von(lambda: list(hostadressen("172.16.5", erster, letzter)))
+    assert ergebnis == erwartet, f'list(hostadressen("172.16.5", {erster}, {letzter})) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
     offen = set(zufall.sample(erwartet, zufall.randint(0, len(erwartet))))
     ergebnis = ergebnis_von(lambda: list(erreichbare(iter(erwartet), offen.__contains__)))
     assert ergebnis == [a for a in erwartet if a in offen], f"erreichbare mit den offenen Adressen {sorted(offen)} ergibt {ergebnis!r}."

@@ -7,11 +7,13 @@
 # Die Vokale fallen weg (Leerzeichen zählen hier noch nicht)
 ergebnis = kuerzel("Ware prüfen")
 if ergebnis is None:
-    hinweis = "Tipp: Geben Sie das Kürzel mit return zurück, statt es auszugeben."
+    hinweis = "\nTipp: Geben Sie das Kürzel mit return zurück, statt es auszugeben."
+elif isinstance(ergebnis, str) and any(zeichen in VOKALE for zeichen in ergebnis[1:]):
+    hinweis = "\nTipp: Hängen Sie nur die Zeichen an das Kürzel an, die nicht in VOKALE stehen."
 else:
-    hinweis = "Tipp: Hängen Sie nur die Zeichen an das Kürzel an, die nicht in VOKALE stehen."
+    hinweis = ""
 assert isinstance(ergebnis, str) and ergebnis.replace(" ", "") == "Wrprfn", (
-    f'kuerzel("Ware prüfen") ergibt {ergebnis!r}, erwartet war "Wrprfn".\n{hinweis}'
+    f'kuerzel("Ware prüfen") ergibt {ergebnis!r}, erwartet war "Wrprfn".{hinweis}'
 )
 
 # Das Beispiel aus der Aufgabe
@@ -40,10 +42,12 @@ for schritt, erwartet in [
 for schritt, erwartet in [("Ware Ausgeben", "Wrsgbn"), ("Kunde Über Lieferung Informieren", "KndbrLfrngnfrmrn")]:
     ergebnis = kuerzel(schritt)
     if isinstance(ergebnis, str) and " " in ergebnis:
-        hinweis = "Tipp: Auch die Leerzeichen gehören nicht ins Kürzel."
+        hinweis = "\nTipp: Auch die Leerzeichen gehören nicht ins Kürzel."
+    elif isinstance(ergebnis, str) and any(zeichen in "AEIOUÄÖÜ" for zeichen in ergebnis[1:]):
+        hinweis = "\nTipp: Vokale gibt es auch groß; die Konstante VOKALE enthält alle."
     else:
-        hinweis = "Tipp: Vokale gibt es auch groß; die Konstante VOKALE enthält alle."
-    assert ergebnis == erwartet, f"kuerzel({schritt!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n{hinweis}"
+        hinweis = ""
+    assert ergebnis == erwartet, f"kuerzel({schritt!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.{hinweis}"
 
 # Der erste Buchstabe bleibt, auch wenn er ein Vokal ist
 for schritt, erwartet in [("Auftrag erfassen", "Aftrgrfssn"), ("Übergabe", "Übrgb"), ("ordnen", "ordnn")]:
@@ -69,30 +73,14 @@ try:
     ergebnis = kuerzel("")
 except IndexError as fehler:
     ergebnis = fehler
-assert ergebnis == "", (
-    f'kuerzel("") ergibt {ergebnis!r}, erwartet war "".\n'
-    'Tipp: Bei einem leeren Text gibt es kein schritt[0]. Prüfen Sie diesen Fall zuerst.'
-)
-
-import ast
-import inspect
-import textwrap
-
-
-def hat_for_schleife(funktion):
-    """Gibt zurück, ob im Rumpf der Funktion eine for-Schleife steht (die Programmzeile unten zählt nicht mit)."""
-    try:
-        baum = ast.parse(textwrap.dedent(inspect.getsource(funktion)))
-    except (OSError, TypeError, SyntaxError):
-        return False
-    for knoten in ast.walk(baum):
-        if isinstance(knoten, ast.For):
-            return True
-    return False
-
+if isinstance(ergebnis, IndexError):
+    hinweis = "\nTipp: Bei einem leeren Text gibt es kein schritt[0]. Prüfen Sie diesen Fall zuerst."
+else:
+    hinweis = ""
+assert ergebnis == "", f'kuerzel("") ergibt {ergebnis!r}, erwartet war "".{hinweis}'
 
 # kuerzel benutzt eine for-Schleife
-assert hat_for_schleife(kuerzel), (
+assert verwendet("for", in_funktion="kuerzel"), (
     "Bauen Sie das Kürzel in kuerzel mit einer for-Schleife über die Zeichen auf.\n"
     "Tipp: Die for-Schleife unten im Programm zählt nicht; sie ruft kuerzel nur auf."
 )

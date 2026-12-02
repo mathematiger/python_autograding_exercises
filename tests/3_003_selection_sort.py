@@ -106,8 +106,12 @@ assert richtig_sortiert, (
 )
 
 # 1000 zufällige Zeiten werden sortiert, mit höchstens einem Tausch pro Runde
-assert richtig_sortiert and messliste.schreibzugriffe <= 2 * 1000, (
-    f"Für 1000 zufällige Zeiten ist die Liste danach richtig sortiert: {richtig_sortiert}; Ihre Funktion hat "
-    f"{messliste.schreibzugriffe}-mal ein Element überschrieben. Erwartet war eine richtig sortierte Liste "
-    "mit höchstens 2000 Schreibzugriffen (ein Tausch pro Runde)."
-)
+if richtig_sortiert:
+    meldung = (
+        f"Für 1000 zufällige Zeiten hat Ihre Funktion {messliste.schreibzugriffe}-mal ein Element überschrieben, "
+        "erwartet waren höchstens 2000 (ein Tausch pro Runde).\nTipp: Merken Sie sich in der inneren Schleife nur "
+        "den Index des kleinsten Elements und tauschen Sie erst danach."
+    )
+else:
+    meldung = "Die 1000 zufälligen Zeiten sind nach sortiere nicht richtig sortiert (siehe den Test davor)."
+assert richtig_sortiert and messliste.schreibzugriffe <= 2 * 1000, meldung

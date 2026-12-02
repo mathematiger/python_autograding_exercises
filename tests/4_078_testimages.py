@@ -195,15 +195,22 @@ assert stimmt, text
 stimmt, text = pruefe_kleinste([], 1, 1, 1, "Ohne Images genügt jede Bandbreite, die kleinste ist 1.")
 assert stimmt, text
 
-# Viele zufällige Fälle, verglichen mit dem Durchprobieren von 1 an
 zufall = Zufall(4078)
+faelle = []
 for runde in range(300):
     groessen = [zufall.randint(1, 60) for _ in range(zufall.randint(0, 8))]
     fenster = zufall.randint(1, 4)
     laenge = zufall.randint(1, 12)
     bandbreite = zufall.randint(1, 30)
+    faelle.append((groessen, fenster, laenge, bandbreite))
+
+# Viele zufällige Fälle: passt
+for groessen, fenster, laenge, bandbreite in faelle:
     stimmt, text = pruefe_passt(groessen, fenster, laenge, bandbreite, passt_von_hand(groessen, fenster, laenge, bandbreite))
     assert stimmt, text
+
+# Viele zufällige Fälle: kleinste_bandbreite, verglichen mit dem Durchprobieren von 1 an
+for groessen, fenster, laenge, bandbreite in faelle:
     stimmt, text = pruefe_kleinste(groessen, fenster, laenge, kleinste_von_hand(groessen, fenster, laenge))
     assert stimmt, text
 
@@ -217,7 +224,8 @@ for faktor in [1, 64]:
 richtig = proben[0][0] and proben[1][0]
 schritte_klein = proben[0][3]
 schritte_gross = proben[1][3]
-assert richtig and schritte_gross <= 4 * schritte_klein, (
+binaer = richtig and schritte_gross <= 4 * schritte_klein
+assert binaer, (
     f"Für 20 Images braucht kleinste_bandbreite bei einer Antwort um {proben[0][2]} MB/s {schritte_klein} Schritte, "
     f"bei einer 64-mal so großen Antwort ({proben[1][2]} MB/s) {schritte_gross}, also "
     f"{schritte_gross / schritte_klein:.1f}-mal so viele. Bei binärer Suche wären es höchstens etwa doppelt so viele "
@@ -227,14 +235,20 @@ assert richtig and schritte_gross <= 4 * schritte_klein, (
     else f"Ergebnisse {proben[0][1]!r} und {proben[1][1]!r}, erwartet waren {proben[0][2]} und {proben[1][2]}."
 )
 
+# Ohne binäre Suche dauern die beiden folgenden Tests viel zu lange und brächen die ganze Prüfung ab
+UEBERSPRUNGEN = "übersprungen, weil der Laufzeittest oben nicht bestanden ist (Durchprobieren von 1 an dauert hier zu lange)."
+
 # kleinste_bandbreite: ein einziges Image von 10**9 MB in einer Sekunde
-stimmt, text = pruefe_kleinste([10**9], 1, 1, 10**9)
+if binaer:
+    stimmt, text = pruefe_kleinste([10**9], 1, 1, 10**9)
+else:
+    stimmt, text = False, "kleinste_bandbreite([1000000000], 1, 1): " + UEBERSPRUNGEN
 assert stimmt, text
 
 # Obere Grenze: 10 000 Images bis 10**9 MB
 groessen = [zufall.randint(1, 10**9) for _ in range(10000)]
 fenster, laenge = 50, 10**6
-ergebnis = wert_von(kleinste_bandbreite, list(groessen), fenster, laenge)
+ergebnis = wert_von(kleinste_bandbreite, list(groessen), fenster, laenge) if binaer else UEBERSPRUNGEN
 gueltig = (
     isinstance(ergebnis, int)
     and not isinstance(ergebnis, bool)
@@ -245,4 +259,6 @@ gueltig = (
 assert gueltig, (
     f"Bei 10 000 Images bis 10**9 MB, {fenster} Nächten zu {laenge} Sekunden ergibt kleinste_bandbreite {ergebnis!r}; "
     "das ist nicht die kleinste passende Bandbreite."
+    if binaer
+    else "kleinste_bandbreite mit 10 000 Images: " + UEBERSPRUNGEN
 )

@@ -349,6 +349,33 @@ assert absturz is None and ohne_striche(ausgabe).count(ohne_striche(MENUE)) == 2
     absturz or f"Mit den Eingaben ['abc', '0'] erwartet: Menü, ein Hinweis, Menü. Ihr Programm gibt aus:\n{ausgabe}"
 )
 
+def zeilen_ohne_menue(ausgabe):
+    """Liefert die Zeilen der Ausgabe ohne Menü und Leerzeilen, locker verglichen und ohne Ziffern."""
+    menuezeilen = [ohne_striche(zeile) for zeile in MENUE.splitlines()]
+    zeilen = []
+    for zeile in ausgabe.splitlines():
+        locker = ohne_striche(zeile)
+        if locker and locker not in menuezeilen:
+            # Ohne Ziffern, damit auch ein Hinweis auffällt, der die Eingabe wiederholt („9 gibt es nicht“)
+            zeilen.append("".join(zeichen for zeichen in locker if not zeichen.isdigit()))
+    return zeilen
+
+
+# Bei 0 endet das Programm ohne den Hinweis für eine ungültige Auswahl
+bei_null = zeilen_ohne_menue(starte_sicher("0")[0])
+hinweiszeilen = zeilen_ohne_menue(starte_sicher("9", "0")[0])
+for zeile in bei_null:
+    if zeile in hinweiszeilen:
+        hinweiszeilen.remove(zeile)
+doppelt = [zeile for zeile in hinweiszeilen if zeile in bei_null]
+assert doppelt == [], (
+    "Mit der Eingabe 0 gibt Ihr Programm denselben Hinweis aus wie bei der ungültigen Auswahl 9; "
+    "erwartet war, dass es bei 0 ohne diesen Hinweis endet. Ihr Programm gibt bei 0 aus:\n"
+    f"{starte_sicher('0')[0]}\n"
+    'Tipp: 0 ist eine gültige Auswahl. Geben Sie den Hinweis nur bei anderen Eingaben als 1, 2 und 0 aus, '
+    'zum Beispiel mit elif auswahl != "0":.'
+)
+
 # Das Hauptprogramm benutzt lies_einzelpreis und lies_anzahl, die Funktionen fangen den ValueError ab
 assert verwendet("lies_einzelpreis") and verwendet("lies_anzahl") and verwendet("try"), (
     "Rufen Sie lies_einzelpreis und lies_anzahl im Hauptprogramm auf und fangen Sie in ihnen den ValueError mit "

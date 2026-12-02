@@ -73,8 +73,11 @@ except TypeError as ausnahme:
     fehler = ausnahme
 assert fehler is None and ergebnis == (True, 3), (
     "ticket.ist_ticketnummer('INC000001') und ticket.berechne_prioritaet(2, 2) müssen True und 3 ergeben; "
-    f"Ergebnis: {ergebnis!r}, aufgetretene Ausnahme: {fehler!r}.\n"
-    "Tipp: Ohne @staticmethod übergibt Python das Objekt als ersten Parameter."
+    + (
+        f"aufgetreten ist {fehler!r}.\nTipp: Ohne @staticmethod übergibt Python das Objekt als ersten Parameter."
+        if fehler is not None
+        else f"Ergebnis: {ergebnis!r}."
+    )
 )
 
 # __init__ speichert Nummer und Priorität
@@ -89,6 +92,18 @@ for nummer, auswirkung, dringlichkeit, prioritaet in [
         f"Ticket({nummer!r}, {auswirkung}, {dringlichkeit}) hat nummer={getattr(ticket, 'nummer', None)!r} "
         f"und prioritaet={getattr(ticket, 'prioritaet', None)!r}, erwartet waren {nummer!r} und {prioritaet}."
     )
+
+# __init__ prüft die Nummer mit der statischen Methode ist_ticketnummer
+assert verwendet("ist_ticketnummer", in_funktion="__init__"), (
+    "__init__ ruft ist_ticketnummer nicht auf.\n"
+    "Tipp: Prüfen Sie die Nummer in __init__ mit self.ist_ticketnummer(nummer), statt die Prüfung zu wiederholen."
+)
+
+# __init__ berechnet die Priorität mit der statischen Methode berechne_prioritaet
+assert verwendet("berechne_prioritaet", in_funktion="__init__"), (
+    "__init__ ruft berechne_prioritaet nicht auf.\n"
+    "Tipp: Berechnen Sie die Priorität in __init__ mit self.berechne_prioritaet(auswirkung, dringlichkeit)."
+)
 
 # Die vorgegebene Reaktionszeit passt zur Priorität
 ticket = Ticket("INC000042", 1, 3)
@@ -119,17 +134,29 @@ assert fehler is not None, (
     "Tipp: Berechnen Sie die Priorität in __init__ mit self.berechne_prioritaet(...)."
 )
 
-# Werte an den Rändern der Grenzen
-ergebnisse = []
-for auswirkung, dringlichkeit in [(-100, 1), (1, 100), (100, -100)]:
+def prioritaet_oder_ausnahme(auswirkung, dringlichkeit):
+    """Ruft Ticket.berechne_prioritaet auf und gibt das Ergebnis oder den Namen der Ausnahme zurück."""
     try:
-        ergebnisse.append(Ticket.berechne_prioritaet(auswirkung, dringlichkeit))
-    except ValueError:
-        ergebnisse.append("ValueError")
-assert ergebnisse == ["ValueError"] * 3, (
-    "berechne_prioritaet(-100, 1), (1, 100) und (100, -100) sollen ValueError auslösen; "
-    f"bekommen {ergebnisse}."
-)
+        return Ticket.berechne_prioritaet(auswirkung, dringlichkeit)
+    except Exception as ausnahme:
+        return type(ausnahme).__name__
+
+
+# Untere Grenze -100 löst ValueError aus
+for auswirkung, dringlichkeit in [(-100, 1), (1, -100)]:
+    ergebnis = prioritaet_oder_ausnahme(auswirkung, dringlichkeit)
+    assert ergebnis == "ValueError", (
+        f"Ticket.berechne_prioritaet({auswirkung}, {dringlichkeit}) soll einen ValueError auslösen, "
+        f"ergab aber {ergebnis!r}.\nTipp: Prüfen Sie, ob beide Werte 1, 2 oder 3 sind, bevor Sie rechnen oder nachschlagen."
+    )
+
+# Obere Grenze 100 löst ValueError aus
+for auswirkung, dringlichkeit in [(100, 1), (1, 100)]:
+    ergebnis = prioritaet_oder_ausnahme(auswirkung, dringlichkeit)
+    assert ergebnis == "ValueError", (
+        f"Ticket.berechne_prioritaet({auswirkung}, {dringlichkeit}) soll einen ValueError auslösen, "
+        f"ergab aber {ergebnis!r}.\nTipp: Prüfen Sie, ob beide Werte 1, 2 oder 3 sind, bevor Sie rechnen oder nachschlagen."
+    )
 
 # Ein Text mit 20 Zeichen, der mit INC beginnt
 nummer_lang = Ticket.ist_ticketnummer("INC" + "0" * 17)

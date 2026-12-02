@@ -138,11 +138,30 @@ assert isinstance(fehler, DienstNichtVerfuegbar) and isinstance(fehler.__cause__
     f"verbinde_dienst(tresor, 'wiki', 300) löst {beschreibe(fehler)} aus, erwartet war DienstNichtVerfuegbar mit EintragDefekt als __cause__."
 )
 
-# verbinde_dienst: andere Ausnahmen (hier AttributeError, weil der Eintrag kein Text ist) fliegen unverändert weiter
-fehler = ausnahme_von(lambda: verbinde_dienst({"kaputt": 42}, "kaputt", 0))
-assert isinstance(fehler, AttributeError), (
-    f"verbinde_dienst für einen Eintrag 42 löst {beschreibe(fehler)} aus, erwartet war der AttributeError von split.\n"
-    "Tipp: Fangen Sie in verbinde_dienst nur TresorFehler ab, nicht Exception."
+class GesperrterTresor(dict):
+    """Ein Tresor, dessen Speicher gerade gesperrt ist: Jeder Zugriff auf einen Eintrag löst einen PermissionError aus."""
+
+    def __getitem__(self, dienst):
+        """Löst den PermissionError aus."""
+        raise PermissionError("Tresor gesperrt")
+
+    def get(self, dienst, ersatz=None):
+        """Löst den PermissionError aus."""
+        raise PermissionError("Tresor gesperrt")
+
+    def __contains__(self, dienst):
+        """Löst den PermissionError aus."""
+        raise PermissionError("Tresor gesperrt")
+
+
+# verbinde_dienst: andere Ausnahmen (hier ein PermissionError aus einem gesperrten Tresor) fliegen unverändert weiter
+fehler = ausnahme_von(lambda: verbinde_dienst(GesperrterTresor(BEISPIEL), "vpn", 0))
+if isinstance(fehler, DienstNichtVerfuegbar):
+    tipp = "\nTipp: Fangen Sie in verbinde_dienst nur TresorFehler ab, nicht Exception."
+else:
+    tipp = ""
+assert isinstance(fehler, PermissionError), (
+    f"verbinde_dienst für einen gesperrten Tresor löst {beschreibe(fehler)} aus, erwartet war der PermissionError unverändert.{tipp}"
 )
 
 # fehlerkette mit raise … from

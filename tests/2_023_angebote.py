@@ -7,9 +7,13 @@
 # guenstigste aus dem Beispiel
 preise = [129900, 104950, 118000, 99900, 104950]
 ergebnis = guenstigste(preise, 3)
+if ergebnis is None:
+    hinweis = "\nTipp: Geben Sie die neue Liste mit return zurück, statt sie auszugeben."
+else:
+    hinweis = "\nTipp: Sortieren Sie aufsteigend und nehmen Sie dann mit [:anzahl] die ersten anzahl Preise."
 assert ergebnis == [99900, 104950, 104950], (
-    f"guenstigste({[129900, 104950, 118000, 99900, 104950]}, 3) ergibt {ergebnis!r}, erwartet war [99900, 104950, 104950].\n"
-    "Tipp: Sortieren Sie aufsteigend und nehmen Sie dann mit [:anzahl] die ersten anzahl Preise."
+    f"guenstigste({[129900, 104950, 118000, 99900, 104950]}, 3) ergibt {ergebnis!r}, erwartet war [99900, 104950, 104950]."
+    f"{hinweis}"
 )
 
 # guenstigste lässt die übergebene Liste unverändert
@@ -22,14 +26,16 @@ assert preise == [129900, 104950, 118000, 99900, 104950], (
 preise = [129900, 104950, 118000, 99900, 104950]
 rueckgabe = absteigend_sortieren(preise)
 if preise == [99900, 104950, 104950, 118000, 129900]:
-    hinweis = "Tipp: Die Liste ist aufsteigend sortiert; mit reverse=True sortiert sort absteigend."
+    hinweis = "\nTipp: Die Liste ist aufsteigend sortiert; mit reverse=True sortiert sort absteigend."
+elif preise != [129900, 104950, 118000, 99900, 104950]:
+    hinweis = ""
 else:
     hinweis = (
-        "Tipp: sorted(preise) ändert die Liste nicht, und preise = … in der Funktion ändert nur eine lokale Variable; "
+        "\nTipp: sorted(preise) ändert die Liste nicht, und preise = … in der Funktion ändert nur eine lokale Variable; "
         "benutzen Sie preise.sort(reverse=True)."
     )
 assert preise == [129900, 118000, 104950, 104950, 99900], (
-    f"Nach absteigend_sortieren(preise) ist preise {preise!r}, erwartet war [129900, 118000, 104950, 104950, 99900].\n"
+    f"Nach absteigend_sortieren(preise) ist preise {preise!r}, erwartet war [129900, 118000, 104950, 104950, 99900]."
     + hinweis
 )
 

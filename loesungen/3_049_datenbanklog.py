@@ -31,9 +31,10 @@ Betriebsteam machen. Schreiben Sie drei Funktionen:
   zählt als ungültig.
 - `schreibe_bericht(berichtpfad, zaehlung)` bekommt so ein Dictionary
   und schreibt den Bericht in die Datei berichtpfad (ein alter Inhalt
-  wird ersetzt): zuerst eine Zeile je Schweregrad, auch bei 0, sortiert
-  nach der Anzahl, die größte zuerst; bei gleicher Anzahl kommt ERROR
-  vor WARN vor INFO. Dann die Zeile mit den ungültigen Zeilen. Jede
+  wird ersetzt): zuerst eine Zeile je Schweregrad in der Form
+  „INFO: 3“, auch bei 0, sortiert nach der Anzahl, die größte zuerst;
+  bei gleicher Anzahl kommt ERROR vor WARN vor INFO. Dann die Zeile
+  „Ungültige Zeilen: 2“ mit der Zahl der ungültigen Zeilen. Jede
   Zeile endet mit einem Zeilenumbruch.
 - `werte_log_aus(logpfad, berichtpfad)` zählt mit zaehle_eintraege,
   schreibt mit schreibe_bericht und gibt zurück, wie viele gültige

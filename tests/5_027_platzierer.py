@@ -15,6 +15,14 @@ def sende(p, ram):
         return f"{type(fehler).__name__}: {fehler}"
 
 
+def verteile_oder_fehler(kapazitaeten, anfragen):
+    """Ruft verteile auf; eine Ausnahme wird als Text zurückgegeben."""
+    try:
+        return verteile(kapazitaeten, anfragen)
+    except Exception as fehler:
+        return f"{type(fehler).__name__}: {fehler}"
+
+
 def platzierer_aufrufe_in_verteile(kapazitaeten, anfragen):
     """Ruft verteile auf und gibt zurück, mit welchen Argumenten verteile dabei platzierer aufruft."""
     global platzierer
@@ -28,7 +36,7 @@ def platzierer_aufrufe_in_verteile(kapazitaeten, anfragen):
 
     platzierer = mitzaehlen
     try:
-        verteile(kapazitaeten, anfragen)
+        verteile_oder_fehler(kapazitaeten, anfragen)
     finally:
         platzierer = echter_platzierer
     return aufrufe
@@ -134,11 +142,11 @@ assert ergebnis == ["h", "h", None], (
 )
 
 # verteile im Beispiel
-ergebnis = verteile({"a": 8, "b": 8}, [4, 6, 4, 6])
+ergebnis = verteile_oder_fehler({"a": 8, "b": 8}, [4, 6, 4, 6])
 assert ergebnis == ["a", "b", "a", None], f"verteile({{'a': 8, 'b': 8}}, [4, 6, 4, 6]) ergibt {ergebnis!r}, erwartet war ['a', 'b', 'a', None]."
 
 # verteile ohne Anfragen
-ergebnis = verteile({"a": 8}, [])
+ergebnis = verteile_oder_fehler({"a": 8}, [])
 assert ergebnis == [], f"verteile({{'a': 8}}, []) ergibt {ergebnis!r}, erwartet war []."
 
 # verteile benutzt platzierer
@@ -179,15 +187,18 @@ for runde in range(300):
         kapazitaeten[f"h{nummer}"] = zufall.choice([0, zufall.randint(0, 64), zufall.randint(0, 10**4)])
     anfragen = [zufall.choice([zufall.randint(1, 16), zufall.randint(1, 10**4)]) for _ in range(zufall.randint(0, 10))]
     erwartet = vergleich(kapazitaeten, anfragen)
-    ergebnis = verteile(kapazitaeten, anfragen)
+    ergebnis = verteile_oder_fehler(kapazitaeten, anfragen)
     assert ergebnis == erwartet, f"verteile({kapazitaeten!r}, {anfragen!r})\n  ergibt   {ergebnis!r}\n  erwartet {erwartet!r}"
 
 # Obere Grenze: 50 Hosts und 20 000 Anfragen
 kapazitaeten = {f"host{nummer:02d}": zufall.randint(0, 10**4) for nummer in range(50)}
 anfragen = [zufall.randint(1, 40) for _ in range(20000)]
 erwartet = vergleich(kapazitaeten, anfragen)
-ergebnis = verteile(kapazitaeten, anfragen)
-assert ergebnis == erwartet, (
-    f"Bei 50 Hosts und 20 000 Anfragen weicht verteile ab; erste Abweichung bei Anfrage Nummer "
-    f"{next((i for i, (a, b) in enumerate(zip(ergebnis, erwartet)) if a != b), min(len(ergebnis), len(erwartet)))}."
-)
+ergebnis = verteile_oder_fehler(kapazitaeten, anfragen)
+if isinstance(ergebnis, str):
+    abweichung = f"es kam {ergebnis}"
+else:
+    abweichung = "erste Abweichung bei Anfrage Nummer " + str(
+        next((i for i, (a, b) in enumerate(zip(ergebnis, erwartet)) if a != b), min(len(ergebnis), len(erwartet)))
+    )
+assert ergebnis == erwartet, f"Bei 50 Hosts und 20 000 Anfragen weicht verteile ab; {abweichung}."

@@ -4,61 +4,69 @@
 # thema: fehler
 # inhalt: Fehler abfangen mit try/except
 
+# Hilfsfunktionen für die Meldungen: Ein Absturz soll als Meldung erscheinen, nicht als Abbruch des Tests
+def aufruf(funktion, argument):
+    """Ruft funktion(argument) auf; gibt (Ergebnis, "") zurück, bei einer Ausnahme (None, Beschreibung)."""
+    try:
+        return funktion(argument), ""
+    except Exception as ausnahme:
+        return None, f"bricht mit {type(ausnahme).__name__} ab ({ausnahme})"
+
+
+def beschreibe(ergebnis, abbruch):
+    """Beschreibt für die Meldung, was der Aufruf geliefert hat."""
+    return abbruch or f"ergibt {ergebnis!r}"
+
+
 # Ganze Zahlen und Kommazahlen werden umgewandelt
 for text, erwartet in [("42", 42.0), ("37.5", 37.5), ("0", 0.0), ("120", 120.0)]:
-    try:
-        ergebnis = als_minuten(text)
-        fehler = None
-    except Exception as ausnahme:
-        ergebnis = None
-        fehler = ausnahme
-    assert fehler is None and ergebnis == erwartet, (
-        f"als_minuten({text!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}; aufgetretene Ausnahme: {fehler!r}.\n"
-        "Tipp: Wandeln Sie mit float(text) um. Eine Prüfung mit isdigit() erkennt keine Zahlen mit Punkt."
+    ergebnis, abbruch = aufruf(als_minuten, text)
+    if ergebnis is None and "." in text:
+        hinweis = "\nTipp: Wandeln Sie mit float(text) um. Eine Prüfung mit isdigit() erkennt keine Zahlen mit Punkt."
+    else:
+        hinweis = "\nTipp: Wandeln Sie mit float(text) um."
+    assert not abbruch and ergebnis == erwartet, (
+        f"als_minuten({text!r}) {beschreibe(ergebnis, abbruch)}, erwartet war {erwartet!r}.{hinweis}"
     )
 
 # Leerzeichen am Rand stören nicht
-ergebnis = als_minuten(" 37.5 ")
-assert ergebnis == 37.5, f'als_minuten(" 37.5 ") ergibt {ergebnis!r}, erwartet war 37.5.'
+ergebnis, abbruch = aufruf(als_minuten, " 37.5 ")
+assert not abbruch and ergebnis == 37.5, f'als_minuten(" 37.5 ") {beschreibe(ergebnis, abbruch)}, erwartet war 37.5.'
 
 # Unbrauchbare Texte ergeben None statt eines Absturzes
 for text in ["n/a", "", "4S", "zwölf", "--", "1.2.3", "3..5"]:
-    try:
-        ergebnis = als_minuten(text)
-        fehler = None
-    except Exception as ausnahme:
-        ergebnis = None
-        fehler = ausnahme
-    assert fehler is None and ergebnis is None, (
-        f"als_minuten({text!r}) muss None zurückgeben; Ergebnis: {ergebnis!r}, aufgetretene Ausnahme: {fehler!r}.\n"
-        "Tipp: Fangen Sie den ValueError von float(...) mit try und except ValueError ab."
+    ergebnis, abbruch = aufruf(als_minuten, text)
+    if abbruch:
+        hinweis = "\nTipp: Fangen Sie den ValueError von float(...) mit try und except ValueError ab."
+    else:
+        hinweis = ""
+    assert not abbruch and ergebnis is None, (
+        f"als_minuten({text!r}) {beschreibe(ergebnis, abbruch)}, erwartet war None.{hinweis}"
     )
 
 # Das Beispiel aus der Aufgabe: der Mittelwert (der erste Wert des Tupels)
-try:
-    ergebnis = auswerten(["40", "n/a", "50", "", "45"])
-    fehler = None
-except Exception as ausnahme:
-    ergebnis = None
-    fehler = ausnahme
-teile_ok = fehler is None and isinstance(ergebnis, tuple) and len(ergebnis) == 2
+ergebnis, abbruch = aufruf(auswerten, ["40", "n/a", "50", "", "45"])
+teile_ok = not abbruch and isinstance(ergebnis, tuple) and len(ergebnis) == 2
+if teile_ok and ergebnis[0] == 27.0:
+    hinweis = (
+        "\nTipp: Der Mittelwert ist die Summe der brauchbaren Werte geteilt durch deren Anzahl, nicht durch alle Werte."
+    )
+else:
+    hinweis = ""
 assert teile_ok and ergebnis[0] == 45.0, (
-    f'auswerten(["40", "n/a", "50", "", "45"]) ergibt {ergebnis!r}, erwartet war (45.0, 2) mit dem Mittelwert 45.0; '
-    f"aufgetretene Ausnahme: {fehler!r}.\n"
-    "Tipp: Der Mittelwert ist die Summe der brauchbaren Werte geteilt durch deren Anzahl, nicht durch alle Werte."
+    f'auswerten(["40", "n/a", "50", "", "45"]) {beschreibe(ergebnis, abbruch)}, erwartet war (45.0, 2) '
+    f"mit dem Mittelwert 45.0.{hinweis}"
 )
 
 # Das Beispiel aus der Aufgabe: die Zahl der unbrauchbaren Werte (der zweite Wert des Tupels)
 assert teile_ok and ergebnis[1] == 2, (
-    f'auswerten(["40", "n/a", "50", "", "45"]) ergibt {ergebnis!r}, erwartet war (45.0, 2) mit 2 unbrauchbaren '
-    f"Werten; aufgetretene Ausnahme: {fehler!r}."
+    f'auswerten(["40", "n/a", "50", "", "45"]) {beschreibe(ergebnis, abbruch)}, erwartet war (45.0, 2) '
+    "mit 2 unbrauchbaren Werten."
 )
 
 # Das Beispiel aus der Aufgabe: beide Werte als Tupel
-assert fehler is None and ergebnis == (45.0, 2), (
-    f'auswerten(["40", "n/a", "50", "", "45"]) ergibt {ergebnis!r}, erwartet war (45.0, 2); '
-    f"aufgetretene Ausnahme: {fehler!r}.\n"
-    "Tipp: Der Mittelwert ist die Summe der brauchbaren Werte geteilt durch deren Anzahl, nicht durch alle Werte."
+assert not abbruch and ergebnis == (45.0, 2), (
+    f'auswerten(["40", "n/a", "50", "", "45"]) {beschreibe(ergebnis, abbruch)}, erwartet war (45.0, 2).'
 )
 
 # Weitere Messreihen (nicht fest hinschreiben!)
@@ -66,22 +74,30 @@ for werte, erwartet in [
     (["10", "20"], (15.0, 0)),
     (["12.5", "x", "7.5", "y", "z"], (10.0, 3)),
     (["90"], (90.0, 0)),
-    (["0", "0", "30"], (10.0, 0)),
 ]:
     ergebnis = auswerten(werte)
     assert ergebnis == erwartet, f"auswerten({werte}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
+# Die Zeit 0 ist ein brauchbarer Wert
+ergebnis = auswerten(["0", "0", "30"])
+if ergebnis == (30.0, 2):
+    hinweis = (
+        "\nTipp: 0.0 gilt in if als falsch. Prüfen Sie mit if minuten is None, ob der Wert unbrauchbar ist, "
+        "nicht mit if not minuten."
+    )
+else:
+    hinweis = ""
+assert ergebnis == (10.0, 0), f'auswerten(["0", "0", "30"]) ergibt {ergebnis!r}, erwartet war (10.0, 0).{hinweis}'
+
 # Ohne brauchbaren Wert ist der Mittelwert None
 for werte, erwartet in [(["n/a"], (None, 1)), (["", "-"], (None, 2)), ([], (None, 0))]:
-    try:
-        ergebnis = auswerten(werte)
-        fehler = None
-    except ZeroDivisionError as ausnahme:
-        ergebnis = None
-        fehler = ausnahme
-    assert fehler is None and ergebnis == erwartet, (
-        f"auswerten({werte}) ergibt {ergebnis!r}, erwartet war {erwartet}; aufgetretene Ausnahme: {fehler!r}.\n"
-        "Tipp: Ohne brauchbaren Wert dürfen Sie nicht teilen. Geben Sie dann None als Mittelwert zurück."
+    ergebnis, abbruch = aufruf(auswerten, werte)
+    if "ZeroDivisionError" in abbruch:
+        hinweis = "\nTipp: Ohne brauchbaren Wert dürfen Sie nicht teilen. Geben Sie dann None als Mittelwert zurück."
+    else:
+        hinweis = ""
+    assert not abbruch and ergebnis == erwartet, (
+        f"auswerten({werte}) {beschreibe(ergebnis, abbruch)}, erwartet war {erwartet}.{hinweis}"
     )
 
 # Der Fehler wird mit try und except abgefangen, nicht vorher geprüft

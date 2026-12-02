@@ -10,10 +10,13 @@ reaktion = [45, 300, 30, 250]
 
 # anzahl_verletzt aus dem Beispiel
 ergebnis = anzahl_verletzt(fristen, reaktion)
-assert ergebnis == 2, (
-    f"anzahl_verletzt({fristen}, {reaktion}) ergibt {ergebnis!r}, erwartet war 2.\n"
-    "Tipp: Vergleichen Sie jede Reaktionszeit mit der Frist an derselben Stelle; genau die Frist ist noch eingehalten."
-)
+if ergebnis is None:
+    hinweis = "\nTipp: Geben Sie die Anzahl mit return zurück, statt sie auszugeben."
+elif ergebnis == 3:
+    hinweis = "\nTipp: T-103 hat genau die Frist eingehalten; verletzt ist das SLA nur bei reaktion > frist."
+else:
+    hinweis = "\nTipp: Vergleichen Sie jede Reaktionszeit mit der Frist an derselben Stelle, zum Beispiel mit zip."
+assert ergebnis == 2, f"anzahl_verletzt({fristen}, {reaktion}) ergibt {ergebnis!r}, erwartet war 2.{hinweis}"
 
 def ticketnummern(eintraege):
     """Nimmt aus jedem Eintrag nur die Ticketnummer, damit die Tickets vor den Minuten geprüft werden."""
@@ -25,9 +28,12 @@ def ticketnummern(eintraege):
 # ueberzogen findet die richtigen Tickets (die Minuten zählen hier noch nicht)
 ergebnis = ueberzogen(tickets, fristen, reaktion)
 gefunden = ticketnummern(ergebnis)
+if ergebnis is None:
+    hinweis = "\nTipp: Geben Sie die Liste mit return zurück, statt sie auszugeben."
+else:
+    hinweis = "\nTipp: Nehmen Sie die Tickets auf, bei denen die Reaktionszeit größer als die Frist ist."
 assert gefunden == ["T-102", "T-104"], (
-    f"ueberzogen(tickets, fristen, reaktion) ergibt {ergebnis!r}, erwartet war eine Liste mit T-102 und T-104.\n"
-    "Tipp: Nehmen Sie die Tickets auf, bei denen die Reaktionszeit größer als die Frist ist."
+    f"ueberzogen(tickets, fristen, reaktion) ergibt {ergebnis!r}, erwartet war eine Liste mit T-102 und T-104.{hinweis}"
 )
 
 
@@ -68,20 +74,29 @@ assert ergebnis == erwartet, f"ueberzogen(tickets, fristen, reaktion) ergibt {er
 # anzahl_verletzt genau an der Frist und eine Minute darüber
 for frist, zeit, erwartet in [(30, 30, 0), (30, 31, 1), (0, 0, 0), (0, 1, 1), (100000, 0, 0)]:
     anzahl = anzahl_verletzt([frist], [zeit])
+    if anzahl is None:
+        tipp = "\nTipp: Geben Sie die Anzahl mit return zurück, statt sie auszugeben."
+    elif frist == zeit and anzahl == 1:
+        tipp = "\nTipp: Verletzt ist das SLA nur bei reaktion > frist."
+    else:
+        tipp = ""
     assert anzahl == erwartet, (
-        f"Frist {frist}, Reaktion {zeit}: anzahl_verletzt ergibt {anzahl!r}, erwartet war {erwartet}.\n"
-        "Tipp: Verletzt ist das SLA nur bei reaktion > frist."
+        f"Frist {frist}, Reaktion {zeit}: anzahl_verletzt ergibt {anzahl!r}, erwartet war {erwartet}.{tipp}"
     )
 
 # ueberzogen genau an der Frist und eine Minute darüber
 for frist, zeit, erwartet in [(30, 30, []), (30, 31, [("A", 1)]), (0, 0, []), (0, 1, [("A", 1)]), (100000, 0, [])]:
     ergebnis = ueberzogen(["A"], [frist], [zeit])
-    if erwartet and als_tupel(ergebnis) == [("A", -erwartet[0][1])]:
-        tipp = "Tipp: Die Minuten sind negativ; minuten ist reaktion - frist, nicht frist - reaktion."
+    if ergebnis is None:
+        tipp = "\nTipp: Geben Sie die Liste mit return zurück, statt sie auszugeben."
+    elif erwartet and als_tupel(ergebnis) == [("A", -erwartet[0][1])]:
+        tipp = "\nTipp: Die Minuten sind negativ; minuten ist reaktion - frist, nicht frist - reaktion."
+    elif frist == zeit and als_tupel(ergebnis) == [("A", 0)]:
+        tipp = "\nTipp: Verletzt ist das SLA nur bei reaktion > frist."
     else:
-        tipp = "Tipp: Verletzt ist das SLA nur bei reaktion > frist."
+        tipp = ""
     assert als_tupel(ergebnis) == erwartet, (
-        f"Frist {frist}, Reaktion {zeit}: ueberzogen ergibt {ergebnis!r}, erwartet war {erwartet}.\n{tipp}"
+        f"Frist {frist}, Reaktion {zeit}: ueberzogen ergibt {ergebnis!r}, erwartet war {erwartet}.{tipp}"
     )
 
 # Die Reihenfolge der Argumente: erst fristen, dann reaktion

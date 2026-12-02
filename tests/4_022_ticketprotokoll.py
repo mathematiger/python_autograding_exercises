@@ -25,23 +25,29 @@ assert len(PROTOKOLL) == 1 and vergleichbar(str(PROTOKOLL[0])) == vergleichbar(z
     f"{zeile_erwartet!r}.\nTipp: Hängen Sie nach dem Aufruf eine Zeile an PROTOKOLL an: Name, Argumente, \" -> \", Ergebnis."
 )
 
-# Ergebnis wird durchgereicht, Argumente nach Position und nach Namen
+# Die Protokollzeile genau: Werte mit repr, Argumente durch ", " getrennt
 if len(PROTOKOLL) == 1 and str(PROTOKOLL[0]).startswith("weise_zu(T-3"):
-    hinweis = "\nTipp: Die Anführungszeichen fehlen; repr('T-3') ist \"'T-3'\", str('T-3') nur \"T-3\"."
+    hinweis = "Tipp: Die Anführungszeichen fehlen; repr('T-3') ist \"'T-3'\", str('T-3') nur \"T-3\"."
 else:
-    hinweis = ""
-assert ergebnis == ("T-3", "Kim", "hoch") and PROTOKOLL == ["weise_zu('T-3', person='Kim', prioritaet='hoch') -> ('T-3', 'Kim', 'hoch')"], (
-    f"weise_zu('T-3', person='Kim', prioritaet='hoch') ergibt {ergebnis!r} und protokolliert {PROTOKOLL!r}; erwartet war "
-    "('T-3', 'Kim', 'hoch') und die Zeile \"weise_zu('T-3', person='Kim', prioritaet='hoch') -> ('T-3', 'Kim', 'hoch')\".\n"
-    f"Tipp: Erst die Argumente nach Position mit repr, dann die nach Namen als name=repr(wert).{hinweis}"
+    hinweis = "Tipp: Erst die Argumente nach Position mit repr, dann die nach Namen als name=repr(wert)."
+assert PROTOKOLL == ["weise_zu('T-3', person='Kim', prioritaet='hoch') -> ('T-3', 'Kim', 'hoch')"], (
+    f"weise_zu('T-3', person='Kim', prioritaet='hoch') protokolliert {PROTOKOLL!r}; erwartet war genau die Zeile "
+    f"\"weise_zu('T-3', person='Kim', prioritaet='hoch') -> ('T-3', 'Kim', 'hoch')\".\n{hinweis}"
 )
 
 # Benannte Argumente in der Reihenfolge des Aufrufs
 PROTOKOLL.clear()
 weise_zu("T-4", prioritaet="niedrig", person="Ali")
-assert PROTOKOLL == ["weise_zu('T-4', prioritaet='niedrig', person='Ali') -> ('T-4', 'Ali', 'niedrig')"], (
-    f"weise_zu('T-4', prioritaet='niedrig', person='Ali') protokolliert {PROTOKOLL!r}; die benannten Argumente "
-    "sollen in der Reihenfolge des Aufrufs erscheinen.\nTipp: for name, wert in kwargs.items()."
+zeile_erwartet = "weise_zu('T-4', prioritaet='niedrig', person='Ali') -> ('T-4', 'Ali', 'niedrig')"
+vertauscht = "weise_zu('T-4', person='Ali', prioritaet='niedrig') -> ('T-4', 'Ali', 'niedrig')"
+if PROTOKOLL == [vertauscht]:
+    hinweis = (
+        "\nDie benannten Argumente sollen in der Reihenfolge des Aufrufs erscheinen. Tipp: for name, wert in kwargs.items()."
+    )
+else:
+    hinweis = ""
+assert PROTOKOLL == [zeile_erwartet], (
+    f"weise_zu('T-4', prioritaet='niedrig', person='Ali') protokolliert {PROTOKOLL!r}, erwartet war [{zeile_erwartet!r}].{hinweis}"
 )
 
 # Eine Funktion ohne Argumente und ohne Ergebnis
@@ -57,7 +63,7 @@ assert ergebnis is None and PROTOKOLL == ["ping() -> None"], (
     f"ping() ohne Argumente ergibt {ergebnis!r} und protokolliert {PROTOKOLL!r}; erwartet war None und ['ping() -> None']."
 )
 
-# Eine Ausnahme wird protokolliert und unverändert weitergegeben
+# Eine Ausnahme wird unverändert weitergegeben
 fehler_original = KeyError("T-404")
 
 
@@ -78,12 +84,17 @@ assert gefangen is fehler_original, (
     "Tipp: Geben Sie die Ausnahme nach dem Protokollieren mit raise ohne Argument weiter."
 )
 
-# Eine Ausnahme wird protokolliert und unverändert weitergegeben, beides zusammen
-assert gefangen is fehler_original and PROTOKOLL == ["oeffne('T-404') -> Fehler: KeyError"], (
-    f"oeffne('T-404') {'löst keine Ausnahme aus (wurde sie verschluckt?)' if gefangen is None else f'löst {gefangen!r} aus'} und protokolliert {PROTOKOLL!r}; erwartet war derselbe KeyError, der in "
-    "oeffne ausgelöst wurde, und die Zeile \"oeffne('T-404') -> Fehler: KeyError\".\n"
-    "Tipp: Fangen Sie die Ausnahme mit except Exception, schreiben Sie ins Protokoll und geben Sie sie mit raise "
-    "ohne Argument weiter."
+# Eine Ausnahme wird protokolliert
+assert PROTOKOLL == ["oeffne('T-404') -> Fehler: KeyError"], (
+    f"oeffne('T-404') protokolliert {PROTOKOLL!r}, erwartet war die Zeile \"oeffne('T-404') -> Fehler: KeyError\".\n"
+    + (
+        "Tipp: Fangen Sie die Ausnahme mit except Exception, schreiben Sie ins Protokoll und geben Sie sie mit raise "
+        "ohne Argument weiter."
+        if PROTOKOLL == []
+        else "Tipp: Hinter \" -> \" steht \"Fehler: \" und type(fehler).__name__."
+        if len(PROTOKOLL) == 1 and str(PROTOKOLL[0]).startswith("oeffne('T-404') -> ")
+        else ""
+    )
 )
 
 # Nach einer Ausnahme geht es normal weiter, die Zeilen stehen in der Reihenfolge der Aufrufe

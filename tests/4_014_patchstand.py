@@ -18,12 +18,12 @@ v = Version(2, 10, 1)
 ergebnis = (v.major, v.minor, v.patch)
 assert ergebnis == (2, 10, 1), f"Version(2, 10, 1) hat major, minor, patch {ergebnis}, erwartet war (2, 10, 1)."
 
-# Felder anlegen und lesen, patch hat den Standardwert 0
+# patch hat den Standardwert 0
 ohne_patch = Version(3, 4)
-ergebnis = (v.major, v.minor, v.patch, ohne_patch.patch, str(v))
-assert ergebnis == (2, 10, 1, 0, "2.10.1"), (
-    f"Version(2, 10, 1) hat major, minor, patch {ergebnis[:3]}, str ergibt {ergebnis[4]!r}, Version(3, 4).patch "
-    f"ist {ergebnis[3]!r}; erwartet war (2, 10, 1), '2.10.1' und 0."
+ergebnis = (ohne_patch.major, ohne_patch.minor, ohne_patch.patch)
+assert ergebnis == (3, 4, 0), (
+    f"Version(3, 4) hat major, minor, patch {ergebnis}, erwartet war (3, 4, 0).\n"
+    "Tipp: Ein Feld bekommt seinen Standardwert wie ein Parameter: patch: int = 0."
 )
 
 # Gleichheit über die Felder
@@ -52,15 +52,24 @@ for kleiner, groesser in paare:
 # Gleiche Versionen sind <= und >=, aber nicht <
 v = Version(5, 5, 5)
 w = Version(5, 5, 5)
-assert (v <= w, v >= w, v < w, v > w) == (True, True, False, False), (
-    "Für zwei gleiche Versionen 5.5.5 sollen <= und >= True sein, < und > False."
+try:
+    ergebnis = (v <= w, v >= w, v < w, v > w)
+except TypeError as fehler:
+    ergebnis = fehler
+assert ergebnis == (True, True, False, False), (
+    f"Für zwei gleiche Versionen 5.5.5 ergeben <=, >=, < und > {ergebnis!r}, erwartet war (True, True, False, False)."
+    + ("\nTipp: order=True im Dekorator erzeugt die Vergleiche." if isinstance(ergebnis, TypeError) else "")
 )
 
 # Sortieren ohne key
 versionen = [Version(2, 10, 1), Version(2, 9, 3), Version(10, 0), Version(2, 9)]
-ergebnis = [str(version) for version in sorted(versionen)]
+try:
+    ergebnis = [str(version) for version in sorted(versionen)]
+except TypeError as fehler:
+    ergebnis = fehler
 assert ergebnis == ["2.9.0", "2.9.3", "2.10.1", "10.0.0"], (
-    f"sorted(...) ergibt {ergebnis}, erwartet war ['2.9.0', '2.9.3', '2.10.1', '10.0.0']."
+    f"sorted(...) ergibt {ergebnis!r}, erwartet war ['2.9.0', '2.9.3', '2.10.1', '10.0.0']."
+    + ("\nTipp: order=True im Dekorator erzeugt die Vergleiche, die sorted braucht." if isinstance(ergebnis, TypeError) else "")
 )
 
 # Versionen sind unveränderlich
@@ -115,17 +124,15 @@ for argumente in [(1.5, 0), (1, "2"), (1, 2.0)]:
         "den Typ zuerst; sonst vergleicht wert < 0 einen Text mit 0 (TypeError)."
     )
 
-# Ungültige Felder lösen einen ValueError aus, auch True und False
-for argumente in [(1, -1), (-1, 0), (1, 0, -1), (1.5, 0), (1, "2"), (True, 0), (1, 0, False), (1, 2.0), (-10**6, 0)]:
+# True und False lösen einen ValueError aus
+for argumente in [(True, 0), (1, 0, False)]:
     ausgeloest = ausnahme_bei(argumente)
-    if argumente in [(True, 0), (1, 0, False)] and ausgeloest == "keine Ausnahme":
+    if ausgeloest == "keine Ausnahme":
         hinweis = "\nTipp: isinstance(True, int) ist True, weil bool eine Unterklasse von int ist; type(wert) is int nicht."
     else:
         hinweis = ""
     assert ausgeloest == "ValueError", (
-        f"Version{argumente} muss einen ValueError auslösen; aufgetreten ist: {ausgeloest}.\n"
-        "Tipp: Prüfen Sie in __post_init__ jedes der drei Felder mit type(wert) is int und wert >= 0, "
-        f"den Typ zuerst; sonst vergleicht wert < 0 einen Text mit 0 (TypeError).{hinweis}"
+        f"Version{argumente} muss einen ValueError auslösen; aufgetreten ist: {ausgeloest}.{hinweis}"
     )
 
 # Die Ränder 0 und 10**6 sind gültig
@@ -151,14 +158,18 @@ assert ergebnis == ["mail", "web01"], (
 
 # Genau die Mindestversion ist nicht veraltet
 ergebnis = veraltet(server, Version(2, 10, 1))
+if ergebnis == ["db01", "mail", "web01"]:
+    hinweis = "\ndb01 hat genau die Mindestversion und ist nicht veraltet. Tipp: Veraltet heißt echt kleiner, also <."
+elif ergebnis == ["mail"]:
+    hinweis = "\nTipp: Vergleichen Sie die Version-Objekte selbst (version < mindest), nicht ihre Texte."
+else:
+    hinweis = ""
 assert ergebnis == ["mail", "web01"], (
-    f"veraltet(server, Version(2, 10, 1)) ergibt {ergebnis!r}, erwartet war ['mail', 'web01']: "
-    "db01 hat genau die Mindestversion und ist nicht veraltet.\nTipp: Veraltet heißt echt kleiner, also <. "
-    "Vergleichen Sie die Version-Objekte selbst (version < mindest), nicht ihre Texte."
+    f"veraltet(server, Version(2, 10, 1)) ergibt {ergebnis!r}, erwartet war ['mail', 'web01'].{hinweis}"
 )
 
-# Genau die Mindestversion ist nicht veraltet; kein Server und alle Server
-for mindest, erwartet in [(Version(2, 10, 1), ["mail", "web01"]), (Version(1, 4), []), (Version(3, 0), ["db01", "mail", "web01"])]:
+# Kein Server und alle Server veraltet
+for mindest, erwartet in [(Version(1, 4), []), (Version(3, 0), ["db01", "mail", "web01"])]:
     ergebnis = veraltet(server, mindest)
     assert ergebnis == erwartet, f"veraltet(server, {mindest!r}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 

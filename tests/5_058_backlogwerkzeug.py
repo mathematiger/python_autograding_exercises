@@ -204,7 +204,19 @@ aufgaben = [(kennung, "Aufgabe", nummer % 101) for nummer, kennung in enumerate(
 ergebnis, fehler = rufe(lambda: bericht(aufgaben))
 assert ergebnis == vergleich_bericht(aufgaben), f"bericht mit 200000 Aufgaben ergibt einen falschen Text: {str(ergebnis)[:80]}…" + absturz(fehler)
 
-# Obere Grenze: 200000 dringende Aufgaben einplanen (mit insert(0, …) dauert das sehr lange)
+# Obere Grenze: 200000 dringende Aufgaben einplanen
 eingaenge = [(kennung, True) for kennung in kennungen(200_000)]
-ergebnis, fehler = rufe(lambda: einplanen(eingaenge))
-assert ergebnis == kennungen(200_000)[::-1], f"einplanen mit 200000 dringenden Aufgaben ergibt {str(ergebnis)[:80]}…" + absturz(fehler)
+if benutzt_insert:
+    # Mit insert(0, …) dauerte der Aufruf Sekunden (O(n²) verschobene Einträge, die kein Zeilenzähler sieht);
+    # dann gilt der Test ohne Aufruf als nicht bestanden.
+    ergebnis, fehler = "(nicht ausgeführt)", None
+else:
+    ergebnis, fehler = rufe(lambda: einplanen(eingaenge))
+assert ergebnis == kennungen(200_000)[::-1], (
+    (
+        "einplanen wurde mit 200000 dringenden Aufgaben nicht ausgeführt, weil es insert aufruft "
+        "(siehe Test „einplanen: mit deque statt insert“); mit insert(0, …) dauerte das viele Sekunden."
+    )
+    if ergebnis == "(nicht ausgeführt)"
+    else f"einplanen mit 200000 dringenden Aufgaben ergibt {str(ergebnis)[:80]}…" + absturz(fehler)
+)

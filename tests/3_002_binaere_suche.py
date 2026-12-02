@@ -26,15 +26,30 @@ for gesucht, erwartet in [(3, 0), (42, 4)]:
         "Tipp: Der Bereich reicht von 0 bis len(liste) - 1, und die Schleife läuft, solange links <= rechts."
     )
 
+def suche_mit_tipp(liste, gesucht, erwartet):
+    """Ruft binaere_suche auf und gibt die Meldung für den Fehlerfall zurück (bei IndexError mit Tipp)."""
+    try:
+        ergebnis = binaere_suche(liste, gesucht)
+    except IndexError:
+        return (
+            f"binaere_suche({liste}, {gesucht}) bricht mit IndexError ab (Zugriff hinter das Listenende), "
+            f"erwartet war {erwartet}.\nTipp: Der letzte gültige Index ist len(liste) - 1; beginnen Sie mit "
+            "rechts = len(liste) - 1."
+        )
+    if ergebnis == erwartet:
+        return ""
+    return f"binaere_suche({liste}, {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+
+
 # Nicht vorhandene Werte ergeben -1, auch kleiner oder größer als alle
 for gesucht in [10, 1, 50, 24]:
-    ergebnis = binaere_suche([3, 8, 15, 23, 42], gesucht)
-    assert ergebnis == -1, f"binaere_suche([3, 8, 15, 23, 42], {gesucht}) ergibt {ergebnis!r}, erwartet war -1."
+    meldung = suche_mit_tipp([3, 8, 15, 23, 42], gesucht, -1)
+    assert not meldung, meldung
 
 # Leere Liste und Liste mit einem Element
 for liste, gesucht, erwartet in [([], 5, -1), ([7], 7, 0), ([7], 3, -1), ([7], 9, -1)]:
-    ergebnis = binaere_suche(liste, gesucht)
-    assert ergebnis == erwartet, f"binaere_suche({liste}, {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+    meldung = suche_mit_tipp(liste, gesucht, erwartet)
+    assert not meldung, meldung
 
 # Jede Nummer in einer längeren Liste wird gefunden
 regal = list(range(0, 300, 3))
@@ -59,8 +74,8 @@ for runde in range(600):
     liste = sorted(zufall.sample(range(0, 120), runde // 30))
     gesucht = zufall.randint(0, 125)
     erwartet = liste.index(gesucht) if gesucht in liste else -1
-    ergebnis = binaere_suche(liste, gesucht)
-    assert ergebnis == erwartet, f"binaere_suche({liste}, {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+    meldung = suche_mit_tipp(liste, gesucht, erwartet)
+    assert not meldung, meldung
 
 # Eine Million Nummern: Jede Suche kommt mit wenigen Zugriffen aus
 messliste = Zaehlliste(range(0, 10**9, 1000))

@@ -4,8 +4,14 @@
 # thema: klassen
 # inhalt: Klassenattribute als Zähler und Registry
 
+def neue_testreihe():
+    """Setzt Zähler und Verzeichnis direkt zurück, damit die Tests nicht von Ihrem zuruecksetzen abhängen."""
+    Testfall.anzahl = 0
+    Testfall.alle.clear()
+
+
 # Die Nummern werden fortlaufend vergeben
-Testfall.zuruecksetzen()
+neue_testreihe()
 a = Testfall(1, "eins")
 b = Testfall(2, "zwei")
 c = Testfall(3, "drei")
@@ -15,15 +21,10 @@ if nummern == ("TF001", "TF001", "TF001"):
         "\nTipp: Alle bekommen TF001. self.anzahl += 1 legt ein Attribut im Objekt an; "
         "zählen Sie mit Testfall.anzahl += 1."
     )
-elif Testfall.anzahl > 3:
-    hinweis = (
-        "\nTipp: Die Nummern zählen einfach weiter. Ist zuruecksetzen schon fertig? Diese Tests rufen es zuerst "
-        "auf, damit jede Testreihe bei TF001 beginnt."
-    )
 else:
     hinweis = ""
 assert nummern == ("TF001", "TF002", "TF003"), (
-    f"Nach zuruecksetzen() und drei Testfällen sind die Nummern {nummern!r}, "
+    f"Bei einer neuen Testreihe mit drei Testfällen sind die Nummern {nummern!r}, "
     f'erwartet waren ("TF001", "TF002", "TF003").{hinweis}'
 )
 
@@ -67,7 +68,7 @@ d = Testfall(10, 20)
 assert (Testfall.anzahl, d.nummer) == (1, a.nummer), (
     f"Nach zuruecksetzen() und einem neuen Testfall sind anzahl={Testfall.anzahl!r} und nummer={d.nummer!r}; "
     f"erwartet waren 1 und {a.nummer!r} wie beim ersten Testfall der ersten Reihe."
-    + ("\nTipp: Setzen Sie in zuruecksetzen cls.anzahl auf 0." if Testfall.anzahl != 1 else "")
+    + ("\nTipp: Setzen Sie in zuruecksetzen cls.anzahl auf 0." if Testfall.anzahl > 1 else "")
 )
 
 # zuruecksetzen leert das gemeinsame Verzeichnis
@@ -78,7 +79,7 @@ assert Testfall.alle == {d.nummer: d}, (
 )
 
 # Die Nummer ist immer dreistellig, auch ab dem zehnten Testfall
-Testfall.zuruecksetzen()
+neue_testreihe()
 for zahl in range(12):
     letzter = Testfall(zahl, zahl)
 assert (letzter.nummer, getattr(Testfall.finde("TF010"), "eingabe", None)) == ("TF012", 9), (
@@ -95,7 +96,7 @@ def verdoppeln_falsch(zahl):
     return 2 * zahl
 
 
-Testfall.zuruecksetzen()
+neue_testreihe()
 reihe = []
 for zahl in [5, 3, 1, 0, 7]:
     reihe.append(Testfall(zahl, 2 * zahl))
@@ -112,12 +113,12 @@ ergebnis = Testfall.fehlgeschlagen(lambda zahl: zahl + zahl)
 assert ergebnis == [], f"Bei einer richtigen Funktion ergibt Testfall.fehlgeschlagen(...) {ergebnis!r}, erwartet war []."
 
 # Ohne Testfälle schlägt nichts fehl
-Testfall.zuruecksetzen()
+neue_testreihe()
 ergebnis = Testfall.fehlgeschlagen(verdoppeln_falsch)
 assert ergebnis == [], f"Ohne Testfälle ergibt Testfall.fehlgeschlagen(...) {ergebnis!r}, erwartet war []."
 
 # Obere Grenze: 999 Testfälle in einer Testreihe
-Testfall.zuruecksetzen()
+neue_testreihe()
 for zahl in range(999):
     letzter = Testfall(zahl, 2 * zahl)
 gefunden = Testfall.finde("TF999")
@@ -137,7 +138,7 @@ def gekuerzt(liste):
 zufall = Zufall(4008)
 fehlerfall = None
 for versuch in range(200):
-    Testfall.zuruecksetzen()
+    neue_testreihe()
     eingaben = [zufall.randint(-50, 50) for _ in range(versuch // 5)]  # erst kurze Reihen, damit die Meldung klein bleibt
     falsch = set()
     for position, zahl in enumerate(eingaben, start=1):
@@ -153,7 +154,7 @@ for versuch in range(200):
         fehlerfall = (eingaben, sorted(falsch), erwartet, bekommen)
         break
 assert fehlerfall is None, (
-    f"Nach zuruecksetzen() und Testfällen mit den Eingaben {fehlerfall[0]} (falsch erwartet an den Stellen {fehlerfall[1]}) "
+    f"Bei einer neuen Testreihe mit den Eingaben {fehlerfall[0]} (falsch erwartet an den Stellen {fehlerfall[1]}) "
     f"ergeben (anzahl, Nummern in alle, fehlgeschlagen(verdoppeln))\n"
     f"{(fehlerfall[3][0], gekuerzt(fehlerfall[3][1]), gekuerzt(fehlerfall[3][2]))}\nerwartet war\n{fehlerfall[2]}"
 )

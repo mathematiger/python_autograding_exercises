@@ -144,3 +144,6 @@ assert bekommen[:3] == [True, False, False] and all(bekommen[3:]), (
     "\"abcdefghij\" * 10, False ohne j und False bei 89 Zeichen, und bei 200 weiteren Aufrufen immer True; "
     f"bekommen {bekommen[:3]}, danach {'immer True' if all(bekommen[3:]) else 'nicht immer True'}."
 )
+# Die Ausgabe des Programms stimmt
+erwartete_ausgabe = "True False False"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

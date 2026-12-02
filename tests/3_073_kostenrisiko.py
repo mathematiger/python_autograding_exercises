@@ -83,10 +83,14 @@ for startwert, erwartet in [(1, 4.0), (2, 0.0)]:
 
 # schaetze_pi: viele Würfe kommen nahe an π
 ergebnis = wert_von(schaetze_pi, 200_000, 2026)
-assert ungefaehr(ergebnis, vergleich_pi(200_000, 2026)) and abs(ergebnis - math.pi) < 0.02, (
-    f"schaetze_pi(200000, 2026) ergibt {ergebnis!r}, erwartet war {vergleich_pi(200_000, 2026)!r} "
-    f"(π ist {math.pi:.5f})."
+assert isinstance(ergebnis, (int, float)) and abs(ergebnis - math.pi) < 0.02, (
+    f"schaetze_pi(200000, 2026) ergibt {ergebnis!r}, erwartet war ein Wert nahe bei π = {math.pi:.5f} "
+    "(Abstand unter 0.02).\nTipp: Ein Treffer ist ein Punkt mit x * x + y * y <= 1; zurück kommt 4 * treffer / wuerfe."
 )
+
+# Obere Grenze: 200 000 Würfe mit genau den Zufallszahlen wie beschrieben
+erwartet = vergleich_pi(200_000, 2026)
+assert ungefaehr(ergebnis, erwartet), f"schaetze_pi(200000, 2026) ergibt {ergebnis!r}, erwartet war {erwartet!r}." + TIPP_REIHENFOLGE
 
 zufall = Zufall(3073)
 

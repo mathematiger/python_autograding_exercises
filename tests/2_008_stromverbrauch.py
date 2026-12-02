@@ -7,11 +7,15 @@
 # Das Beispiel aus der Aufgabe: der defekte Monat zählt nicht mit
 ergebnis = mittlerer_verbrauch([400, -1, 500, 600])
 if ergebnis == 375:
-    hinweis = "Tipp: Teilen Sie durch die Anzahl der gemessenen Monate (3), nicht durch die Länge der Liste (4)."
+    hinweis = "\nTipp: Teilen Sie durch die Anzahl der gemessenen Monate (3), nicht durch die Länge der Liste (4)."
+elif ergebnis in (1499 / 4, 1499 / 3):
+    hinweis = "\nTipp: Der Wert -1 darf weder in die Summe noch in die Anzahl eingehen. Überspringen Sie ihn mit continue."
+elif ergebnis is None:
+    hinweis = "\nTipp: Geben Sie den Durchschnitt mit return zurück, statt ihn auszugeben."
 else:
-    hinweis = "Tipp: Der Wert -1 darf weder in die Summe noch in die Anzahl eingehen. Überspringen Sie ihn mit continue."
+    hinweis = ""
 assert ergebnis == 500, (
-    f"mittlerer_verbrauch([400, -1, 500, 600]) ergibt {ergebnis!r}, erwartet war 500.0.\n" + hinweis
+    f"mittlerer_verbrauch([400, -1, 500, 600]) ergibt {ergebnis!r}, erwartet war 500.0.{hinweis}"
 )
 
 # Weitere Messreihen (nicht fest 500 hinschreiben!)

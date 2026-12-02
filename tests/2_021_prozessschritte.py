@@ -8,10 +8,13 @@ dauern = [5, 42, 18, 42, 7]
 
 # zu_lange aus dem Beispiel
 ergebnis = zu_lange(dauern, 15)
-assert ergebnis == [2, 3, 4], (
-    f"zu_lange([5, 42, 18, 42, 7], 15) ergibt {ergebnis!r}, erwartet war [2, 3, 4].\n"
-    "Tipp: Die Schritte werden ab 1 gezählt; enumerate(dauern, start=1) beginnt bei 1."
-)
+if ergebnis is None:
+    hinweis = "\nTipp: Geben Sie die Liste der Nummern mit return zurück, statt sie auszugeben."
+elif ergebnis == [1, 2, 3]:
+    hinweis = "\nTipp: Die Schritte werden ab 1 gezählt; enumerate(dauern, start=1) beginnt bei 1."
+else:
+    hinweis = ""
+assert ergebnis == [2, 3, 4], f"zu_lange([5, 42, 18, 42, 7], 15) ergibt {ergebnis!r}, erwartet war [2, 3, 4].{hinweis}"
 
 # Genau soll Minuten sind noch in Ordnung
 for soll, erwartet in [(42, []), (41, [2, 4]), (18, [2, 4]), (17, [2, 3, 4])]:

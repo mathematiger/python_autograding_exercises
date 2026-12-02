@@ -4,6 +4,22 @@
 # thema: funktionen
 # inhalt: Schlüsselwort-Argumente
 
+def tipp_zum_team(story_points, personen, ergebnis):
+    """Sucht zum falschen Ergebnis von aufwand_im_team den Tipp, der zum Fehlerbild passt; sonst ""."""
+    if ergebnis == aufwand(story_points, personen):
+        return (
+            "\nTipp: aufwand(story_points, personen) übergibt personen als stunden_pro_punkt. "
+            "Geben Sie personen beim Aufruf von aufwand mit Namen an: aufwand(story_points, personen=personen)."
+        )
+    selbst_geteilt = aufwand(story_points) / personen
+    if ergebnis in (selbst_geteilt, round(selbst_geteilt, 1)):
+        return (
+            "\nTipp: Teilen Sie nicht selbst durch personen; aufwand teilt vor dem Runden. "
+            "Geben Sie personen an aufwand weiter: aufwand(story_points, personen=personen)."
+        )
+    return ""
+
+
 # Das Beispiel aus der Aufgabe: zu dritt
 ergebnis = aufwand_im_team(10, 3)
 if ergebnis == aufwand(10, 3):
@@ -19,8 +35,8 @@ assert ergebnis == 3.0, f"aufwand_im_team(10, 3) ergibt {ergebnis!r}, erwartet w
 for story_points, personen, erwartet in [(8, 2, 3.6), (13, 4, 2.9), (10, 1, 9.0), (20, 5, 3.6)]:
     ergebnis = aufwand_im_team(story_points, personen)
     assert ergebnis == erwartet, (
-        f"aufwand_im_team({story_points}, {personen}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Geben Sie personen beim Aufruf von aufwand mit Namen an: aufwand(story_points, personen=personen)."
+        f"aufwand_im_team({story_points}, {personen}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+        + tipp_zum_team(story_points, personen, ergebnis)
     )
 
 # Das Beispiel aus der Aufgabe: ohne Puffer
@@ -82,23 +98,32 @@ def aufwand(story_points, stunden_pro_punkt=5, puffer=0.5, personen=1):
     return round(stunden / (8 * personen), 1)
 
 
+TIPP_ABGESCHRIEBEN = (
+    "\nTipp: Schreiben Sie die Standardwerte nicht ab. Geben Sie beim Aufruf von aufwand nur den Wert an, "
+    "der sich ändert, und zwar mit seinem Namen."
+)
+
 # aufwand_im_team benutzt die neuen Standardwerte von aufwand
-for aufruf, ergebnis, erwartet in [
-    ("aufwand_im_team(8, 2)", aufwand_im_team(8, 2), 3.8),
-    ("aufwand_im_team(13, 4)", aufwand_im_team(13, 4), 3.0),
-]:
+for story_points, personen, erwartet in [(8, 2, 3.8), (13, 4, 3.0)]:
+    ergebnis = aufwand_im_team(story_points, personen)
+    if ergebnis == aufwand_alt(story_points, personen=personen):
+        hinweis = TIPP_ABGESCHRIEBEN
+    else:
+        hinweis = tipp_zum_team(story_points, personen, ergebnis)
     assert ergebnis == erwartet, (
-        f"Mit den neuen Standardwerten der Kollegin ergibt {aufruf} {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Schreiben Sie die Standardwerte nicht ab. Geben Sie beim Aufruf von aufwand nur den Wert an, "
-        "der sich ändert, und zwar mit seinem Namen."
+        f"Mit den neuen Standardwerten der Kollegin ergibt aufwand_im_team({story_points}, {personen}) "
+        f"{ergebnis!r}, erwartet war {erwartet}.{hinweis}"
     )
 
 # aufwand_ohne_puffer benutzt die neuen Standardwerte von aufwand
 ergebnis = aufwand_ohne_puffer(10)
+if ergebnis == aufwand_alt(10, puffer=0):
+    hinweis = TIPP_ABGESCHRIEBEN
+else:
+    hinweis = ""
 assert ergebnis == 6.2, (
-    f"Mit den neuen Standardwerten der Kollegin ergibt aufwand_ohne_puffer(10) {ergebnis!r}, erwartet war 6.2.\n"
-    "Tipp: Schreiben Sie die Standardwerte nicht ab. Geben Sie beim Aufruf von aufwand nur den Wert an, "
-    "der sich ändert, und zwar mit seinem Namen."
+    f"Mit den neuen Standardwerten der Kollegin ergibt aufwand_ohne_puffer(10) {ergebnis!r}, erwartet war 6.2."
+    f"{hinweis}"
 )
 
 aufwand = aufwand_alt

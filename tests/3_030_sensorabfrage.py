@@ -96,6 +96,31 @@ assert ausnahme is None and vergleichbare_stoerungen(ergebnis) == vergleichbare_
     "einen eigenen except-Block."
 )
 
+# Ohne Sensoren sind beide Dictionaries leer
+ergebnis, ausnahme = ergebnis_von_frage_ab([])
+assert ausnahme is None and ergebnis == ({}, {}), f"frage_ab([]) ergibt {ergebnis!r} (Ausnahme: {ausnahme!r}), erwartet war ({{}}, {{}})."
+
+# In werte und stoerungen stehen die Sensoren in der Reihenfolge der Liste
+sensoren = [
+    ("zeta", liefert(1)),
+    ("alpha", wirft(KeyError)),
+    ("mitte", liefert(2)),
+    ("beta", wirft(ZeroDivisionError)),
+    ("anfang", liefert(3)),
+]
+ergebnis, ausnahme = ergebnis_von_frage_ab(sensoren)
+if ausnahme is None and isinstance(ergebnis, tuple) and len(ergebnis) == 2:
+    reihenfolge = (list(ergebnis[0]), list(ergebnis[1]))
+else:
+    reihenfolge = None
+assert reihenfolge == (["zeta", "mitte", "anfang"], ["alpha", "beta"]), (
+    "Für die Sensoren zeta (Wert), alpha (KeyError), mitte (Wert), beta (ZeroDivisionError), anfang (Wert) ergibt "
+    f"frage_ab {ergebnis!r}; erwartet waren in werte die Namen in der Reihenfolge zeta, mitte, anfang und in "
+    "stoerungen alpha, beta.\n"
+    "Tipp: Gehen Sie die Liste einmal von vorn nach hinten durch und tragen Sie jeden Sensor sofort ein."
+)
+
+
 def familie(stoerung):
     """Gibt die Arten aus STOERUNG_JE_ART zurück, die zur Störung stoerung gehören."""
     return [(art, erwartet) for art, erwartet in STOERUNG_JE_ART if erwartet == stoerung]
@@ -163,10 +188,6 @@ for wert in [21.5, 0, 0.0, -40, 1013.25]:
         f"Liefert die Lesefunktion {wert!r}, ergibt frage_ab {ergebnis!r} (Ausnahme: {ausnahme!r}); "
         f"erwartet war ({{'sensor': {wert!r}}}, {{}})."
     )
-
-# Ohne Sensoren sind beide Dictionaries leer
-ergebnis, ausnahme = ergebnis_von_frage_ab([])
-assert ausnahme is None and ergebnis == ({}, {}), f"frage_ab([]) ergibt {ergebnis!r} (Ausnahme: {ausnahme!r}), erwartet war ({{}}, {{}})."
 
 # Jede Lesefunktion wird genau einmal aufgerufen, in der Reihenfolge der Liste
 aufrufe = []

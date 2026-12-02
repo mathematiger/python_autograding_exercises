@@ -12,12 +12,23 @@ assert ergebnis == (200, 300, 140, 180), (
     "Tipp: Die Hülle muss das Gewicht aus ihrem eigenen Aufruf von kriterium benutzen, nicht eine globale Variable."
 )
 
+def beschreibe_eintrag(eintrag, dekoriert):
+    """Beschreibt, was in KRITERIEN steht; wegen functools.wraps sehen Hülle und Bewertung im repr gleich aus."""
+    if eintrag is dekoriert:
+        return "die dekorierte Funktion"
+    if eintrag is not None and eintrag is getattr(dekoriert, "__wrapped__", None):
+        return "die ungewichtete Bewertungsfunktion"
+    return repr(eintrag)
+
+
 # Die Kriterien des Programms stehen unter ihrem Namen in KRITERIEN
-eintraege = {name: KRITERIEN.get(name) for name in ["Preis", "Support", "Energie"]}
-assert eintraege == {"Preis": preis, "Support": support, "Energie": energie} and len(KRITERIEN) == 3, (
-    f"KRITERIEN enthält {KRITERIEN!r}; erwartet waren genau die Schlüssel 'Preis', 'Support' und 'Energie' mit den "
-    "dekorierten Funktionen preis, support und energie als Werten.\n"
-    "Tipp: Tragen Sie im Dekorator dieselbe Hüllfunktion in KRITERIEN ein, die Sie auch zurückgeben."
+dekorierte = {"Preis": preis, "Support": support, "Energie": energie}
+eintraege = {name: beschreibe_eintrag(KRITERIEN.get(name), funktion) for name, funktion in dekorierte.items()}
+assert set(eintraege.values()) == {"die dekorierte Funktion"} and len(KRITERIEN) == 3, (
+    f"KRITERIEN hat die Schlüssel {list(KRITERIEN)}; unter 'Preis', 'Support' und 'Energie' steht {eintraege}. "
+    "Erwartet waren genau diese drei Schlüssel mit den dekorierten Funktionen preis, support und energie als Werten."
+    + ("\nTipp: Tragen Sie im Dekorator die Hüllfunktion in KRITERIEN ein, nicht bewertung; nur die Hülle rechnet "
+       "mit dem Gewicht." if "die ungewichtete Bewertungsfunktion" in eintraege.values() else "")
 )
 
 # functools.wraps übernimmt Name, Docstring und __wrapped__

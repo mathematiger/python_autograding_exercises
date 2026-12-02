@@ -87,13 +87,14 @@ assert falsch_benannt == [], (
 ergebnis = erstes_oder(["PRJ-17", "PRJ-4"], "leer")
 assert ergebnis == "PRJ-17", f'erstes_oder(["PRJ-17", "PRJ-4"], "leer") ergibt {ergebnis!r}, erwartet war "PRJ-17".'
 
-# erstes_oder aus dem Beispiel, auch mit leerer Liste
+# erstes_oder aus dem Beispiel mit leerer Liste
 try:
-    ergebnis = (erstes_oder(["PRJ-17", "PRJ-4"], "leer"), erstes_oder([], 0))
+    ergebnis = erstes_oder([], 0)
 except IndexError as fehler:
-    ergebnis = f"IndexError ({fehler}); Tipp: Prüfen Sie zuerst, ob die Liste leer ist"
-assert ergebnis == ("PRJ-17", 0), (
-    f'erstes_oder(["PRJ-17", "PRJ-4"], "leer") und erstes_oder([], 0) ergeben {ergebnis!r}, erwartet war ("PRJ-17", 0).'
+    ergebnis = fehler
+assert ergebnis == 0, (
+    f"erstes_oder([], 0) ergibt {ergebnis!r}, erwartet war 0."
+    + ("\nTipp: Prüfen Sie zuerst, ob die Liste leer ist." if isinstance(ergebnis, IndexError) else "")
 )
 
 # Auch Einträge wie 0, "" und None sind echte erste Einträge
@@ -251,22 +252,16 @@ assert len(sprints) == 14286 and sprints[-1] == [99995, 99996, 99997, 99998, 999
     "erwartet waren 14286 Sprints mit dem letzten [99995, …, 99999]."
 )
 
-# An der oberen Grenze: 100 000 Einträge, alle drei Funktionen
+# An der oberen Grenze: erstes_oder mit 100 000 Einträgen
+ergebnis = erstes_oder(gross, -1)
+assert ergebnis == 0, f"Bei 100 000 Einträgen 0, 1, 2, … ergibt erstes_oder(…, -1) {ergebnis!r}, erwartet war 0."
+
+# An der oberen Grenze: gruppiere mit 100 000 Paaren
 gruppen = gruppiere([(nummer % 1000, nummer) for nummer in gross])
-ok = (
-    erstes_oder(gross, -1) == 0
-    and len(sprints) == 14286
-    and sprints[-1] == [99995, 99996, 99997, 99998, 99999]
-    and sum(len(sprint) for sprint in sprints) == 100000
-    and list(gruppen) == list(range(1000))
-    and len(gruppen[1]) == 100
-    and gruppen[2][:2] == [2, 1002]
-)
+ok = list(gruppen) == list(range(1000)) and len(gruppen[1]) == 100 and gruppen[2][:2] == [2, 1002]
 assert ok, (
-    "Bei 100 000 Einträgen erwartet: erstes_oder liefert 0, in_sprints(…, 7) 14286 Sprints mit dem letzten "
-    "[99995, …, 99999], gruppiere nach Rest durch 1000 die Schlüssel 0 bis 999 mit 100 Werten für 1; "
-    f"bekommen: {erstes_oder(gross, -1)!r}, {len(sprints)} Sprints, der letzte {sprints[-1] if sprints else None!r}, "
-    f"Schlüssel {list(gruppen)[:5]!r} … ({len(gruppen)} Stück)."
+    "Bei 100 000 Paaren (Rest durch 1000, Zahl) erwartet: die Schlüssel 0 bis 999, für 1 genau 100 Werte, für 2 "
+    f"zuerst [2, 1002]; bekommen: Schlüssel {list(gruppen)[:5]!r} … ({len(gruppen)} Stück)."
 )
 
 # Die Ausgabe des Programms stimmt

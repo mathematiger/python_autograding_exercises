@@ -52,6 +52,16 @@ def als_listen(ergebnis):
     return ergebnis
 
 
+def tipp_gruppen(ergebnis, personen, startwert):
+    """Ein Tipp, der zur Abweichung passt: falsch aufgeteilt oder falsch gemischt."""
+    if not isinstance(ergebnis, tuple) or len(ergebnis) != 2 or not all(isinstance(teil, list) for teil in ergebnis):
+        return "Tipp: Geben Sie ein Tupel aus zwei Listen zurück: return (gruppe_a, gruppe_b)."
+    richtig_a, richtig_b = vergleich_gruppen(personen, startwert)
+    if ergebnis[0] + ergebnis[1] == richtig_a + richtig_b:
+        return "Tipp: Richtig gemischt, aber falsch geteilt: Gruppe A hat math.ceil(len(gemischt) / 2) Personen."
+    return "Tipp: gemischt = list(personen), dann random.Random(startwert).shuffle(gemischt)."
+
+
 NAMEN = ["Ada", "Ben", "Cem", "Dana", "Eli"]
 
 # zeilen_im_raster im Beispiel
@@ -131,7 +141,7 @@ assert verwendet("mode") and verwendet("median"), "Benutzen Sie in breitenberich
 ergebnis = als_listen(wert_von(lambda: ab_gruppen(list(NAMEN), 3)))
 assert ergebnis == (["Ada", "Cem", "Dana"], ["Eli", "Ben"]), (
     f"ab_gruppen({NAMEN}, 3) ergibt {ergebnis!r}, erwartet war (['Ada', 'Cem', 'Dana'], ['Eli', 'Ben']).\n"
-    "Tipp: gemischt = list(personen), dann random.Random(startwert).shuffle(gemischt)."
+    + tipp_gruppen(ergebnis, NAMEN, 3)
 )
 
 # ab_gruppen: beide Gruppen zusammen enthalten alle Personen genau einmal

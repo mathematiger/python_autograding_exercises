@@ -299,6 +299,29 @@ assert len(verschiedene) == 3, (
     "erwartet waren 3.\nTipp: threading.Thread(target=zaehle_faelle, args=(zaehler, faelle)) und start()."
 )
 
+# parallel_auswerten: alle Threads laufen gleichzeitig, gewartet wird erst danach
+echte_zaehle_faelle = zaehle_faelle
+treffpunkt = threading.Barrier(len(STANDORTE), timeout=2)  # großzügig für langsame Schulrechner
+gleichzeitig = []
+
+
+def zaehle_faelle(zaehler, faelle):
+    """Wartet, bis alle Standort-Threads laufen, und zählt dann wie das Original."""
+    try:
+        treffpunkt.wait()
+        gleichzeitig.append(True)
+    except threading.BrokenBarrierError:
+        gleichzeitig.append(False)
+    echte_zaehle_faelle(zaehler, faelle)
+
+
+wert_von(lambda: parallel_auswerten(copy.deepcopy(STANDORTE)))
+zaehle_faelle = echte_zaehle_faelle
+assert all(gleichzeitig), (
+    "Bei drei Standorten liefen die Threads nacheinander statt gleichzeitig: Ein Thread war schon fertig, bevor "
+    "der nächste startete.\nTipp: Starten Sie zuerst alle Threads und rufen Sie join erst in einer zweiten Schleife auf."
+)
+
 # parallel_auswerten: keine Standorte
 ergebnis = wert_von(lambda: parallel_auswerten({}))
 assert ergebnis == {}, f"parallel_auswerten({{}}) ergibt {ergebnis!r}, erwartet war {{}}."

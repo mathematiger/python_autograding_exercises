@@ -100,6 +100,8 @@ assert alarm is True and zaehler(agent) == {"messe": 2, "ist_alarm": 1}, (
 
 # alle_zaehlen: Die Methode wird umhüllt, Name und Docstring bleiben erhalten
 class Anzeige:
+    """Testklasse mit einer Methode, die erst nach der Klasse mit alle_zaehlen umhüllt wird."""
+
     def zeige(self):
         """Zeigt den Stand."""
         return "Stand"
@@ -116,16 +118,21 @@ assert bekommen == (True, "zeige", "Zeigt den Stand."), (
 
 # alle_zaehlen: __init__, Namen mit Unterstrich und Werte bleiben, wie sie sind
 class RamAgent:
+    """Testklasse mit Klassenattributen, __init__ und einer Methode mit Unterstrich."""
+
     GRENZE = 80
     EINHEIT = "Prozent"
 
     def __init__(self):
+        """Startet ohne Messwert."""
         self.letzter = None
 
     def _umrechnen(self, wert):
+        """Rundet den Messwert; soll nicht gezählt werden."""
         return round(wert)
 
     def messe(self, wert):
+        """Speichert den gerundeten Messwert und gibt ihn zurück."""
         self.letzter = self._umrechnen(wert)
         return self.letzter
 
@@ -141,13 +148,19 @@ assert ergebnis == (82, 80, "Prozent", {"messe": 1}), (
 
 # alle_zaehlen: geerbte Methoden werden nicht doppelt gezählt
 class Basis:
+    """Oberklasse für den Test mit Vererbung."""
+
     def melde(self):
+        """Meldet einen Stand."""
         return "ok"
 
 Basis = alle_zaehlen(Basis)  # dasselbe wie @alle_zaehlen über der Klasse
 
 class Kind(Basis):
+    """Unterklasse, die die geerbte Methode melde aufruft."""
+
     def pruefe(self):
+        """Ruft die geerbte Methode melde auf."""
         return self.melde()
 
 Kind = alle_zaehlen(Kind)

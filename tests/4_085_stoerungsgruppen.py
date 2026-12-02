@@ -89,11 +89,11 @@ assert ergebnis == "K300" and not nicht_umgehaengt, (
 
 # finde: Pfadkompression lässt andere Gruppen in Ruhe
 gruppen, namen = kette_von_hand(50)
-rufe(lambda: gruppen.finde("K10"))
-assert gruppen.eltern["X"] == "X" and gruppen.eltern["K5"] == "K6" and gruppen.eltern["K10"] == "K50", (
-    "Nach finde('K10') in der Kette K0 → … → K50 soll K10 direkt auf K50 zeigen, K5 weiter auf K6 (es lag nicht auf "
-    f"dem Weg) und X auf sich selbst; es zeigen K10 auf {gruppen.eltern['K10']!r}, K5 auf {gruppen.eltern['K5']!r} "
-    f"und X auf {gruppen.eltern['X']!r}."
+ergebnis, fehler = rufe(lambda: gruppen.finde("K10"))
+assert ergebnis == "K50" and gruppen.eltern["X"] == "X" and gruppen.eltern["K5"] == "K6", (
+    f"finde('K10') in der Kette K0 → … → K50 ergibt {ergebnis!r} (erwartet 'K50'); danach soll K5 weiter auf K6 "
+    f"zeigen (es lag nicht auf dem Weg) und X auf sich selbst; es zeigen K5 auf {gruppen.eltern['K5']!r} "
+    f"und X auf {gruppen.eltern['X']!r}." + absturz(fehler)
 )
 
 # verknuepfe: das Beispiel, zwei Gruppen werden eine

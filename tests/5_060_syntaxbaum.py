@@ -151,14 +151,28 @@ assert not verwendet("setrecursionlimit") and sys.getrecursionlimit() == LIMIT, 
 
 zufall = Zufall(5060)
 
-# Viele zufällige Bäume im Vergleich mit den rekursiven Fassungen
-for _ in range(100):
-    kinder, zeichen = zufallsbaum(zufall, zufall.randint(1, 40))
-    ergebnis, fehler = rufe(lambda: (tiefe("N0", kinder), reihenfolge("N0", kinder), teilbaumgroessen("N0", kinder, zeichen)))
-    erwartet = (tiefe_rekursiv("N0", kinder), reihenfolge_rekursiv("N0", kinder), teilbaumgroessen_rekursiv("N0", kinder, zeichen))
+zufallsbaeume = [zufallsbaum(zufall, zufall.randint(1, 40)) for _ in range(100)]
+
+# Viele zufällige Bäume: tiefe im Vergleich mit der rekursiven Fassung
+for kinder, _ in zufallsbaeume:
+    ergebnis, fehler = rufe(lambda: tiefe("N0", kinder))
+    erwartet = tiefe_rekursiv("N0", kinder)
+    assert ergebnis == erwartet, f"tiefe('N0', {kinder}) ergibt {ergebnis!r}, erwartet war {erwartet!r}." + absturz(fehler)
+
+# Viele zufällige Bäume: reihenfolge im Vergleich mit der rekursiven Fassung
+for kinder, _ in zufallsbaeume:
+    ergebnis, fehler = rufe(lambda: reihenfolge("N0", kinder))
+    erwartet = reihenfolge_rekursiv("N0", kinder)
     assert ergebnis == erwartet, (
-        f"Für den Baum {kinder} mit zeichen {zeichen} ergeben tiefe, reihenfolge und teilbaumgroessen\n{ergebnis!r},"
-        f"\nerwartet war\n{erwartet!r}." + absturz(fehler)
+        f"reihenfolge('N0', {kinder}) ergibt\n{ergebnis!r},\nerwartet war\n{erwartet!r}." + absturz(fehler)
+    )
+
+# Viele zufällige Bäume: teilbaumgroessen im Vergleich mit der rekursiven Fassung
+for kinder, zeichen in zufallsbaeume:
+    ergebnis, fehler = rufe(lambda: teilbaumgroessen("N0", kinder, zeichen))
+    erwartet = teilbaumgroessen_rekursiv("N0", kinder, zeichen)
+    assert ergebnis == erwartet, (
+        f"teilbaumgroessen('N0', {kinder}, {zeichen}) ergibt\n{ergebnis!r},\nerwartet war\n{erwartet!r}." + absturz(fehler)
     )
 
 

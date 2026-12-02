@@ -76,6 +76,18 @@ assert ergebnisse == [True, False, True, True, False, True, False], (
     "Tipp: Setzen Sie @functools.total_ordering in die Zeile direkt über class Prozessschritt."
 )
 
+# <=, > und >= kommen von total_ordering, nicht von Hand geschrieben
+von_hand = [
+    zeichen
+    for zeichen, methode in [("<=", "__le__"), (">", "__gt__"), (">=", "__ge__")]
+    if getattr(getattr(Prozessschritt, methode), "__module__", None) != "functools"
+]
+assert von_hand == [], (
+    f"Die Vergleiche {', '.join(von_hand)} stammen nicht von functools.total_ordering.\n"
+    "Tipp: Schreiben Sie nur __eq__ und __lt__ und setzen Sie @functools.total_ordering in die Zeile "
+    "direkt über class Prozessschritt; der Dekorator erzeugt die übrigen Vergleiche."
+)
+
 # sorted sortiert nach Dauer und bei gleicher Dauer nach Name
 schritte = [
     Prozessschritt("Prüfen", 12),
@@ -110,28 +122,38 @@ assert gleich is False, (
     "Tipp: Prüfen Sie in __eq__ mit isinstance(other, Prozessschritt) und geben Sie sonst NotImplemented zurück."
 )
 
-# Vergleiche mit anderen Typen: == ergibt False, < löst TypeError aus
-gleich = Prozessschritt("Erfassen", 5) == ("Erfassen", 5)
+# Vergleich mit einem anderen Typ: < löst TypeError aus
 try:
     Prozessschritt("Erfassen", 5) < 5
-    typfehler = False
-except TypeError:
-    typfehler = True
-assert gleich is False and typfehler, (
-    f'Prozessschritt("Erfassen", 5) == ("Erfassen", 5) ergibt {gleich!r} (erwartet False), '
-    f'und Prozessschritt("Erfassen", 5) < 5 löst {"einen" if typfehler else "keinen"} TypeError aus (erwartet: einen).\n'
-    "Tipp: Prüfen Sie mit isinstance(other, Prozessschritt) und geben Sie sonst NotImplemented zurück."
+    ausnahme_name = None
+except Exception as ausnahme:
+    ausnahme_name = type(ausnahme).__name__
+assert ausnahme_name == "TypeError", (
+    f'Prozessschritt("Erfassen", 5) < 5 muss einen TypeError auslösen, es kam {"ein " + ausnahme_name if ausnahme_name else "keine Ausnahme"}.\n'
+    + (
+        "Tipp: Prüfen Sie in __lt__ zuerst mit isinstance(other, Prozessschritt), bevor Sie auf other.dauer zugreifen."
+        if ausnahme_name == "AttributeError"
+        else "Tipp: Geben Sie in __lt__ für fremde Typen NotImplemented zurück (nicht False); "
+        "dann löst Python den TypeError selbst aus."
+    )
 )
 
 # __eq__ gibt bei fremden Objekten NotImplemented zurück
 ergebnis = Prozessschritt("Erfassen", 5).__eq__(5)
 assert ergebnis is NotImplemented, f'Prozessschritt("Erfassen", 5).__eq__(5) ergibt {ergebnis!r}, erwartet war NotImplemented.'
 
-# __eq__ und __lt__ geben bei fremden Objekten NotImplemented zurück
-ergebnisse = [Prozessschritt("Erfassen", 5).__eq__(5), Prozessschritt("Erfassen", 5).__lt__(5)]
-assert ergebnisse == [NotImplemented, NotImplemented], (
-    f'Prozessschritt("Erfassen", 5).__eq__(5) und .__lt__(5) ergeben {ergebnisse!r}, '
-    "erwartet war beide Male NotImplemented."
+# __lt__ gibt bei fremden Objekten NotImplemented zurück
+try:
+    ergebnis = Prozessschritt("Erfassen", 5).__lt__(5)
+except AttributeError as ausnahme:
+    ergebnis = ausnahme
+assert ergebnis is NotImplemented, (
+    f'Prozessschritt("Erfassen", 5).__lt__(5) ergibt {ergebnis!r}, erwartet war NotImplemented.'
+    + (
+        "\nTipp: Prüfen Sie in __lt__ zuerst mit isinstance(other, Prozessschritt), bevor Sie auf other.dauer zugreifen."
+        if isinstance(ergebnis, AttributeError)
+        else ""
+    )
 )
 
 # Dauer an den Rändern der Grenzen und als Kommazahl
@@ -148,7 +170,16 @@ for versuch in range(1000):
     b = (zufall.choice(["Erfassen", "Prüfen", "Packen"]), zufall.randint(0, 6) / 2)
     x, y = Prozessschritt(*a), Prozessschritt(*b)
     ta, tb = (a[1], a[0]), (b[1], b[0])
-    bekommen = [x == y, x != y, x < y, x <= y, x > y, x >= y]
+    try:
+        bekommen = [x == y, x != y, x < y, x <= y, x > y, x >= y]
+    except TypeError as ausnahme:
+        fehlerfall = (
+            f"Für a = {x!r} und b = {y!r} löst einer der Vergleiche a == b, a != b, a < b, a <= b, a > b, a >= b "
+            f"{ausnahme!r} aus."
+        )
+        if getattr(Prozessschritt.__le__, "__module__", None) != "functools":
+            fehlerfall += "\nTipp: <=, > und >= erzeugt @functools.total_ordering über class Prozessschritt."
+        break
     erwartet = [ta == tb, ta != tb, ta < tb, ta <= tb, ta > tb, ta >= tb]
     if bekommen != erwartet:
         fehlerfall = f"Für a = {x!r} und b = {y!r} ergeben a == b, a != b, a < b, a <= b, a > b, a >= b\n{bekommen}, erwartet war\n{erwartet}."

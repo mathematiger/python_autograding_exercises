@@ -52,14 +52,23 @@ for werte, erwartet in [([35, 92, 90, 97], 97), ([88, 12, 40], 88), ([5], 5)]:
     ergebnis = c.spitze()
     assert ergebnis == erwartet, f"Bei den Werten {werte} ergibt spitze() {ergebnis!r}, erwartet war {erwartet!r}."
 
-# spitze bei nur negativen Werten
-c = CpuLast("kuehlraum", 0)
+
+class Temperatur(StatistikMixin, Messreihe):
+    """Eine Messreihe, die in der Aufgabe nicht vorkommt: nur mit Statistik."""
+
+    def __init__(self, name):
+        """Speichert den Namen; die Einheit ist immer °C."""
+        super().__init__(name, "°C")
+
+
+# spitze bei nur negativen Werten (Temperaturen im Kühlraum)
+c = Temperatur("kuehlraum")
 for wert in [-7, -3, -12]:
     c.hinzufuegen(wert)
 ergebnis = c.spitze()
 assert ergebnis == -3, (
-    f"Bei den Werten [-7, -3, -12] ergibt spitze() {ergebnis!r}, erwartet war -3.\n"
-    "Tipp: Beginnen Sie die Suche nicht mit 0, sondern mit dem ersten Wert, oder benutzen Sie max."
+    f'Bei einer Temperatur-Messreihe mit den Werten [-7, -3, -12] ergibt spitze() {ergebnis!r}, erwartet war -3.'
+    + ("\nTipp: Beginnen Sie die Suche nicht mit 0, sondern mit dem ersten Wert, oder benutzen Sie max." if ergebnis == 0 else "")
 )
 
 # Eine leere Messreihe hat keine Spitze
@@ -90,14 +99,6 @@ ergebnis = c.beschreibung()
 assert vergleichbar(str(ergebnis)) == vergleichbar("db7 (%), 2 Werte, Schwelle 75"), (
     f'Bei CpuLast("db7", 75) mit zwei Werten ergibt beschreibung() {ergebnis!r}, erwartet war "db7 (%), 2 Werte, Schwelle 75".'
 )
-
-
-class Temperatur(StatistikMixin, Messreihe):
-    """Eine Messreihe, die in der Aufgabe nicht vorkommt: nur mit Statistik."""
-
-    def __init__(self, name):
-        """Speichert den Namen; die Einheit ist immer °C."""
-        super().__init__(name, "°C")
 
 
 class Speicher(StatistikMixin, SchwellwertMixin, Messreihe):

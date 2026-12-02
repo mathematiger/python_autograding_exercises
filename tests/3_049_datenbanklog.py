@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_049_datenbanklog.py - nicht von Hand ändern.
 # vorlage-hash: aad6c7f81b499315
-# text-hash: 8b7cb1e18a1ced14
+# text-hash: 1795979bc672c669
 # thema: texte_zahlen
 # inhalt: Übung: Logdatei auswerten
 
@@ -102,6 +102,15 @@ def kurz(inhalt):
     return repr(inhalt)
 
 
+def tipp_falls_dict(ergebnis, tipp):
+    """Der Tipp, wenn zaehle_eintraege ein Dictionary lieferte; bei einem IndexError ein Tipp zu kurzen Zeilen."""
+    if "IndexError" in str(ergebnis):
+        return "\nTipp: Kurze Zeilen haben kein teile[2]; prüfen Sie zuerst len(teile) >= 3."
+    if isinstance(ergebnis, dict):
+        return tipp
+    return ""
+
+
 def meldung_zaehlung(inhalt, ergebnis, tipp=""):
     """Fehlermeldung für zaehle_eintraege."""
     return f"Für die Logdatei\n{kurz(inhalt)}\nergibt zaehle_eintraege {ergebnis!r},\nerwartet war {vergleich_zaehlung(inhalt)!r}.{tipp}"
@@ -115,17 +124,17 @@ def meldung_bericht(zaehlung, inhalt, tipp=""):
 # zaehle_eintraege im Beispiel: ein Dictionary mit den vier Schlüsseln
 ergebnis = aufruf(zaehle_eintraege, logdatei(BEISPIEL))
 assert isinstance(ergebnis, dict) and sorted(ergebnis) == ["ERROR", "INFO", "WARN", "ungueltig"], meldung_zaehlung(
-    BEISPIEL, ergebnis, '\nTipp: Beginnen Sie mit {"ERROR": 0, "WARN": 0, "INFO": 0, "ungueltig": 0}.'
+    BEISPIEL, ergebnis, tipp_falls_dict(ergebnis, '\nTipp: Beginnen Sie mit {"ERROR": 0, "WARN": 0, "INFO": 0, "ungueltig": 0}.')
 )
 
 # zaehle_eintraege im Beispiel: die gültigen Einträge je Schweregrad
 assert isinstance(ergebnis, dict) and [ergebnis.get(grad) for grad in GRADE] == [1, 2, 3], meldung_zaehlung(
-    BEISPIEL, ergebnis, "\nTipp: zeile.split() zerlegt die Zeile; der Schweregrad ist der dritte Teil, teile[2]."
+    BEISPIEL, ergebnis, tipp_falls_dict(ergebnis, "\nTipp: zeile.split() zerlegt die Zeile; der Schweregrad ist der dritte Teil, teile[2].")
 )
 
 # zaehle_eintraege im Beispiel: zwei ungültige Zeilen, die leere zählt nicht
 assert ergebnis == vergleich_zaehlung(BEISPIEL), meldung_zaehlung(
-    BEISPIEL, ergebnis, "\nTipp: Leere Zeilen überspringen, alles andere ohne gültigen Schweregrad zählt als ungültig."
+    BEISPIEL, ergebnis, tipp_falls_dict(ergebnis, "\nTipp: Leere Zeilen überspringen, alles andere ohne gültigen Schweregrad zählt als ungültig.")
 )
 
 # zaehle_eintraege mit einer anderen Logdatei, letzte Zeile ohne Zeilenumbruch (nicht fest hinschreiben!)
@@ -137,22 +146,47 @@ inhalt = (
 ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
 assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis)
 
-# zaehle_eintraege: Zeilen nur aus Leerraum zählen nicht, Tabulatoren trennen auch
-inhalt = "   \n2026-11-21\t09:00:00\tWARN\tReplikation verzögert\n\t\n\n"
+# zaehle_eintraege: Zeilen nur aus Leerraum zählen nicht
+inhalt = "   \n2026-11-21 09:00:00 WARN Replikation verzögert\n\t\n\n"
+ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
+assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(
+    inhalt, ergebnis, "\nTipp: Überspringen Sie jede Zeile, für die zeile.split() eine leere Liste ergibt."
+)
+
+# zaehle_eintraege: Tabulatoren trennen auch
+inhalt = "2026-11-21\t09:00:00\tWARN\tReplikation verzögert\n"
 ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
 assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis, "\nTipp: split() ohne Argument trennt an jedem Leerraum.")
 
-# zaehle_eintraege: unbekannter oder klein geschriebener Schweregrad und zu kurze Zeilen sind ungültig
-inhalt = "2026-11-21 09:00:00 warn klein\n2026-11-21 09:00:00 FATAL Absturz\n2026-11-21 09:00:00\nWARN\n"
+# zaehle_eintraege: ein klein geschriebener Schweregrad ist ungültig
+inhalt = "2026-11-21 09:00:00 warn klein\n2026-11-21 09:00:00 INFO groß\n"
+ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
+assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis, "\nTipp: Nur genau ERROR, WARN oder INFO zählen, nicht warn.")
+
+# zaehle_eintraege: ein unbekannter Schweregrad ist ungültig
+inhalt = "2026-11-21 09:00:00 FATAL Absturz\n2026-11-21 09:00:01 ERROR Neustart\n"
+ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
+assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis)
+
+# zaehle_eintraege: Zeilen mit weniger als drei Teilen sind ungültig
+inhalt = "2026-11-21 09:00:00\nWARN\n2026-11-21 09:00:01 WARN Platte langsam\n"
 ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
 assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(
-    inhalt, ergebnis, "\nTipp: Prüfen Sie zuerst len(teile) >= 3, dann, ob teile[2] einer der drei Schweregrade ist."
+    inhalt, ergebnis, tipp_falls_dict(ergebnis, "")
 )
 
-# zaehle_eintraege: genau drei Teile ohne Meldung sind gültig, der Schweregrad zählt nur an dritter Stelle
-inhalt = "2026-11-21 09:00:00 INFO\nERROR 2026-11-21 09:00:00 Text\n2026-11-21 09:00 Text ERROR\n"
+# zaehle_eintraege: genau drei Teile ohne Meldung sind gültig
+inhalt = "2026-11-21 09:00:00 INFO\n"
 ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
-assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis, "\nTipp: Schauen Sie nur auf teile[2], nicht, ob ERROR irgendwo vorkommt.")
+assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(inhalt, ergebnis, "\nTipp: Mindestens drei Teile heißt len(teile) >= 3.")
+
+# zaehle_eintraege: der Schweregrad zählt nur an dritter Stelle
+inhalt = "ERROR 2026-11-21 09:00:00 Text\n2026-11-21 09:00 Text ERROR\n"
+ergebnis = aufruf(zaehle_eintraege, logdatei(inhalt))
+assert ergebnis == vergleich_zaehlung(inhalt), meldung_zaehlung(
+    inhalt, ergebnis,
+    "\nTipp: Schauen Sie nur auf teile[2], nicht, ob ERROR irgendwo vorkommt." if isinstance(ergebnis, dict) and ergebnis.get("ERROR") else "",
+)
 
 # zaehle_eintraege: leere Logdatei
 ergebnis = aufruf(zaehle_eintraege, logdatei(""))
@@ -222,8 +256,9 @@ logpfad = logdatei(BEISPIEL)
 berichtpfad = neuer_pfad("bericht.txt")
 ergebnis = aufruf(werte_log_aus, logpfad, berichtpfad)
 assert ergebnis == 6, (
-    f"werte_log_aus für die Beispieldatei ergibt {ergebnis!r}, erwartet war 6.\n"
-    "Tipp: Gültig sind die Einträge bei ERROR, WARN und INFO, nicht die ungültigen Zeilen."
+    f"werte_log_aus für die Beispieldatei ergibt {ergebnis!r}, erwartet war 6."
+    + ("\nTipp: Gültig sind die Einträge bei ERROR, WARN und INFO, nicht die ungültigen Zeilen." if ergebnis == 8 else "")
+    + ("\nTipp: Geben Sie die Zahl mit return zurück, statt sie auszugeben." if ergebnis is None else "")
 )
 
 # werte_log_aus im Beispiel: der Bericht steht in der Datei
@@ -240,6 +275,7 @@ assert verwendet("zaehle_eintraege") and verwendet("schreibe_bericht"), (
 # Viele zufällige Logdateien
 zufall = Zufall(3049)
 bausteine = ["INFO", "WARN", "ERROR", "DEBUG", "info", "Abfrage", "2026-11-22", "08:00:00", "Fehler:"]
+zufallslogs = []
 for _ in range(80):
     zeilen = []
     for _ in range(zufall.randint(0, 12)):
@@ -250,15 +286,22 @@ for _ in range(80):
             zeilen.append(zufall.choice(["", "  ", "\t"]))
         else:
             zeilen.append(" ".join(zufall.choice(bausteine) for _ in range(zufall.randint(1, 5))))
-    inhalt = "\n".join(zeilen) + zufall.choice(["", "\n"])
-    logpfad = logdatei(inhalt)
-    berichtpfad = neuer_pfad("bericht.txt")
-    ergebnis = aufruf(werte_log_aus, logpfad, berichtpfad)
+    zufallslogs.append("\n".join(zeilen) + zufall.choice(["", "\n"]))
+
+# Viele zufällige Logdateien: die Rückgabe von werte_log_aus
+for inhalt in zufallslogs:
+    ergebnis = aufruf(werte_log_aus, logdatei(inhalt), neuer_pfad("bericht.txt"))
     erwartet = vergleich_zaehlung(inhalt)
     gueltig = erwartet["ERROR"] + erwartet["WARN"] + erwartet["INFO"]
-    assert ergebnis == gueltig and zeilen_locker(inhalt_von(berichtpfad)) == zeilen_locker(vergleich_bericht(erwartet)), (
-        f"Für die Logdatei\n{kurz(inhalt)}\nergibt werte_log_aus {ergebnis!r} und den Bericht {inhalt_von(berichtpfad)!r},\n"
-        f"erwartet waren {gueltig} und {vergleich_bericht(erwartet)!r}."
+    assert ergebnis == gueltig, f"Für die Logdatei\n{kurz(inhalt)}\nergibt werte_log_aus {ergebnis!r}, erwartet war {gueltig}."
+
+# Viele zufällige Logdateien: der Bericht von werte_log_aus
+for inhalt in zufallslogs:
+    berichtpfad = neuer_pfad("bericht.txt")
+    aufruf(werte_log_aus, logdatei(inhalt), berichtpfad)
+    erwartet = vergleich_bericht(vergleich_zaehlung(inhalt))
+    assert zeilen_locker(inhalt_von(berichtpfad)) == zeilen_locker(erwartet), (
+        f"Für die Logdatei\n{kurz(inhalt)}\nschreibt werte_log_aus den Bericht {inhalt_von(berichtpfad)!r},\nerwartet war {erwartet!r}."
     )
 
 # Obere Grenze: 100 000 Zeilen
@@ -273,9 +316,12 @@ logpfad = logdatei(inhalt)
 berichtpfad = neuer_pfad("bericht.txt")
 ergebnis = aufruf(werte_log_aus, logpfad, berichtpfad)
 erwartet = vergleich_zaehlung(inhalt)
-assert ergebnis == 100000 - erwartet["ungueltig"] and zeilen_locker(inhalt_von(berichtpfad)) == zeilen_locker(vergleich_bericht(erwartet)), (
-    f"Bei 100 000 Zeilen ergibt werte_log_aus {ergebnis!r} und den Bericht {inhalt_von(berichtpfad)!r},\n"
-    f"erwartet waren {100000 - erwartet['ungueltig']} und {vergleich_bericht(erwartet)!r}."
+assert ergebnis == 100000 - erwartet["ungueltig"], (
+    f"Bei 100 000 Zeilen ergibt werte_log_aus {ergebnis!r}, erwartet war {100000 - erwartet['ungueltig']}."
+)
+# Obere Grenze: der Bericht zu 100 000 Zeilen
+assert zeilen_locker(inhalt_von(berichtpfad)) == zeilen_locker(vergleich_bericht(erwartet)), (
+    f"Bei 100 000 Zeilen schreibt werte_log_aus den Bericht {inhalt_von(berichtpfad)!r},\nerwartet war {vergleich_bericht(erwartet)!r}."
 )
 
 shutil.rmtree(ORDNER, ignore_errors=True)  # aufräumen

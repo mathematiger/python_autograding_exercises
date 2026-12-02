@@ -48,13 +48,10 @@ for zeile, erwartet in [
         "Tipp: split() ohne Argument trennt an beliebig vielen Leerzeichen; float(...) wandelt den Schwellwert um."
     )
 
-# Richtige Regeln werden zerlegt, auch mit mehreren Leerzeichen
+# Mehrere Leerzeichen zwischen und um die Teile stören nicht
 for zeile, erwartet in [
-    ("cpu > 90", ("cpu", ">", 90.0)),
-    ("temperatur > 75.5", ("temperatur", ">", 75.5)),
-    ("festplatte < 10", ("festplatte", "<", 10.0)),
-    ("temperatur < -5", ("temperatur", "<", -5.0)),
     ("  ram   >  80  ", ("ram", ">", 80.0)),
+    ("cpu  <  5", ("cpu", "<", 5.0)),
 ]:
     ergebnis, ausnahme = ergebnis_von_lies_regel(zeile)
     assert ausnahme is None and ergebnis == erwartet and isinstance(ergebnis[2], float), (

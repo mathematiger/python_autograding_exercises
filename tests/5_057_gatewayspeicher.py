@@ -214,29 +214,39 @@ assert gleich(ergebnis, (0, vergleich_minuten(messdaten(30))[0][1])) and strom.a
 )
 
 zufall = Zufall(5057)
-
-# Viele zufällige Ströme im Vergleich
+zufallsfaelle = []
 for _ in range(100):
     sekunde = zufall.randint(0, 300)
     messungen = []
     for _ in range(zufall.randint(0, 40)):
         sekunde += zufall.choice([0, 1, 5, 30, 61, 200])
         messungen.append((sekunde, zufall.randint(-1000, 2000) / 10))
+    zufallsfaelle.append((messungen, zufall.randint(1, 7)))
+
+# Viele zufällige Ströme: bloecke
+for messungen, groesse in zufallsfaelle:
     werte = [wert for _, wert in messungen]
-    groesse = zufall.randint(1, 7)
-    ergebnis, fehler = rufe(
-        lambda: (
-            list(bloecke(iter(werte), groesse)), kennzahlen(iter(werte)), list(minutenmittel(iter(messungen))),
-        )
-    )
-    erwartet = (
-        [werte[stelle:stelle + groesse] for stelle in range(0, len(werte), groesse)],
-        (len(werte), min(werte), max(werte), sum(werte) / len(werte)) if werte else None,
-        vergleich_minuten(messungen),
-    )
+    ergebnis, fehler = rufe(lambda: list(bloecke(iter(werte), groesse)))
+    erwartet = [werte[stelle:stelle + groesse] for stelle in range(0, len(werte), groesse)]
     assert gleich(ergebnis, erwartet), (
-        f"Für die Messungen {messungen} ergeben bloecke(…, {groesse}), kennzahlen und minutenmittel\n{ergebnis!r},"
-        f"\nerwartet war\n{erwartet!r}." + absturz(fehler)
+        f"list(bloecke(iter({werte}), {groesse})) ergibt\n{ergebnis!r},\nerwartet war\n{erwartet!r}." + absturz(fehler)
+    )
+
+# Viele zufällige Ströme: kennzahlen
+for messungen, _ in zufallsfaelle:
+    werte = [wert for _, wert in messungen]
+    ergebnis, fehler = rufe(lambda: kennzahlen(iter(werte)))
+    erwartet = (len(werte), min(werte), max(werte), sum(werte) / len(werte)) if werte else None
+    assert gleich(ergebnis, erwartet), (
+        f"kennzahlen(iter({werte})) ergibt {ergebnis!r}, erwartet war {erwartet!r}." + absturz(fehler)
+    )
+
+# Viele zufällige Ströme: minutenmittel
+for messungen, _ in zufallsfaelle:
+    ergebnis, fehler = rufe(lambda: list(minutenmittel(iter(messungen))))
+    erwartet = vergleich_minuten(messungen)
+    assert gleich(ergebnis, erwartet), (
+        f"list(minutenmittel(iter({messungen}))) ergibt\n{ergebnis!r},\nerwartet war\n{erwartet!r}." + absturz(fehler)
     )
 
 # Obere Grenze: die ganze Pipeline mit 100000 Messungen und wenig Speicher

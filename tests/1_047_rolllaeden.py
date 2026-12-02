@@ -32,9 +32,14 @@ def erwartete_zeilen(kennung, raum, oeffnung):
     return zeilen
 
 
+def locker(zeile):
+    """Die Zeile vergleichbar gemacht und ohne %; die genaue Form prüft erst der letzte Test."""
+    return vergleichbar(zeile.replace("%", ""))
+
+
 def zeilen_von(ausgabe):
-    """Die Zeilen der Ausgabe ohne leere Zeilen, jede vergleichbar gemacht."""
-    return [vergleichbar(zeile) for zeile in ausgabe.splitlines() if zeile.strip()]
+    """Die Zeilen der Ausgabe ohne leere Zeilen, jede locker vergleichbar gemacht."""
+    return [locker(zeile) for zeile in ausgabe.splitlines() if zeile.strip()]
 
 
 def meldung(kennung, raum, oeffnung, ausgabe):
@@ -44,13 +49,13 @@ def meldung(kennung, raum, oeffnung, ausgabe):
 
 
 def passt(kennung, raum, oeffnung, ausgabe):
-    """True, wenn die Ausgabe Zeile für Zeile (vergleichbar gemacht) der erwarteten entspricht."""
-    return zeilen_von(ausgabe) == [vergleichbar(zeile) for zeile in erwartete_zeilen(kennung, raum, oeffnung)]
+    """True, wenn die Ausgabe Zeile für Zeile (locker verglichen) der erwarteten entspricht."""
+    return zeilen_von(ausgabe) == [locker(zeile) for zeile in erwartete_zeilen(kennung, raum, oeffnung)]
 
 
 # Für den bekannten Rollladen R2 stehen der alte Raum und die alte Öffnung in der ersten Zeile
 erste_zeile = zeilen_von(AUSGABE)[0] if zeilen_von(AUSGABE) else ""
-assert erste_zeile == vergleichbar("R2 bekannt: vorher Küche 0 %"), (
+assert erste_zeile == locker("R2 bekannt: vorher Küche 0 %"), (
     meldung("R2", "Küche", 30, AUSGABE) + "\nTipp: Mit alter_raum, alte_oeffnung = rolllaeden[kennung] packen Sie das Tupel aus, "
     "bevor Sie den neuen Wert eintragen."
 )
@@ -58,7 +63,7 @@ assert erste_zeile == vergleichbar("R2 bekannt: vorher Küche 0 %"), (
 # Die übrigen Rollläden stehen unverändert in der Ausgabe
 fehlend = []
 for name, (ort, prozent) in VORHER.items():
-    if name != "R2" and vergleichbar(f"{name} {ort} {prozent} %") not in zeilen_von(AUSGABE):
+    if name != "R2" and locker(f"{name} {ort} {prozent} %") not in zeilen_von(AUSGABE):
         fehlend.append(f"{name} {ort} {prozent} %")
 assert fehlend == [], (
     f"In der Ausgabe fehlen die Zeilen {fehlend}.\n{meldung('R2', 'Küche', 30, AUSGABE)}\n"

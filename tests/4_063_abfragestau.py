@@ -28,6 +28,30 @@ def langsam(wartend):
     return abstaende
 
 
+def mit_gleich(wartend):
+    """Die typische falsche Lösung, bei der gleich viele Wartende schon als mehr zählen (<= statt <)."""
+    abstaende = []
+    for stelle, wert in enumerate(wartend):
+        abstand = 0
+        for spaeter in range(stelle + 1, len(wartend)):
+            if wartend[spaeter] >= wert:
+                abstand = spaeter - stelle
+                break
+        abstaende.append(abstand)
+    return abstaende
+
+
+def tipp_zu(wartend, ergebnis, erwartet):
+    """Ein Tipp, wenn die Abweichung zu einem typischen Fehler passt, sonst ""."""
+    if ergebnis == mit_gleich(wartend):
+        return "\nTipp: Gleich viele Wartende zählen nicht als mehr, darum < und nicht <=."
+    if not isinstance(ergebnis, list) or len(ergebnis) != len(erwartet):
+        return ""
+    if all(soll == 0 for ihr, soll in zip(ergebnis, erwartet) if ihr != soll):
+        return "\nTipp: Minuten ohne höhere Minute (am Ende noch auf dem Stapel) behalten 0."
+    return ""
+
+
 def erster_abstand(wartend, stelle):
     """Vergleichslösung für eine einzelne Minute: sucht nach rechts die erste höhere."""
     for spaeter in range(stelle + 1, len(wartend)):
@@ -36,7 +60,7 @@ def erster_abstand(wartend, stelle):
     return 0
 
 
-def pruefe(wartend, hinweis=""):
+def pruefe(wartend):
     """Vergleicht bis_mehr mit der Vergleichslösung; liefert (stimmt, Meldung mit der ersten Abweichung)."""
     ergebnis = ergebnis_von(wartend)
     erwartet = langsam(wartend)
@@ -46,7 +70,7 @@ def pruefe(wartend, hinweis=""):
             if ihr != soll:
                 text += f"\nErste Abweichung bei Minute {stelle} (Wert {wartend[stelle]}): {ihr!r} statt {soll}."
                 break
-    return ergebnis == erwartet, text + hinweis
+    return ergebnis == erwartet, text + tipp_zu(wartend, ergebnis, erwartet)
 
 
 def lesezugriffe(wartend):
@@ -68,7 +92,7 @@ assert isinstance(ergebnis, list) and len(ergebnis) == 7, (
 )
 
 # Das Beispiel
-stimmt, text = pruefe(BEISPIEL, "\nTipp: Gleich viele Wartende zählen nicht als mehr, darum < und nicht <=.")
+stimmt, text = pruefe(BEISPIEL)
 assert stimmt, text
 
 # Ein anderes Protokoll (nicht fest hinschreiben!)
@@ -76,7 +100,7 @@ stimmt, text = pruefe([1, 2, 3, 0, 10])
 assert stimmt, text
 
 # Ohne höhere Minute steht 0
-stimmt, text = pruefe([9, 7, 7, 1], "\nTipp: Minuten, die am Ende noch auf dem Stapel liegen, behalten 0.")
+stimmt, text = pruefe([9, 7, 7, 1])
 assert stimmt, text
 
 # Gleich hohe Minuten warten auf eine echt höhere

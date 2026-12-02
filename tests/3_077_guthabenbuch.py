@@ -70,6 +70,13 @@ def beispielbuch():
     return buch
 
 
+def tipp_umbrueche(inhalt, erwartet):
+    """Ein Tipp, wenn sich die Datei nur in den Zeilenumbrüchen vom erwarteten Inhalt unterscheidet."""
+    if inhalt != erwartet and inhalt.replace("\n", "") == erwartet.replace("\n", ""):
+        return '\nTipp: write hängt keinen Zeilenumbruch an; schreiben Sie "\\n" selbst ans Ende jeder Zeile.'
+    return ""
+
+
 BEISPIEL_DATEI = "Kanzlei Berg\n2026-01;einzahlung;500\n2026-01;abbuchung;120\n2026-02;abbuchung;120\n"
 
 # Buchung: die drei Attribute
@@ -278,21 +285,26 @@ zeilen = [zeile.strip() for zeile in inhalt_von(pfad).splitlines() if zeile.stri
 assert zeilen == BEISPIEL_DATEI.splitlines(), (
     f"Nach speichern(pfad) im Beispiel enthält die Datei\n{inhalt_von(pfad)!r}\nerwartet war\n{BEISPIEL_DATEI!r}"
     + (f"\nIhr Aufruf endete mit {fehler}" if fehler else "")
-    + '\nTipp: with open(pfad, "w", encoding="utf-8") as datei:, dann erst der Kunde, dann buchung.als_zeile() je Zeile.'
+    + (
+        '\nTipp: with open(pfad, "w", encoding="utf-8") as datei:, dann erst der Kunde, dann buchung.als_zeile() je Zeile.'
+        if not os.path.exists(pfad)
+        else tipp_umbrueche(inhalt_von(pfad), BEISPIEL_DATEI)
+    )
 )
 
 # speichern: jede Zeile endet mit genau einem Zeilenumbruch
 assert inhalt_von(pfad) == BEISPIEL_DATEI, (
-    f"Nach speichern(pfad) im Beispiel enthält die Datei\n{inhalt_von(pfad)!r}\nerwartet war genau\n{BEISPIEL_DATEI!r}\n"
-    'Tipp: write hängt keinen Zeilenumbruch an; schreiben Sie "\\n" selbst ans Ende jeder Zeile.'
+    f"Nach speichern(pfad) im Beispiel enthält die Datei\n{inhalt_von(pfad)!r}\nerwartet war genau\n{BEISPIEL_DATEI!r}"
+    + tipp_umbrueche(inhalt_von(pfad), BEISPIEL_DATEI)
 )
 
 # speichern: ein Buch ohne Buchungen, mit Umlauten im Namen
 pfad = neuer_pfad()
 wert_von(Guthabenbuch("Bäckerei Öztürk").speichern, pfad)
 assert inhalt_von(pfad) == "Bäckerei Öztürk\n", (
-    f"Guthabenbuch('Bäckerei Öztürk').speichern(pfad) schreibt {inhalt_von(pfad)!r}, erwartet war 'Bäckerei Öztürk\\n'.\n"
-    'Tipp: Geben Sie beim Öffnen encoding="utf-8" an, und auch die Kundenzeile endet mit "\\n".'
+    f"Guthabenbuch('Bäckerei Öztürk').speichern(pfad) schreibt {inhalt_von(pfad)!r}, erwartet war 'Bäckerei Öztürk\\n'."
+    + ('\nTipp: Geben Sie beim Öffnen encoding="utf-8" an.' if "UTF-8" in inhalt_von(pfad) else "")
+    + tipp_umbrueche(inhalt_von(pfad), "Bäckerei Öztürk\n")
 )
 
 # speichern: ein alter Inhalt wird ersetzt
@@ -303,7 +315,9 @@ wert_von(buch.einzahlen, "2026-05", 42)
 wert_von(buch.speichern, pfad)
 assert inhalt_von(pfad) == "Neu\n2026-05;einzahlung;42\n", (
     f"Nach speichern auf eine Datei mit altem Inhalt enthält sie {inhalt_von(pfad)!r}, erwartet war "
-    "'Neu\\n2026-05;einzahlung;42\\n'.\nTipp: Der Modus \"w\" leert die Datei; jede Zeile endet mit \"\\n\"."
+    "'Neu\\n2026-05;einzahlung;42\\n'."
+    + ('\nTipp: Der Modus "w" leert die Datei, "a" hängt nur hinten an.' if inhalt_von(pfad).startswith("Alt\n") else "")
+    + tipp_umbrueche(inhalt_von(pfad), "Neu\n2026-05;einzahlung;42\n")
 )
 
 # lade_guthabenbuch: Kunde und Guthaben aus der Beispieldatei

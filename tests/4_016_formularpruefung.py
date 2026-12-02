@@ -51,19 +51,48 @@ assert ergebnis == erwartet, (
     "Tipp: „Zahl oder None“ schreibt man int | None."
 )
 
-# meldungen ist annotiert, hinweise darf None sein
-ergebnis = annotationen(meldungen)
-erwartet = {
-    "formular": form(dict[str, str]),
-    "pflicht": form(list[str]),
-    "hinweise": form(dict[str, str] | None),
-    "return": form(list[tuple[str, str]]),
-}
-assert ergebnis == erwartet, (
-    f"Die Annotationen von meldungen sind {typing.get_type_hints(meldungen) if isinstance(ergebnis, dict) else ergebnis}; "
-    "erwartet waren formular und pflicht wie bei fehlende_felder, hinweise als Dictionary von Texten auf Texte "
-    "oder None, und als Rückgabe eine Liste von Paaren aus zwei Texten.\n"
-    "Tipp: Ein Paar aus zwei Texten ist tuple[str, str]."
+def annotation_von(funktion, name):
+    """Gibt die Annotation des Parameters name (oder "return") lesbar zurück, "keine" oder den Lesefehler."""
+    try:
+        typen = typing.get_type_hints(funktion)
+    except Exception as fehler:
+        return f"nicht lesbar ({fehler})"
+    if name not in typen:
+        return "keine"
+    typ = typen[name]
+    return typ.__name__ if isinstance(typ, type) and not typing.get_args(typ) else str(typ)
+
+
+def passt(funktion, name, erwartet):
+    """True, wenn der Parameter name (oder "return") von funktion wie erwartet annotiert ist."""
+    ergebnis = annotationen(funktion)
+    return isinstance(ergebnis, dict) and ergebnis.get(name) == form(erwartet)
+
+
+# meldungen: formular ist annotiert
+assert passt(meldungen, "formular", dict[str, str]), (
+    f"formular ist bei meldungen mit {annotation_von(meldungen, 'formular')} annotiert, erwartet war dict[str, str]."
+)
+
+# meldungen: pflicht ist annotiert
+assert passt(meldungen, "pflicht", list[str]), (
+    f"pflicht ist bei meldungen mit {annotation_von(meldungen, 'pflicht')} annotiert, erwartet war list[str]."
+)
+
+# meldungen: hinweise ist annotiert und darf None sein
+assert passt(meldungen, "hinweise", dict[str, str] | None), (
+    f"hinweise ist bei meldungen mit {annotation_von(meldungen, 'hinweise')} annotiert, erwartet war "
+    "dict[str, str] | None."
+    + ("\nTipp: hinweise darf auch None sein; das gehört mit | None in die Annotation."
+       if passt(meldungen, "hinweise", dict[str, str]) else "")
+)
+
+# meldungen: die Rückgabe ist annotiert
+assert passt(meldungen, "return", list[tuple[str, str]]), (
+    f"Die Rückgabe von meldungen ist mit {annotation_von(meldungen, 'return')} annotiert, erwartet war "
+    "list[tuple[str, str]], eine Liste von Paaren aus zwei Texten."
+    + ("\nTipp: Ein Paar aus zwei Texten ist tuple[str, str]; list[tuple] sagt nicht, was im Tupel steht."
+       if passt(meldungen, "return", list[tuple]) or passt(meldungen, "return", list[tuple[str]]) else "")
 )
 
 # Der Standardwert von hinweise ist None

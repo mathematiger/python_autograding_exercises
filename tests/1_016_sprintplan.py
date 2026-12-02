@@ -18,9 +18,15 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartet), f"Bei den Eingaben 21 un
 # Genau so viel geplant, wie das Team schafft
 ausgabe = starte("30", "30")
 erwartet = "Überplant: False\nGenau passend: True\nLuft übrig: False"
-if ausgabe.startswith("Überplant: True"):
+if (
+    vergleichbar(ausgabe) == vergleichbar("Überplant: True\nGenau passend: True\nLuft übrig: False")
+    and "Überplant: False" in starte("21", "30")
+):
     hinweis = "\nTipp: Überplant ist das Team nur bei mehr Punkten als der Kapazität, also mit > statt >=."
-elif ausgabe.endswith("Luft übrig: True"):
+elif (
+    vergleichbar(ausgabe) == vergleichbar("Überplant: False\nGenau passend: True\nLuft übrig: True")
+    and "Luft übrig: False" in starte("34", "30")
+):
     hinweis = "\nTipp: Luft gibt es nur bei weniger Punkten als der Kapazität, also mit < statt <=."
 else:
     hinweis = ""
@@ -48,12 +54,11 @@ for geplant_test, kapazitaet_test, erwartet in [
         f"Bei den Eingaben {geplant_test} und {kapazitaet_test} erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}"
     )
 
-# Zahlen mit unterschiedlich vielen Ziffern werden als Zahlen verglichen, nicht als Texte
+# Zahlen mit unterschiedlich vielen Ziffern: 9 und 100
 ausgabe = starte("9", "100")
 erwartet = "Überplant: False\nGenau passend: False\nLuft übrig: True"
 assert vergleichbar(ausgabe) == vergleichbar(erwartet), (
-    f"Bei den Eingaben 9 und 100 erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}\n"
-    'Tipp: Vergleichen Sie die Zahlen geplant und kapazitaet; als Texte wäre "9" > "100", weil 9 nach 1 kommt.'
+    f"Bei den Eingaben 9 und 100 erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}"
 )
 
 # 40 zufällige Pläne; jeder vierte genau passend

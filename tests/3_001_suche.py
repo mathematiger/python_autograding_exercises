@@ -64,9 +64,18 @@ for gesucht, erwartet in [(19998, 0), (10000, 4999), (0, 9999), (7, -1), (999999
 
 # Beim ersten Treffer ist Schluss
 messliste = Zaehlliste(range(10000))
-ergebnis = finde(messliste, 20)
-assert ergebnis == 20 and messliste.lesezugriffe <= 50, (
-    f"Die Suche nach 20 in einer Liste mit den Zahlen 0 bis 9999 ergibt {ergebnis!r} und hat "
-    f"{messliste.lesezugriffe} Elemente angesehen; erwartet waren 20 und nur wenige angesehene Elemente (21 genügen).\n"
-    "Tipp: Geben Sie den Index mit return zurück, sobald Sie ihn gefunden haben, statt weiterzusuchen."
-)
+try:
+    ergebnis = finde(messliste, 20)
+    meldung = (
+        f"Die Suche nach 20 in einer Liste mit den Zahlen 0 bis 9999 ergibt {ergebnis!r} und hat "
+        f"{messliste.lesezugriffe} Elemente angesehen; erwartet waren 20 und nur wenige angesehene Elemente "
+        "(21 genügen).\nTipp: Geben Sie den Index mit return zurück, sobald Sie ihn gefunden haben, statt weiterzusuchen."
+    )
+except AttributeError as fehler:
+    # Die Messliste kennt nur Zugriffe über den Index, keine Listenmethoden wie index oder count
+    ergebnis = None
+    meldung = (
+        f"Mit einer Messliste (sie zählt die angesehenen Elemente) bricht finde ab: {fehler}.\n"
+        "Tipp: Gehen Sie die Liste mit einer Schleife und liste[index] durch statt mit Listenmethoden wie liste.index(...)."
+    )
+assert ergebnis == 20 and messliste.lesezugriffe <= 50, meldung

@@ -152,7 +152,8 @@ original = Messreihe(0, 1, [1, 2, 3, 4])
 kopie = original[1:3]
 if isinstance(kopie, Messreihe):
     kopie._werte.append(99)
-ergebnis, fehler = versuche(lambda: list(original))
+# über die Indizes statt list(original): Liefert __getitem__ noch None, endete die Iteration nie
+ergebnis, fehler = versuche(lambda: [original[i] for i in range(len(original))])
 assert ergebnis == [1, 2, 3, 4], f"Nach einer Änderung an original[1:3] ist original {ergebnis!r} {fehler or ''}, erwartet war [1, 2, 3, 4]."
 
 # Viele zufällige Indizes und Slices, verglichen mit einer Liste

@@ -39,10 +39,16 @@ def zufallsticket(zufall, nummer):
     return Ticket(nummer, "Sonstiges", prioritaet)
 
 
-# Es gibt die Klassen Stoerung und Serviceanfrage, beide erben von Ticket
-assert klasse_da("Stoerung") and klasse_da("Serviceanfrage"), (
-    "Erwartet waren die Klassen Stoerung und Serviceanfrage, die von Ticket erben.\n"
+# Es gibt die Klasse Stoerung, die von Ticket erbt
+assert klasse_da("Stoerung"), (
+    "Erwartet war eine Klasse Stoerung, die von Ticket erbt.\n"
     "Tipp: class Stoerung(Ticket): – die Elternklasse steht in Klammern hinter dem Namen."
+)
+
+# Es gibt die Klasse Serviceanfrage, die von Ticket erbt
+assert klasse_da("Serviceanfrage"), (
+    "Erwartet war eine Klasse Serviceanfrage, die von Ticket erbt.\n"
+    "Tipp: class Serviceanfrage(Ticket): – die Elternklasse steht in Klammern hinter dem Namen."
 )
 
 # Stoerung speichert alle vier Attribute
@@ -74,17 +80,33 @@ assert angelegt is True, (
     "Attribute neu zu setzen."
 )
 
-# art() der beiden Unterklassen
-arten = wert_von(lambda: (Stoerung(1, "x", 2, 0).art(), Serviceanfrage(2, "y", 2).art(), Ticket(3, "z", 2).art()))
-assert arten == ("Störung", "Serviceanfrage", "Ticket"), (
-    f"art() ergibt für Stoerung, Serviceanfrage und Ticket {arten!r}, erwartet war ('Störung', 'Serviceanfrage', 'Ticket')."
+# art() einer Störung
+art = wert_von(lambda: Stoerung(1, "x", 2, 0).art())
+assert art == "Störung", f'Stoerung(1, "x", 2, 0).art() ergibt {art!r}, erwartet war "Störung".'
+
+# art() einer Serviceanfrage
+art = wert_von(lambda: Serviceanfrage(2, "y", 2).art())
+assert art == "Serviceanfrage", f'Serviceanfrage(2, "y", 2).art() ergibt {art!r}, erwartet war "Serviceanfrage".'
+
+# art() eines gewöhnlichen Tickets bleibt "Ticket"
+art = wert_von(lambda: Ticket(3, "z", 2).art())
+assert art == "Ticket", (
+    f'Ticket(3, "z", 2).art() ergibt {art!r}, erwartet war "Ticket".\n'
+    "Tipp: Ändern Sie die vorgegebene Klasse Ticket nicht; überschreiben Sie art() nur in den Unterklassen."
 )
 
-# __str__ funktioniert für beide Unterklassen
-texte = wert_von(lambda: (str(Stoerung(17, "Mailserver aus", 1, 120)), str(Serviceanfrage(18, "Zweiter Bildschirm", 2))))
-assert texte == ("#17 Störung: Mailserver aus (Priorität 1)", "#18 Serviceanfrage: Zweiter Bildschirm (Priorität 2)"), (
-    f"str(...) ergibt {texte!r}, erwartet war ('#17 Störung: Mailserver aus (Priorität 1)', "
-    "'#18 Serviceanfrage: Zweiter Bildschirm (Priorität 2)').\nTipp: __str__ ist geerbt; überschreiben Sie nur art()."
+# __str__ funktioniert für eine Störung
+text = wert_von(lambda: str(Stoerung(17, "Mailserver aus", 1, 120)))
+assert text == "#17 Störung: Mailserver aus (Priorität 1)", (
+    f"str(Stoerung(17, ...)) ergibt {text!r}, erwartet war '#17 Störung: Mailserver aus (Priorität 1)'.\n"
+    "Tipp: __str__ ist geerbt; überschreiben Sie nur art()."
+)
+
+# __str__ funktioniert für eine Serviceanfrage
+text = wert_von(lambda: str(Serviceanfrage(18, "Zweiter Bildschirm", 2)))
+assert text == "#18 Serviceanfrage: Zweiter Bildschirm (Priorität 2)", (
+    f"str(Serviceanfrage(18, ...)) ergibt {text!r}, erwartet war '#18 Serviceanfrage: Zweiter Bildschirm (Priorität 2)'.\n"
+    "Tipp: __str__ ist geerbt; überschreiben Sie nur art()."
 )
 
 # Serviceanfrage: doppelte Reaktionszeit
@@ -110,16 +132,27 @@ assert zeiten == [8, 4], (
 zeit = wert_von(lambda: Stoerung(1, "x", 1, 50).reaktionszeit())
 assert zeit == 2 and type(zeit) is int, f"Stoerung(1, 'x', 1, 50).reaktionszeit() ergibt {zeit!r}, erwartet war die ganze Zahl 2 (mit //)."
 
-# Die Unterklassen holen die gewöhnliche Reaktionszeit über super(), statt 4, 8 und 24 zu wiederholen
+# Stoerung holt die gewöhnliche Reaktionszeit über super(), statt 4, 8 und 24 zu wiederholen
 alte_zeit = Ticket.reaktionszeit
 Ticket.reaktionszeit = lambda self: 10 * self.prioritaet
 try:
-    zeiten = wert_von(lambda: [Stoerung(1, "x", 3, 80).reaktionszeit(), Stoerung(1, "x", 3, 0).reaktionszeit(), Serviceanfrage(1, "y", 3).reaktionszeit()])
+    zeiten = wert_von(lambda: [Stoerung(1, "x", 3, 80).reaktionszeit(), Stoerung(1, "x", 3, 0).reaktionszeit()])
 finally:
     Ticket.reaktionszeit = alte_zeit
-assert zeiten == [15, 30, 60], (
+assert zeiten == [15, 30], (
     f"Werden die Zeiten in Ticket geändert (Priorität 3 → 30 Stunden), ergeben Stoerung mit 80 und mit 0 Betroffenen "
-    f"und Serviceanfrage {zeiten!r}, erwartet war [15, 30, 60].\n"
+    f"{zeiten!r}, erwartet war [15, 30].\n"
+    "Tipp: Rechnen Sie mit super().reaktionszeit(), statt die Stundenzahlen noch einmal hinzuschreiben."
+)
+
+# Serviceanfrage holt die gewöhnliche Reaktionszeit über super(), statt 4, 8 und 24 zu wiederholen
+Ticket.reaktionszeit = lambda self: 10 * self.prioritaet
+try:
+    zeit = wert_von(lambda: Serviceanfrage(1, "y", 3).reaktionszeit())
+finally:
+    Ticket.reaktionszeit = alte_zeit
+assert zeit == 60, (
+    f"Werden die Zeiten in Ticket geändert (Priorität 3 → 30 Stunden), ergibt Serviceanfrage {zeit!r}, erwartet war 60.\n"
     "Tipp: Rechnen Sie mit super().reaktionszeit(), statt die Stundenzahlen noch einmal hinzuschreiben."
 )
 

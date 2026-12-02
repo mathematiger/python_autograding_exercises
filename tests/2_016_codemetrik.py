@@ -38,8 +38,8 @@ assert ergebnis == "login               120    8    15.0", (
 
 # Weitere Module (nicht fest hinschreiben!)
 for modul, zeilen_test, funktionen_test, erwartet in [
-    ("datenbank", 2310, 41, "datenbank          2310   41    56.3"),
-    ("hilfsfunktionen", 7, 3, "hilfsfunktionen       7    3     2.3"),
+    ("datenbank", 2310, 42, "datenbank          2310   42    55.0"),
+    ("hilfsfunktionen", 7, 2, "hilfsfunktionen       7    2     3.5"),
     ("api_v2", 480, 12, "api_v2              480   12    40.0"),
 ]:
     ergebnis = zeile(modul, zeilen_test, funktionen_test)

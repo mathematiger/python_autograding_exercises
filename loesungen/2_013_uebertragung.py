@@ -31,7 +31,8 @@ Funktionen richtig:
   Datei in Sekunden zurück, auf eine Nachkommastelle gerundet.
 - `gesamtdauer(dateien, mbit_pro_sekunde)` bekommt eine Liste von
   Dateigrößen in MB und gibt die Dauer für alle zusammen zurück, ebenfalls
-  auf eine Nachkommastelle gerundet. Eine leere Liste dauert 0 Sekunden.
+  auf eine Nachkommastelle gerundet; gerundet wird erst die Summe, nicht
+  jede Datei einzeln. Eine leere Liste dauert 0 Sekunden.
 
     dauer(250, 100)                    →  20.0
     dauer(250, 50)                     →  40.0

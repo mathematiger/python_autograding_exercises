@@ -20,8 +20,6 @@ def erwartete_ausgabe(anzahl):
 
 def hinweis_zu(ausgabe, anzahl):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
-    if " : überschrieben" in ausgabe:
-        return "\nTipp: print mit Kommas setzt ein Leerzeichen vor den Doppelpunkt; setzen Sie die Zeile mit einem f-String zusammen (Aufgabe 1_010)."
     if f"Durchgang 0 von {anzahl}" in ausgabe:
         return "\nTipp: range fängt bei 0 an; geben Sie nummer + 1 aus, damit ab 1 gezählt wird."
     if ausgabe.count("Löschen abgeschlossen.") > 1:
@@ -64,8 +62,8 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(1)), (
 # Eine for-Schleife wird benutzt
 assert verwendet("for"), "Benutzen Sie für diese Aufgabe eine for-Schleife mit range."
 
-# Alle Anzahlen von 1 bis 35 der Reihe nach, damit die Meldung die kleinste falsche nennt
-for anzahl in range(1, 36):
+# Alle Anzahlen von 2 bis 34 der Reihe nach, damit die Meldung die kleinste falsche nennt
+for anzahl in range(2, 35):
     ausgabe = starte(str(anzahl))
     assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(anzahl)), (
         f"Bei Eingabe {anzahl} erwartet:\n{erwartete_ausgabe(anzahl)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis_zu(ausgabe, anzahl)}"

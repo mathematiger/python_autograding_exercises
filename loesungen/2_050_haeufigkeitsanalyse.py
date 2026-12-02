@@ -101,8 +101,8 @@ print(knacken(geheim))
 # denn e hat die Stelle 4; ohne Buchstaben sind alle Zähler 0 und der Schlüssel ist 0. knacken
 # verschiebt den Text um den negativen geschätzten Schlüssel zurück.
 # Anderer Weg: Den häufigsten Buchstaben mit einer eigenen Schleife suchen, die sich die bisher beste
-# Stelle merkt und nur bei einer echt größeren Zahl ersetzt; oder für jede Stelle text.lower().count(...)
-# aufrufen, das geht den Text aber 26-mal durch. Genauer wird die Schätzung, wenn man für alle 26
+# Stelle merkt und nur bei einer echt größeren Zahl ersetzt. Für jede Stelle text.lower().count(...)
+# aufzurufen, geht den Text 26-mal durch und verletzt die Grenzen (ein Test prüft das). Genauer wird die Schätzung, wenn man für alle 26
 # Schlüssel vergleicht, wie gut die Häufigkeiten zur ganzen deutschen Buchstabenverteilung passen;
 # das geht über die Aufgabe hinaus, deren Tests den häufigsten Buchstaben verlangen.
 # Typische Fehler: Großbuchstaben nicht mitzählen, ä oder ß auf eine Stelle außerhalb von 0 bis 25

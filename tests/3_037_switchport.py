@@ -23,11 +23,32 @@ def vlan_fehler(port, vlan):
     return False
 
 
-# Ein neuer Port hat die Startwerte
+# Ein neuer Port merkt sich seine Nummer
 port = Switchport(7)
-assert zustand(port) == {"nummer": 7, "vlan": 1, "aktiv": False, "geraete": []}, (
-    "Nach Switchport(7) erwartet nummer=7, vlan=1, aktiv=False, geraete=[]; "
-    f"gefunden: {zustand(port)}.\nTipp: Legen Sie alle vier Attribute in __init__ auf self an."
+assert zustand(port)["nummer"] == 7, (
+    f"Nach Switchport(7) ist nummer {zustand(port)['nummer']!r}, erwartet war 7.\n"
+    "Tipp: Legen Sie das Attribut in __init__ mit self.nummer = nummer an."
+)
+
+# Ein neuer Port gehört zu VLAN 1
+port = Switchport(7)
+assert zustand(port)["vlan"] == 1, (
+    f"Nach Switchport(7) ist vlan {zustand(port)['vlan']!r}, erwartet war 1.\n"
+    "Tipp: Legen Sie das Attribut in __init__ mit self.vlan = 1 an."
+)
+
+# Ein neuer Port ist abgeschaltet
+port = Switchport(7)
+assert zustand(port)["aktiv"] == False, (
+    f"Nach Switchport(7) ist aktiv {zustand(port)['aktiv']!r}, erwartet war False.\n"
+    "Tipp: Legen Sie das Attribut in __init__ mit self.aktiv = False an."
+)
+
+# Ein neuer Port kennt noch keine Geräte
+port = Switchport(7)
+assert zustand(port)["geraete"] == [], (
+    f"Nach Switchport(7) ist geraete {zustand(port)['geraete']!r}, erwartet war [].\n"
+    "Tipp: Legen Sie das Attribut in __init__ mit self.geraete = [] an."
 )
 
 # aktivieren schaltet den Port ein

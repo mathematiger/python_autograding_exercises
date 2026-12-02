@@ -61,9 +61,8 @@ assert fehler is None and ergebnis == 10, meldung
 # Bis zur erlaubten Zahl gibt es keine Sperre
 for fehlversuche in [0, 1, 2, 3]:
     ergebnis = sperrzeit(fehlversuche)
-    if ergebnis is None:
-        hinweis = TIPP_RETURN
-    else:
+    hinweis = tipp_zum_ergebnis((fehlversuche,), ergebnis)
+    if not hinweis and isinstance(ergebnis, int) and ergebnis > 0:
         hinweis = (
             "\nTipp: Gesperrt wird erst, wenn fehlversuche größer als erlaubt ist; "
             "genau 3 Fehlversuche sind noch erlaubt."

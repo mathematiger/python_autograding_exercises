@@ -95,21 +95,20 @@ for prioritaet, vergangen, erwartet in [(1, 10, "grün"), (1, 45, "gelb"), (1, 9
         "Tipp: Grün bei mehr als der Hälfte Restzeit, gelb bei höchstens der Hälfte, rot ohne Restzeit."
     )
 
-# Die Ampel aus dem Beispiel (genau die Hälfte übrig ist gelb, genau 0 Minuten übrig ist rot)
-for prioritaet, vergangen, erwartet in [(1, 20, "grün"), (1, 30, "gelb"), (1, 60, "rot")]:
-    ergebnis = ampel(prioritaet, vergangen)
-    assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet), f"ampel({prioritaet}, {vergangen}) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
+# Das Beispiel aus der Aufgabe: ampel(1, 20) ist grün
+ergebnis = ampel(1, 20)
+assert vergleichbar(str(ergebnis)) == vergleichbar("grün"), f"ampel(1, 20) ergibt {ergebnis!r}, erwartet war 'grün'."
 
-# Genau die Hälfte der Reaktionszeit übrig ist gelb
-for prioritaet, vergangen, erwartet in [(2, 120, "gelb"), (3, 240, "gelb")]:
+# Genau die Hälfte der Reaktionszeit übrig ist gelb (wie ampel(1, 30) im Beispiel)
+for prioritaet, vergangen, erwartet in [(1, 30, "gelb"), (2, 120, "gelb"), (3, 240, "gelb")]:
     ergebnis = ampel(prioritaet, vergangen)
     assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet), (
         f"ampel({prioritaet}, {vergangen}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n"
         "Tipp: Bei genau der Hälfte ist es schon gelb; grün nur bei mehr als der Hälfte (Vergleich mit > statt >=)."
     )
 
-# Genau 0 Minuten übrig ist rot
-for prioritaet, vergangen, erwartet in [(2, 240, "rot"), (3, 480, "rot")]:
+# Genau 0 Minuten übrig ist rot (wie ampel(1, 60) im Beispiel)
+for prioritaet, vergangen, erwartet in [(1, 60, "rot"), (2, 240, "rot"), (3, 480, "rot")]:
     ergebnis = ampel(prioritaet, vergangen)
     assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet), (
         f"ampel({prioritaet}, {vergangen}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n"

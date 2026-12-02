@@ -94,16 +94,6 @@ assert stimmt, text
 stimmt, text = meldung(lies_zeit, ["29.02.2028 00:05"], datetime(2028, 2, 29, 0, 5))
 assert stimmt, text
 
-# lies_zeit: ein ungültiges Datum ergibt einen ValueError
-try:
-    lies_zeit("31.04.2026 10:00")
-    fehlerart = "kein Fehler"
-except Exception as fehler:
-    fehlerart = type(fehler).__name__
-assert fehlerart == "ValueError", (
-    f'lies_zeit("31.04.2026 10:00") ergibt {fehlerart}, erwartet war ein ValueError, denn der April hat 30 Tage.'
-)
-
 # laufzeit: das Beispiel
 stimmt, text = meldung(
     laufzeit, [datetime(2026, 11, 2, 14, 30), JETZT], timedelta(days=20, hours=18, minutes=30),

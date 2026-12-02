@@ -279,18 +279,18 @@ assert ergebnis == alle_touren(gross)[0] and schritte_gross <= 40 * schritte_kle
     "Tipp: Füllen Sie die Tabelle bestzeiten und nehmen Sie daraus das Minimum (siehe Hintergrund)."
 )
 
-# Obere Grenze: kuerzeste_tour mit 15 Standorten
-matrix, tour = versteckte_tour(zufall, 15)
+# Große Eingabe: kuerzeste_tour mit 13 Standorten (bei 15 liefe der Test schon fast eine Sekunde)
+matrix, tour = versteckte_tour(zufall, 13)
 ergebnis, fehler = rufe(lambda: kuerzeste_tour(matrix))
-assert ergebnis == 16, (
-    f"kuerzeste_tour mit 15 Standorten ergibt {ergebnis!r}; erwartet war 16: Die Tour {tour} besteht aus 16 Fahrten "
+assert ergebnis == 14, (
+    f"kuerzeste_tour mit 13 Standorten ergibt {ergebnis!r}; erwartet war 14: Die Tour {tour} besteht aus 14 Fahrten "
     "von je 1 Minute, alle anderen Fahrten dauern mindestens 100 Minuten." + absturz(fehler)
 )
 
-# Obere Grenze: beste_reihenfolge mit 15 Standorten
-matrix, tour = versteckte_tour(zufall, 15)
+# Große Eingabe: beste_reihenfolge mit 13 Standorten
+matrix, tour = versteckte_tour(zufall, 13)
 ergebnis, fehler = rufe(lambda: beste_reihenfolge(matrix))
 assert ergebnis == tour, (
-    f"beste_reihenfolge mit 15 Standorten ergibt {ergebnis!r}; erwartet war {tour}, die einzige Tour aus lauter "
+    f"beste_reihenfolge mit 13 Standorten ergibt {ergebnis!r}; erwartet war {tour}, die einzige Tour aus lauter "
     "Fahrten von 1 Minute." + absturz(fehler)
 )

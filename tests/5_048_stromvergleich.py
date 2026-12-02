@@ -60,11 +60,12 @@ def erwartete_antworten(angebote, dauer, zeitlimit):
 
 
 def vergleich_bestes(antworten, verbrauch, co2_grenze):
-    """Vergleichslösung: sortiert alle passenden Angebote nach Kosten und Stelle im Dictionary."""
+    """Vergleichslösung: sortiert alle passenden Angebote nach gerundeten Kosten und Stelle im Dictionary."""
     kandidaten = []
     for stelle, (name, angebot) in enumerate(antworten.items()):
         if isinstance(angebot, dict) and angebot["co2"] <= co2_grenze:
-            kosten = round((100 * angebot["grundpreis"] + angebot["arbeitspreis"] * verbrauch) / 100, 2)
+            # genau die Formel aus dem Aufgabentext; anders geklammert kann die letzte Stelle anders gerundet werden
+            kosten = round(angebot["grundpreis"] + angebot["arbeitspreis"] * verbrauch / 100, 2)
             kandidaten.append((kosten, stelle, name))
     if not kandidaten:
         return None

@@ -103,11 +103,26 @@ assert ergebnis == vergleich_summenzeile(BEISPIEL), meldung(
     '\nTipp: Die alten Zeilen bleiben unverändert; hängen Sie an jede Zeile "\\n" an, auch an die Summenzeile.',
 )
 
-# mit_summenzeile mit anderen Spalten, letzte Zeile ohne Zeilenumbruch und leeren Zeilen
-text = "datei,warnungen,todo\n\napi.py,7,1\ndb.py, 5 ,4"
+# mit_summenzeile mit anderen Spalten (nicht fest hinschreiben!)
+text = "datei,warnungen,todo\napi.py,7,1\ndb.py,5,4\n"
+ergebnis = aufruf(mit_summenzeile, text)
+assert ergebnis == vergleich_summenzeile(text), meldung("mit_summenzeile(text)", text, ergebnis, vergleich_summenzeile(text))
+
+# mit_summenzeile: die letzte Zeile ohne Zeilenumbruch bekommt einen
+text = "datei,warnungen,todo\napi.py,7,1\ndb.py,5,4"
 ergebnis = aufruf(mit_summenzeile, text)
 assert ergebnis == vergleich_summenzeile(text), meldung(
-    "mit_summenzeile(text)", text, ergebnis, vergleich_summenzeile(text), "\nTipp: Leere Zeilen fallen weg, die übrigen bleiben, wie sie sind."
+    "mit_summenzeile(text)", text, ergebnis, vergleich_summenzeile(text),
+    '\nTipp: Hängen Sie an jede übernommene Zeile selbst "\\n" an, statt den Text unverändert zu übernehmen.'
+    if isinstance(ergebnis, str) and "db.py,5,4gesamt" in ergebnis else "",
+)
+
+# mit_summenzeile: leere Zeilen fallen weg, die übrigen bleiben, wie sie sind
+text = "modul,stil\n\na.py,3\n\nb.py, 5 \n"
+ergebnis = aufruf(mit_summenzeile, text)
+assert ergebnis == vergleich_summenzeile(text), meldung(
+    "mit_summenzeile(text)", text, ergebnis, vergleich_summenzeile(text),
+    '\nTipp: Übernehmen Sie nur Zeilen, für die zeile.strip() != "" ist.' if isinstance(ergebnis, str) and "\n\n" in ergebnis else "",
 )
 
 # mit_summenzeile: nur die Kopfzeile

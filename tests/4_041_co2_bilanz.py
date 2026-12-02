@@ -163,7 +163,7 @@ assert orte == ["Essen", "Bonn", "Ulm"], (
     "Tipp: sort_values(by=[\"co2_kg\", \"standort\"], ascending=[False, True])."
 )
 
-# co2_bilanz mit 0 Gramm pro kWh (Ökostrom)
+# co2_bilanz mit 0 Gramm pro kWh
 ergebnis = zeilen_von(co2_bilanz, BEISPIEL, 0)
 werte = [(zeile["standort"], zeile.get("co2_kg")) for zeile in ergebnis] if isinstance(ergebnis, list) else ergebnis
 assert werte == [("Bonn", 0), ("Kiel", 0)], f"co2_bilanz(geraete, 0) ergibt {werte}, erwartet war [('Bonn', 0.0), ('Kiel', 0.0)]."
@@ -220,22 +220,29 @@ assert benutzt == [], f"Ihr Code verwendet {benutzt}. Lassen Sie groupby und agg
 erwartet = "[{'standort': 'Bonn', 'anzahl': 1, 'kwh': 35}, {'standort': 'Kiel', 'anzahl': 3, 'kwh': 235}]\n[89.3, 13.3]\n[150.0, 40.0]"
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Inventarlisten
+# Viele zufällige Inventarlisten: verbrauch_je_standort
 zufall = Zufall(4041)
+faelle = []
 for _ in range(60):
-    zeilen = zufallsgeraete(zufall, zufall.randint(1, 15))
-    gramm = zufall.randint(0, 1000)
+    faelle.append((zufallsgeraete(zufall, zufall.randint(1, 15)), zufall.randint(0, 1000)))
+for zeilen, _ in faelle:
     ergebnis = zeilen_von(verbrauch_je_standort, zeilen)
     erwartet = vergleich_standorte(zeilen)
     assert ergebnis == erwartet, f"Bei den Geräten {zeilen} ergibt verbrauch_je_standort {ergebnis}, erwartet war {erwartet}."
+
+# Viele zufällige Inventarlisten: co2_bilanz
+for zeilen, gramm in faelle:
+    ergebnis = zeilen_von(co2_bilanz, zeilen, gramm)
+    erwartet = vergleich_bilanz(zeilen, gramm)
+    assert passt(ergebnis, erwartet, "co2_kg"), f"Bei den Geräten {zeilen} ergibt co2_bilanz(geraete, {gramm}) {ergebnis}, erwartet war {erwartet}."
+
+# Viele zufällige Inventarlisten: typen_uebersicht
+for zeilen, _ in faelle:
     ergebnis = zeilen_von(typen_uebersicht, zeilen)
     erwartet = vergleich_typen(zeilen)
     assert passt(ergebnis, erwartet, "kwh_mittel"), (
         f"Bei den Geräten {zeilen} ergibt typen_uebersicht {ergebnis}, erwartet war {erwartet}."
     )
-    ergebnis = zeilen_von(co2_bilanz, zeilen, gramm)
-    erwartet = vergleich_bilanz(zeilen, gramm)
-    assert passt(ergebnis, erwartet, "co2_kg"), f"Bei den Geräten {zeilen} ergibt co2_bilanz(geraete, {gramm}) {ergebnis}, erwartet war {erwartet}."
 
 # Obere Grenze: 20 000 Geräte
 zeilen = zufallsgeraete(zufall, 20000)

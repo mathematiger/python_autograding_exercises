@@ -127,7 +127,7 @@ assert stimmt, text
 stimmt, text = text_tausch(A, B, ["A9"], 1000)
 assert stimmt, text
 
-# tauschliste: Defekte werden vor dem Suchen entfernt
+# tauschliste: defekte Platten aus beiden Regalen fallen weg
 stimmt, text = text_tausch(
     A, B, ["A2", "B1", "A9"], 30000, "\nTipp: Entfernen Sie die defekten Platten in beiden Regalen."
 )
@@ -155,6 +155,16 @@ try:
 except Exception:
     pass
 assert a == A and b == B, f"Nach tauschliste ist regal_a {a} und regal_b {b}; beide sollten unverändert bleiben."
+
+# tauschliste benutzt die drei Funktionen oben
+fehlend = []
+for name in ["ohne_defekte", "zusammenfuehren", "erste_ab"]:
+    if not verwendet(name, in_funktion="tauschliste"):
+        fehlend.append(name)
+assert fehlend == [], (
+    f"tauschliste ruft {', '.join(fehlend)} nicht auf. Benutzen Sie dort die drei Funktionen oben, "
+    "statt dieselben Schritte noch einmal zu schreiben."
+)
 
 # Ohne sort() und sorted()
 verboten = [name for name in ["sort", "sorted"] if verwendet(name)]

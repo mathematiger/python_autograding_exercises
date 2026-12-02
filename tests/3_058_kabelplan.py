@@ -235,6 +235,31 @@ assert isinstance(schritte, int) and schritte <= 20 * 2001, (
     "Tipp: Jedes Gerät kommt nur einmal in die Warteschlange; danach steht es in abstand."
 )
 
+class Geraetename(str):
+    """Ein Gerätename, der mitzählt, wie oft er mit == verglichen wird (für den Laufzeittest)."""
+
+    vergleiche = 0
+
+    def __eq__(self, anderer):
+        """Vergleicht wie ein Text und zählt den Vergleich mit."""
+        Geraetename.vergleiche += 1
+        return str.__eq__(self, anderer)
+
+    __hash__ = str.__hash__
+
+
+# Laufzeit: gesehene Geräte werden in einem Dictionary oder Set nachgeschlagen, nicht in einer Liste gesucht
+namen = [Geraetename(f"g{nummer}") for nummer in range(1001)]
+graph = graph_aus([(namen[nummer], namen[nummer + 1]) for nummer in range(1000)])
+Geraetename.vergleiche = 0
+wert_von(sprungzahlen, graph, namen[1000])
+vergleiche = Geraetename.vergleiche
+assert vergleiche <= 10 * 1001, (
+    f"Für eine Kette aus 1001 Geräten vergleicht sprungzahlen {vergleiche}-mal zwei Gerätenamen, erlaubt sind 10 · 1001 = 10010.\n"
+    "Tipp: knoten in liste geht die ganze Liste durch; schlagen Sie gesehene Geräte im Dictionary abstand "
+    "oder in einem Set nach, das braucht nur einen Schritt."
+)
+
 # Obere Grenze: eine Kette aus 100 000 Kabeln
 kette = [(f"g{nummer}", f"g{nummer + 1}") for nummer in range(100000)]
 ergebnis = wert_von(sprungzahlen, graph_aus(kette), "g0")

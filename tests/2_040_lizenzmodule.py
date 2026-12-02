@@ -98,18 +98,22 @@ for zahl in [1, 8, 255, 1000]:
 stimmt, text = pruefe_anzahl(0)
 assert stimmt, text
 
-# Ohne die fertigen Werkzeuge
-assert not verwendet("bin") and not verwendet("format"), (
-    "Ihr Code benutzt bin(...) oder format(...). Rechnen Sie die Binärziffern selbst mit // 2 und % 2 aus."
+# Ohne das fertige Werkzeug bin(...)
+assert not verwendet("bin"), (
+    "Ihr Code benutzt bin(...). Rechnen Sie die Binärziffern selbst mit // 2 und % 2 aus."
 )
 
-# Ohne f"{zahl:b}": binaer bekommt eine Zahl, die dieses Format verweigert
-try:
-    ergebnis = binaer(OhneB(13))
-except TypeError as fehler:
-    ergebnis = f"TypeError: {fehler}"
-assert not str(ergebnis).startswith("TypeError"), (
-    f'binaer(13) ergibt {ergebnis!r}: Ihr Code benutzt offenbar f"{{zahl:b}}".\n'
+# Ohne format(zahl, "b") und f"{zahl:b}": beide Funktionen bekommen eine Zahl, die dieses Format verweigert
+verweigert = []
+for funktion in [binaer, anzahl_module]:
+    # Zur Laufzeit statt mit verwendet("format"), das auch ein harmloses "{}{}".format(rest, text) träfe
+    try:
+        funktion(OhneB(13))
+    except TypeError as fehler:
+        if "nicht erlaubt" in str(fehler):
+            verweigert.append(funktion.__name__)
+assert verweigert == [], (
+    f'In {" und ".join(verweigert)} steckt offenbar format(zahl, "b") oder f"{{zahl:b}}".\n'
     "Tipp: Rechnen Sie die Binärziffern selbst mit // 2 und % 2 aus."
 )
 

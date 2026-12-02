@@ -39,6 +39,16 @@ def meldung(start, ausgabe):
     )
 
 
+def meldung_ohne_klick(start, ausgabe):
+    """Baut die Meldung für eine Größe ohne Klick; klickt das Programm nie, sagt sie das zuerst."""
+    if vergleichbar("Klick 1") not in vergleichbar(AUSGABE):
+        return (
+            f"Bei Eingabe {start} stimmt die Ausgabe, aber bei Eingabe 18 klickt Ihr Programm gar nicht.\n"
+            "Ergänzen Sie zuerst die while-Schleife; dieser Test prüft, dass sie bei großer Schrift nicht klickt."
+        )
+    return meldung(start, ausgabe)
+
+
 # Bei Eingabe 18 reichen 3 Klicks bis 24 Pixel (nur die letzte Zeile)
 assert vergleichbar("Nach 3 Klicks ist die Schrift 24 Pixel groß.") in vergleichbar(AUSGABE), (
     f'Bei Eingabe 18 erwartet am Ende: "Nach 3 Klicks ist die Schrift 24 Pixel groß."\n'
@@ -62,13 +72,15 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(12)), meldung(12,
 
 # Schon groß genug: kein Klick
 ausgabe = starte("30")
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(30)), (
-    meldung(30, ausgabe) + "\nTipp: Ist die Bedingung schon beim ersten Mal falsch, läuft die Schleife gar nicht."
+assert vergleichbar("Klick 1") in vergleichbar(AUSGABE) and vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(30)), (
+    meldung_ohne_klick(30, ausgabe)
 )
 
 # Genau 24 Pixel sind groß genug: kein Klick
 ausgabe = starte("24")
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(24)), meldung(24, ausgabe)
+assert vergleichbar("Klick 1") in vergleichbar(AUSGABE) and vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(24)), (
+    meldung_ohne_klick(24, ausgabe)
+)
 
 # Ungerade Größe: 23 Pixel brauchen einen Klick und landen bei 25
 ausgabe = starte("23")
@@ -80,7 +92,9 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(8)), meldung(8, a
 
 # Größte Größe 40 Pixel: kein Klick
 ausgabe = starte("40")
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(40)), meldung(40, ausgabe)
+assert vergleichbar("Klick 1") in vergleichbar(AUSGABE) and vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(40)), (
+    meldung_ohne_klick(40, ausgabe)
+)
 
 # Eine while-Schleife wird benutzt
 assert verwendet("while"), "Benutzen Sie für diese Aufgabe eine while-Schleife."

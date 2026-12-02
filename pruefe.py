@@ -23,7 +23,10 @@ Für Lehrkräfte - in den Tests steht zur Verfügung:
     starte(*eingaben)  startet das Programm neu mit anderen Eingaben, gibt dessen AUSGABE zurück
     vergleichbar(text) Text ohne Leerzeichen (außer zwischen Ziffern), alles klein:
                        vergleichbar(AUSGABE) == vergleichbar("Die Diagonale ist 100.0 cm lang.")
-    verwendet("for")   True, wenn for/while/if/def/return/class oder ein Aufruf wie range(...) im Code vorkommt
+    verwendet("for")   True, wenn for/while/if/def/return/class oder ein Aufruf wie range(...) im Code vorkommt;
+                       "for" zählt auch Comprehensions, "f-String" erkennt f"…", Aufrufe auch unter Alias
+                       (from tempfile import mkstemp as m); verwendet("for", in_funktion="suche") sucht nur
+                       in der Funktion suche
     Zaehlliste(werte)  wie eine Liste, zählt aber lesezugriffe und schreibzugriffe über den Index
     zaehle_schritte(f, *argumente)
                        ruft f(*argumente) auf, gibt (ergebnis, ausgeführte Zeilen im Programm) zurück
@@ -46,6 +49,7 @@ import re
 import sys
 import threading
 import traceback
+import warnings
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from multiprocessing.connection import Connection
@@ -85,8 +89,9 @@ THEMEN: dict[str, str] = {
     "datenanalyse": "Datenanalyse",
 }
 
-_SPRACHMITTEL: dict[str, type[ast.AST]] = {
-    "for": ast.For,
+# Comprehensions zählen als for: "ohne Schleife" soll sich nicht mit [x for x in …] umgehen lassen.
+_SPRACHMITTEL: dict[str, type[ast.AST] | tuple[type[ast.AST], ...]] = {
+    "for": (ast.For, ast.comprehension),
     "while": ast.While,
     "if": ast.If,
     "def": ast.FunctionDef,
@@ -96,6 +101,7 @@ _SPRACHMITTEL: dict[str, type[ast.AST]] = {
     "assert": ast.Assert,
     "break": ast.Break,
     "continue": ast.Continue,
+    "f-String": ast.JoinedStr,
 }
 
 
@@ -322,9 +328,14 @@ def _starte_programm(skript: Path, quelltext: str, eingaben: Sequence[str]) -> L
     puffer = io.StringIO()
     rest = list(eingaben)
 
-    def eigenes_print(*werte: object, sep: str | None = " ", end: str | None = "\n", **_: object) -> None:
-        """Wie ``print``, schreibt aber in den Puffer statt auf den Bildschirm."""
-        builtins.print(*werte, sep=sep, end=end, file=puffer)
+    # file hat Any, weil print jedes Objekt mit write annimmt; der Typ dafür ist in typeshed privat.
+    def eigenes_print(
+        *werte: object, sep: str | None = " ", end: str | None = "\n", file: Any = None, flush: bool = False
+    ) -> None:
+        """Wie ``print``, schreibt aber in den Puffer statt auf den Bildschirm; in eine Datei mit ``file=`` wie sonst."""
+        if file is None or file is sys.stdout or file is sys.stderr:
+            file = puffer
+        builtins.print(*werte, sep=sep, end=end, file=file, flush=flush)
 
     def eigenes_input(_prompt: object = "") -> str:
         """Wie ``input``, liefert aber die nächste vorgegebene Eingabe."""
@@ -335,6 +346,7 @@ def _starte_programm(skript: Path, quelltext: str, eingaben: Sequence[str]) -> L
     namensraum: dict[str, Any] = {
         "__name__": "__main__",
         "__file__": str(skript),
+        "__builtins__": builtins,  # sonst setzt exec das Dictionary ein; im echten Programm ist es das Modul
         "print": eigenes_print,
         "input": eigenes_input,
     }
@@ -346,28 +358,64 @@ def _starte_programm(skript: Path, quelltext: str, eingaben: Sequence[str]) -> L
     return Lauf(normalisiere(puffer.getvalue()), namensraum, fehler)
 
 
-def verwendet(quelltext: str, was: str) -> bool:
+def verwendet(quelltext: str, was: str, in_funktion: str | None = None) -> bool:
     """Prüft am Syntaxbaum, ob ``was`` im Code vorkommt (Kommentare und Strings zählen nicht).
 
     ``was`` ist ein Schlüsselwort aus ``_SPRACHMITTEL`` oder der Name einer aufgerufenen Funktion oder Methode.
+    Mit ``in_funktion`` zählt nur der Code der Funktionen (oder Methoden) mit diesem Namen.
 
     Testen: ``for`` im Code → ``True``; ``for`` nur im Kommentar/Docstring → ``False``;
-    ``"range"`` erkennt ``range(5)``; ``"sort"`` erkennt ``kopie.sort()``; Syntaxfehler → ``False``.
+    ``"range"`` erkennt ``range(5)``; ``"sort"`` erkennt ``kopie.sort()``; Syntaxfehler → ``False``;
+    ``[x for x in y]`` zählt als ``for``; ``m()`` nach ``from tempfile import mkstemp as m`` zählt als ``mkstemp``;
+    ``in_funktion="f"`` übersieht ein ``for`` in ``g``; unbekannte Funktion → ``False``;
+    ``@total_ordering`` und ``@functools.total_ordering`` zählen als ``total_ordering``.
     """
     try:
         baum = ast.parse(quelltext)
     except SyntaxError:
         return False
-    knotentyp = _SPRACHMITTEL.get(was)
-    for knoten in ast.walk(baum):
-        if knotentyp is not None and isinstance(knoten, knotentyp):
-            return True
-        if isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name) and knoten.func.id == was:
-            return True
-        # Methoden auch auf Kopien erkennen: kopie.sort() umgeht jede präparierte Liste im Test
-        if isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Attribute) and knoten.func.attr == was:
+    aliase = _importierte_namen(baum)
+    for bereich in _bereiche(baum, in_funktion):
+        if any(_ist_verwendung(knoten, was, aliase) for knoten in ast.walk(bereich)):
             return True
     return False
+
+
+def _importierte_namen(baum: ast.AST) -> dict[str, str]:
+    """Ordnet jedem Alias aus ``from … import name as alias`` den ursprünglichen Namen zu."""
+    aliase: dict[str, str] = {}
+    for knoten in ast.walk(baum):
+        if isinstance(knoten, ast.ImportFrom):
+            for name in knoten.names:
+                aliase[name.asname or name.name] = name.name
+    return aliase
+
+
+def _bereiche(baum: ast.AST, in_funktion: str | None) -> list[ast.AST]:
+    """Liefert die zu durchsuchenden Teilbäume: den ganzen Baum oder alle Funktionen namens ``in_funktion``."""
+    if in_funktion is None:
+        return [baum]
+    funktionen = (ast.FunctionDef, ast.AsyncFunctionDef)
+    return [k for k in ast.walk(baum) if isinstance(k, funktionen) and k.name == in_funktion]
+
+
+def _ist_verwendung(knoten: ast.AST, was: str, aliase: dict[str, str]) -> bool:
+    """Prüft, ob ``knoten`` das Sprachmittel ``was`` ist oder ``was`` aufruft (auch unter einem Alias)."""
+    knotentyp = _SPRACHMITTEL.get(was)
+    if knotentyp is not None and isinstance(knoten, knotentyp):
+        return True
+    if isinstance(knoten, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        # @total_ordering ohne Klammern ist kein Aufruf im Syntaxbaum, wirkt aber wie einer
+        return any(_heisst(dekorator, was, aliase) for dekorator in knoten.decorator_list)
+    # Methoden auch auf Kopien erkennen: kopie.sort() umgeht jede präparierte Liste im Test
+    return isinstance(knoten, ast.Call) and _heisst(knoten.func, was, aliase)
+
+
+def _heisst(ausdruck: ast.expr, was: str, aliase: dict[str, str]) -> bool:
+    """Prüft, ob ``ausdruck`` der Name ``was`` ist (auch als Alias) oder ein Attribut ``….was``."""
+    if isinstance(ausdruck, ast.Name):
+        return aliase.get(ausdruck.id, ausdruck.id) == was
+    return isinstance(ausdruck, ast.Attribute) and ausdruck.attr == was
 
 
 # --- Hilfen für Laufzeittests: zählen statt Zeit messen, damit langsame Rechner nicht durchfallen ---
@@ -573,27 +621,20 @@ def pruefe_loesung(skript: Path, testdatei: Path) -> Auswertung:
     Außerdem stoppt das Gesamtlimit auch Rechnungen wie ``10 ** 10 ** 9``, die das Zeitlimit
     per Thread nicht unterbrechen kann.
 
+    Der Kindprozess meldet sich nach dem Laden der Bibliotheken und nach jedem Schritt. Bleibt das
+    Lebenszeichen aus, hängt eine Rechnung in C, die den Thread mit dem Zeitlimit blockiert; oft wächst
+    dabei der Speicher schnell (z. B. ``list`` über einen endlosen Iterator), darum wird nicht lange gewartet.
+
     Testen: Ergebnis wie bei ``_pruefe_direkt``; danach läuft kein Kindprozess mehr;
-    ``os._exit`` im Programm → Hinweis statt Absturz; riesige Rechnung → Abbruch nach dem Gesamtlimit.
+    ``os._exit`` im Programm → Hinweis statt Absturz; riesige Rechnung → Abbruch nach zwei Zeitlimits.
     """
-    # Höchstens ein Zeitlimit wird pro Lösung ausgeschöpft (danach Abbruch), der Rest ist Puffer
-    # für den Start des Prozesses (auf Schulrechnern langsam), den ersten Import großer Bibliotheken
-    # (pandas direkt nach der Installation: über 8 Sekunden) und die übrigen Tests.
-    gesamtlimit = 10 * ZEITLIMIT_SEKUNDEN
     kontext = multiprocessing.get_context("spawn")  # Standard unter Windows und macOS, so läuft es überall gleich
     empfaenger, sender = kontext.Pipe(duplex=False)
     prozess = kontext.Process(target=_pruefe_im_prozess, args=(skript, testdatei, ZEITLIMIT_SEKUNDEN, sender))
     prozess.start()
     sender.close()  # nur der Kindprozess schreibt; so merkt recv(), wenn er ohne Ergebnis endet
     try:
-        if not empfaenger.poll(gesamtlimit):
-            return Auswertung(
-                programmfehler=f"Die Prüfung ist nach {gesamtlimit:g} Sekunden nicht fertig geworden - "
-                "vielleicht eine Endlosschleife oder eine riesige Rechnung?",
-                abgebrochen=True,
-            )
-        ergebnis: Auswertung = empfaenger.recv()
-        return ergebnis
+        return _warte_auf_auswertung(empfaenger)
     except EOFError:
         return Auswertung(
             programmfehler="Die Prüfung ist abgestürzt - braucht Ihr Programm zu viel Speicher "
@@ -606,24 +647,76 @@ def pruefe_loesung(skript: Path, testdatei: Path) -> Auswertung:
         empfaenger.close()
 
 
+def _warte_auf_auswertung(empfaenger: Connection) -> Auswertung:
+    """Wartet auf die Auswertung des Kindprozesses; bricht ab, wenn ein Lebenszeichen zu lange ausbleibt.
+
+    Testen: Lebenszeichen und dann Auswertung → Auswertung; Stille nach dem ersten Lebenszeichen → Abbruch
+    nach zwei Zeitlimits; Kindprozess endet ohne Nachricht → ``EOFError``.
+    """
+    # Bis zum ersten Lebenszeichen: Start des Prozesses (auf Schulrechnern langsam) und erster Import
+    # großer Bibliotheken (pandas direkt nach der Installation: über 8 Sekunden). Danach dauert jeder
+    # Schritt höchstens ein Zeitlimit, das zweite ist Puffer.
+    frist = 10 * ZEITLIMIT_SEKUNDEN
+    while empfaenger.poll(frist):
+        nachricht = empfaenger.recv()
+        if isinstance(nachricht, Auswertung):
+            return nachricht
+        frist = 2 * ZEITLIMIT_SEKUNDEN
+    return Auswertung(
+        programmfehler=f"Die Prüfung hat sich {frist:g} Sekunden lang nicht gemeldet und ist nicht fertig "
+        "geworden - vielleicht eine Endlosschleife oder eine riesige Rechnung?",
+        abgebrochen=True,
+    )
+
+
 def _pruefe_im_prozess(skript: Path, testdatei: Path, zeitlimit: float, sender: Connection) -> None:
-    """Läuft im eigenen Prozess: prüft die Lösung und schickt die Auswertung zurück."""
+    """Läuft im eigenen Prozess: prüft die Lösung, meldet jeden Schritt und schickt die Auswertung zurück."""
     global ZEITLIMIT_SEKUNDEN  # der neue Prozess lädt pruefe.py frisch; einen geänderten Wert übernehmen
     ZEITLIMIT_SEKUNDEN = zeitlimit
-    sender.send(_pruefe_direkt(skript, testdatei))
+    _zeige_jede_warnung_einmal()
+    sender.send(_pruefe_direkt(skript, testdatei, functools.partial(sender.send, None)))
 
 
-def _pruefe_direkt(skript: Path, testdatei: Path) -> Auswertung:
+def _zeige_jede_warnung_einmal() -> None:
+    """Ersetzt ``warnings.showwarning`` so, dass jede Warnung (Text und Stelle) nur einmal erscheint.
+
+    pandas warnt sonst bei jedem Test erneut, bis zu zwanzigmal dieselbe Zeile. ``simplefilter("once")``
+    genügt nicht: pandas ändert bei jedem ``to_datetime`` die Filter, und das vergisst die gezeigten Warnungen.
+
+    Testen: dieselbe Warnung dreimal, dazwischen ``filterwarnings`` → einmal gezeigt; andere Stelle → noch einmal.
+    """
+    original = warnings.showwarning
+    gezeigt: set[tuple[str, str, int]] = set()
+
+    def zeige(
+        message: Warning | str,
+        category: type[Warning],
+        filename: str,
+        lineno: int,
+        file: Any = None,
+        line: str | None = None,
+    ) -> None:
+        """Gibt die Warnung wie gewohnt aus, wenn sie an dieser Stelle noch nicht gezeigt wurde."""
+        stelle = (str(message), filename, lineno)
+        if stelle not in gezeigt:
+            gezeigt.add(stelle)
+            original(message, category, filename, lineno, file, line)
+
+    warnings.showwarning = zeige
+
+
+def _pruefe_direkt(skript: Path, testdatei: Path, lebenszeichen: Callable[[], None]) -> Auswertung:
     """Führt das Programm einmal aus und danach die Tests Schritt für Schritt in dessen Namensraum.
 
     Testen: korrekte Lösung → ``bestanden``; ein falsches ``assert`` → dessen Meldung;
     ``assert`` ohne Meldung → "Bedingung nicht erfüllt."; Endlosschleife im Programm →
     ``abgebrochen`` mit Hinweis; ``starte`` mit anderen Eingaben liefert neue Ausgabe;
-    fehlschlagende Vorbereitung → genau ein ✗, nicht zwei.
+    fehlschlagende Vorbereitung → genau ein ✗, nicht zwei; ``lebenszeichen`` nach dem Laden und nach jedem Schritt.
     """
     tests = lade_tests(testdatei)
     quelltext = skript.read_text(encoding="utf-8-sig")
     _lade_bibliotheken_vorab(quelltext)
+    lebenszeichen()
     try:
         lauf = _mit_zeitlimit(lambda: _starte_programm(skript, quelltext, tests.eingaben))
     except Endlosschleife:
@@ -633,7 +726,8 @@ def _pruefe_direkt(skript: Path, testdatei: Path) -> Auswertung:
             abgebrochen=True,
         )
     namensraum = _test_namensraum(lauf, skript, quelltext)
-    ergebnisse, abgebrochen = _fuehre_tests_aus(tests.schritte, namensraum, skript, testdatei)
+    lebenszeichen()
+    ergebnisse, abgebrochen = _fuehre_tests_aus(tests.schritte, namensraum, skript, testdatei, lebenszeichen)
     return Auswertung(programmfehler=lauf.fehler, tests=ergebnisse, abgebrochen=abgebrochen)
 
 
@@ -678,11 +772,16 @@ def _test_namensraum(lauf: Lauf, skript: Path, quelltext: str) -> dict[str, Any]
 
 
 def _fuehre_tests_aus(
-    schritte: list[Schritt], namensraum: dict[str, Any], skript: Path, testdatei: Path
+    schritte: list[Schritt],
+    namensraum: dict[str, Any],
+    skript: Path,
+    testdatei: Path,
+    lebenszeichen: Callable[[], None],
 ) -> tuple[list[TestErgebnis], bool]:
     """Führt die Schritte nacheinander aus; liefert die Ergebnisse und ob nach einem Zeitlimit abgebrochen wurde.
 
     Schlägt eine Vorbereitung fehl, wird sie als ✗ gemeldet und der zugehörige Test übersprungen.
+    Nach jedem Schritt ruft es ``lebenszeichen`` auf.
     """
     ergebnisse: list[TestErgebnis] = []
     ueberspringen = False
@@ -700,6 +799,7 @@ def _fuehre_tests_aus(
                 )
             )
             return ergebnisse, True
+        lebenszeichen()
         if schritt.ist_test or meldung is not None:
             ergebnisse.append(TestErgebnis(schritt.name, meldung))
         ueberspringen = meldung is not None and not schritt.ist_test

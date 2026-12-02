@@ -80,8 +80,10 @@ assert nachts == erwartet, (
 # Der übergebene DataFrame bleibt unverändert
 original = tabelle(BEISPIEL)
 mit_nachtmarke(original)
-assert original.columns == ["benutzer", "stunde", "fehlversuche"], (
-    f"Nach mit_nachtmarke(protokoll) hat protokoll die Spalten {original.columns}; er darf nicht verändert werden."
+assert original.columns == ["benutzer", "stunde", "fehlversuche"] and original.rows() == BEISPIEL, (
+    f"Nach mit_nachtmarke(protokoll) hat protokoll die Spalten {original.columns} und die Zeilen {original.rows()}; "
+    "er darf nicht verändert werden.\nTipp: Arbeiten Sie mit with_columns, das einen neuen DataFrame zurückgibt, "
+    "statt mit Methoden wie insert_column, die den alten verändern."
 )
 
 # verdaechtig: das Beispiel aus der Aufgabe
@@ -91,6 +93,13 @@ assert isinstance(ergebnis, pl.DataFrame) and ergebnis.to_dicts() == erwartet, (
     f"verdaechtig(protokoll, 10) ergibt {als_text(ergebnis)}, erwartet war {erwartet}."
     + ("\nTipp: Mit select(\"benutzer\", \"fehlversuche\") bleiben nur diese beiden Spalten übrig."
        if isinstance(ergebnis, pl.DataFrame) and ergebnis.columns != ["benutzer", "fehlversuche"] else "")
+)
+
+# verdaechtig: genau die Spalten benutzer und fehlversuche, in dieser Reihenfolge
+spalten = ergebnis.columns if isinstance(ergebnis, pl.DataFrame) else als_text(ergebnis)
+assert spalten == ["benutzer", "fehlversuche"], (
+    f"verdaechtig(protokoll, 10) liefert die Spalten {spalten}, erwartet waren ['benutzer', 'fehlversuche'] in dieser "
+    "Reihenfolge.\nTipp: select(\"benutzer\", \"fehlversuche\") wählt die Spalten in der angegebenen Reihenfolge."
 )
 
 # verdaechtig: nur nächtliche Zeilen, auch wenn tagsüber viele Fehlversuche anfallen
@@ -141,6 +150,15 @@ erwartet = kennzahlen_von_hand(zeilen)
 assert isinstance(ergebnis, pl.DataFrame) and ergebnis.to_dicts() == erwartet, (
     f"kennzahlen für {zeilen} ergibt {als_text(ergebnis)}, erwartet war {erwartet}.\n"
     'Tipp: (pl.col("fehlversuche") > 0).sum() zählt die Zeilen, in denen die Bedingung True ist.'
+)
+
+# verdaechtig und kennzahlen verändern den übergebenen DataFrame nicht
+original = tabelle(BEISPIEL)
+verdaechtig(original, 10)
+kennzahlen(original)
+assert original.columns == ["benutzer", "stunde", "fehlversuche"] and original.rows() == BEISPIEL, (
+    "Nach verdaechtig(protokoll, 10) und kennzahlen(protokoll) hat protokoll die Spalten "
+    f"{original.columns} und die Zeilen {original.rows()}; er darf nicht verändert werden."
 )
 
 # Leeres Protokoll: kein Abbruch, alle drei Funktionen geben DataFrames zurück

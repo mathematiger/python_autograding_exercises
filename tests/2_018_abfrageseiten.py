@@ -4,26 +4,40 @@
 # thema: datenstrukturen
 # inhalt: Slicing und Kopien von Listen
 
+def tipp_zur_seite(ergebnisse, nummer, groesse, ergebnis):
+    """Sucht zur falschen Seite den Tipp, der zum Fehlerbild passt: Anfang oder Ende des Slice; sonst ""."""
+    anfang = (nummer - 1) * groesse
+    richtig = ergebnisse[anfang : anfang + groesse]
+    if ergebnis is None:
+        return "\nTipp: Geben Sie die Seite mit return zurück, statt sie auszugeben."
+    if not isinstance(ergebnis, list) or ergebnis == richtig:
+        return ""
+    if ergebnis == ergebnisse[anfang:groesse]:
+        return "\nTipp: Das Ende des Slice ist anfang + groesse, nicht groesse; liste[a:b] endet vor dem Index b."
+    if ergebnis and ergebnis == ergebnisse[nummer * groesse : nummer * groesse + groesse]:
+        return "\nTipp: Seite 1 beginnt beim Index 0; der Anfang ist (nummer - 1) * groesse, nicht nummer * groesse."
+    if ergebnis[:1] == richtig[:1]:
+        return (
+            "\nTipp: Der Anfang stimmt, aber die Seite ist zu lang oder zu kurz. Das Ende des Slice ist "
+            "anfang + groesse; das Element dort gehört schon zur nächsten Seite."
+        )
+    return ""
+
+
 namen = ["Abel", "Bauer", "Celik", "Dorn", "Ernst"]
 
 # Die erste Seite
 ergebnis = seite(namen, 1, 2)
-if ergebnis is None:
-    hinweis = "\nTipp: Geben Sie die Seite mit return zurück, statt sie auszugeben."
-elif ergebnis == namen[1 * 2 : 1 * 2 + 2]:
-    hinweis = "\nTipp: Seite 1 beginnt beim Index 0; der Anfang ist (nummer - 1) * groesse, nicht nummer * groesse."
-else:
-    hinweis = ""
 assert ergebnis == ["Abel", "Bauer"], (
-    f"seite({namen}, 1, 2) ergibt {ergebnis!r}, erwartet war ['Abel', 'Bauer'].{hinweis}"
+    f"seite({namen}, 1, 2) ergibt {ergebnis!r}, erwartet war ['Abel', 'Bauer']." + tipp_zur_seite(namen, 1, 2, ergebnis)
 )
 
 # Weitere Seiten (nicht fest hinschreiben!)
 for nummer, groesse, erwartet in [(2, 2, ["Celik", "Dorn"]), (2, 3, ["Dorn", "Ernst"]), (1, 5, namen)]:
     ergebnis = seite(namen, nummer, groesse)
     assert ergebnis == erwartet, (
-        f"seite({namen}, {nummer}, {groesse}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Seite nummer beginnt beim Index (nummer - 1) * groesse."
+        f"seite({namen}, {nummer}, {groesse}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+        + tipp_zur_seite(namen, nummer, groesse, ergebnis)
     )
 
 # Die letzte Seite ist kürzer, dahinter kommt nichts mehr
@@ -32,9 +46,12 @@ for nummer, groesse, erwartet in [(3, 2, ["Ernst"]), (4, 2, []), (1000000, 1000,
         ergebnis = seite(namen, nummer, groesse)
     except IndexError as fehler:
         ergebnis = fehler
+    if isinstance(ergebnis, IndexError):
+        hinweis = "\nTipp: Ein Slice wie liste[4:6] darf über das Ende hinausreichen, ein einzelner Index nicht."
+    else:
+        hinweis = tipp_zur_seite(namen, nummer, groesse, ergebnis)
     assert ergebnis == erwartet, (
-        f"seite({namen}, {nummer}, {groesse}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Ein Slice wie liste[4:6] darf über das Ende hinausreichen."
+        f"seite({namen}, {nummer}, {groesse}) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
     )
 
 # Eine leere Abfrage hat nur leere Seiten
@@ -44,13 +61,14 @@ assert ergebnis == [], f"seite([], 1, 10) ergibt {ergebnis!r}, erwartet war []."
 # Die Seite ist eine neue Liste
 alle = ["a", "b", "c"]
 ergebnis = seite(alle, 1, 3)
-if ergebnis == alle:
-    hinweis = "Sie geben die Liste selbst zurück. Tipp: Ein Slice wie ergebnisse[0:3] ist immer eine neue Liste."
+if ergebnis is alle:
+    meldung = (
+        'seite(["a", "b", "c"], 1, 3) gibt die Liste selbst zurück, erwartet war eine neue Liste mit denselben '
+        "Einträgen.\nTipp: Ein Slice wie ergebnisse[0:3] ist immer eine neue Liste."
+    )
 else:
-    hinweis = f"Ihre Funktion ergibt {ergebnis!r}, erwartet war ['a', 'b', 'c']."
-assert ergebnis == alle and ergebnis is not alle, (
-    f'seite(["a", "b", "c"], 1, 3) soll eine neue Liste mit denselben Namen zurückgeben, nicht die Liste selbst. {hinweis}'
-)
+    meldung = f'seite(["a", "b", "c"], 1, 3) ergibt {ergebnis!r}, erwartet war die neue Liste [\'a\', \'b\', \'c\'].'
+assert ergebnis == alle and ergebnis is not alle, meldung
 
 # mit_korrektur aus dem Beispiel
 namen = ["Abel", "Bauer", "Celik", "Dorn", "Ernst"]

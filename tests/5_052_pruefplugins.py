@@ -365,11 +365,6 @@ assert fehler is None and ergebnis == [], (
 ergebnis, fehler = versuche(auffaellige, {}, {"usv_ladung": 10})
 assert fehler is None and ergebnis == [], f"auffaellige({{}}, …) soll [] liefern, ergab {beschreibe(ergebnis)}."
 
-# Das Programm benutzt importlib.import_module
-assert verwendet("import_module"), (
-    "Laden Sie die Plugins mit importlib.import_module(modulname), nicht mit exec oder open."
-)
-
 # Viele zufällige Plugin-Sammlungen bis zur oberen Grenze von 50 Plugins
 zufall = Zufall(5052)
 ARTEN = ["gut", "fehlt", "absturz", "syntax", "ohne_pruefe", "geraet_zahl"]

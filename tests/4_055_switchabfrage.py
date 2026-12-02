@@ -204,9 +204,15 @@ ergebnis = wert_von(lambda: erster_erreichbarer(netz, ["sw-2", "sw-3", "sw-1"], 
 assert ergebnis == ("sw-3", "IOS 16.9"), f"erster_erreichbarer(netz, ['sw-2', 'sw-3', 'sw-1'], 'show version') ergibt {ergebnis!r}, erwartet war ('sw-3', 'IOS 16.9')."
 
 # erster_erreichbarer öffnet nach dem ersten Treffer keine Sitzung mehr
-assert netz.versuche == ["sw-2", "sw-3"] and netz.offene == [], (
-    f"erster_erreichbarer hat sich bei {netz.versuche} angemeldet (offen: {netz.offene}), erwartet war nur ['sw-2', 'sw-3'] und keine offene Sitzung.\n"
+assert netz.versuche == ["sw-2", "sw-3"], (
+    f"erster_erreichbarer hat sich bei {netz.versuche} angemeldet, erwartet war nur bei ['sw-2', 'sw-3'].\n"
     "Tipp: Ein return im with-Block von suppress beendet die Funktion sofort."
+)
+
+# erster_erreichbarer schließt die Sitzung wieder (im Beispiel ist netz.offene danach leer)
+assert ergebnis == ("sw-3", "IOS 16.9") and netz.offene == [], (
+    f"Nach erster_erreichbarer ist noch die Sitzung zu {netz.offene} offen (Ergebnis {ergebnis!r}); erwartet war keine.\n"
+    "Tipp: Holen Sie die Antwort über mit_sitzung, dann wird die Sitzung auch hier geschlossen."
 )
 
 # erster_erreichbarer: der erste Switch ist gleich erreichbar
@@ -238,26 +244,43 @@ assert ergebnis is None, f"erster_erreichbarer(netz, [], 'x') ergibt {ergebnis!r
 erwartet = "IOS 15.2\n{'sw-1': 'IOS 15.2', 'sw-3': 'IOS 16.9'}\n('sw-3', 'IOS 16.9')\nset()"
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Netze
+def zufallsnetz(switches, zustand):
+    """Ein neues Testnetz mit den Switches und den nicht erreichbaren oder ablehnenden Hosts aus zustand."""
+    return Testnetz(
+        switches,
+        nicht_erreichbar=[host for host in zustand if zustand[host] == "timeout"],
+        abgelehnt=[host for host in zustand if zustand[host] == "abgelehnt"],
+    )
+
+
 zufall = Zufall(4055)
+faelle = []
 for _ in range(200):
     hosts = [f"sw-{nummer}" for nummer in range(zufall.randint(0, 12))]
     zustand = {host: zufall.choice(["ok", "ok", "timeout", "abgelehnt"]) for host in hosts}
     switches = {host: {"show version": f"V{zufall.randint(1, 99)}"} for host in hosts if zustand[host] == "ok"}
-    netz = Testnetz(
-        switches,
-        nicht_erreichbar=[h for h in hosts if zustand[h] == "timeout"],
-        abgelehnt=[h for h in hosts if zustand[h] == "abgelehnt"],
-    )
     zufall.shuffle(hosts)
+    faelle.append((hosts, zustand, switches))
+
+# Viele zufällige Netze: befrage_alle
+for hosts, zustand, switches in faelle:
+    netz = zufallsnetz(switches, zustand)
     erwartet = {host: switches[host]["show version"] for host in hosts if host in switches}
     ergebnis = wert_von(lambda: befrage_alle(netz, hosts, "show version"))
     assert ergebnis == erwartet and list(ergebnis) == list(erwartet) and netz.offene == [], (
-        f"befrage_alle für {zustand} in der Reihenfolge {hosts} ergibt {ergebnis!r}, erwartet war {erwartet}."
+        f"befrage_alle für {zustand} in der Reihenfolge {hosts} ergibt {ergebnis!r} (danach offen: {netz.offene}), "
+        f"erwartet war {erwartet} und keine offene Sitzung."
     )
-    erster = next(((host, antwort) for host, antwort in erwartet.items()), None)
+
+# Viele zufällige Netze: erster_erreichbarer
+for hosts, zustand, switches in faelle:
+    netz = zufallsnetz(switches, zustand)
+    erster = next(((host, switches[host]["show version"]) for host in hosts if host in switches), None)
     ergebnis = wert_von(lambda: erster_erreichbarer(netz, hosts, "show version"))
-    assert ergebnis == erster and netz.offene == [], f"erster_erreichbarer für {zustand} in der Reihenfolge {hosts} ergibt {ergebnis!r}, erwartet war {erster}."
+    assert ergebnis == erster and netz.offene == [], (
+        f"erster_erreichbarer für {zustand} in der Reihenfolge {hosts} ergibt {ergebnis!r} (danach offen: {netz.offene}), "
+        f"erwartet war {erster} und keine offene Sitzung."
+    )
 
 # Obere Grenze: 500 Switches, jeder dritte nicht erreichbar
 hosts = [f"sw-{nummer}" for nummer in range(500)]

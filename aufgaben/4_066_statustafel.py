@@ -21,7 +21,7 @@ Schreiben Sie drei Funktionen, die Text zurückgeben:
   linksbündig in 12 Zeichen mit Punkten aufgefüllt, ein Leerzeichen, die
   CPU-Last in Prozent rechtsbündig in 6 Zeichen mit einer
   Nachkommastelle, " % ", und die Änderung zur letzten Minute mit
-  Vorzeichen (+ oder -) und einer Nachkommastelle.
+  Vorzeichen (+ oder -, bei 0 ein +) und einer Nachkommastelle.
 - `wertespalte(werte, breite, stellen)`: eine Liste, in der jeder Wert
   rechtsbündig in breite Zeichen mit stellen Nachkommastellen steht.
 

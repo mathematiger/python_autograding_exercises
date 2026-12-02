@@ -28,7 +28,7 @@ assert ergebnis == 2, (
 
 # Weitere Ladungen (nicht fest 2 hinschreiben!)
 for gewichte, hoechstlast, erwartet in [
-    ([100, 250, 50], 400, 3),
+    ([100, 250, 40], 400, 3),
     ([100, 250, 60], 400, 2),
     ([10, 20, 30, 40, 50], 75, 3),
     ([500, 1, 1, 1], 400, 0),

@@ -174,11 +174,15 @@ class Zaehlzeiten(list):
 zeiten = Zaehlzeiten(range(1000))
 schnitt = GleitenderSchnitt(zeiten, 10)
 beim_erzeugen = Zaehlzeiten.lesezugriffe
-assert beim_erzeugen <= 11, (
+erster, fehler = holen(schnitt, 1)
+assert gleich(erster, [4.5]) and beim_erzeugen <= 11, (
     f"GleitenderSchnitt(1000 Zeiten, 10) hat die Zeiten schon beim Erzeugen {beim_erzeugen}-mal gelesen; "
     "erlaubt sind höchstens 11 (ein Fenster). Es sieht so aus, als würden schon alle Mittelwerte im Voraus "
     "berechnet.\n"
     "Tipp: Berechnen Sie in __init__ keine Mittelwerte im Voraus; __next__ rechnet jeweils nur das nächste Fenster."
+    if beim_erzeugen > 11
+    else f"Beim Iterator über die Zeiten 0 bis 999 mit breite 10 ergibt das erste next() "
+    f"{erster[0] if erster else fehler!r}, erwartet war 4.5."
 )
 
 # Faul: Das Erzeugen rechnet noch nicht mit allen Zeiten
@@ -210,11 +214,15 @@ class Zaehlzahl(int):
 zeiten = [Zaehlzahl(nummer) for nummer in range(1000)]
 schnitt = GleitenderSchnitt(zeiten, 10)
 beim_erzeugen = Zaehlzahl.rechenschritte
-assert beim_erzeugen <= 20, (
+erster, fehler = holen(schnitt, 1)
+assert gleich(erster, [4.5]) and beim_erzeugen <= 20, (
     f"GleitenderSchnitt(1000 Zeiten, 10) hat beim Erzeugen schon {beim_erzeugen}-mal mit den Zeiten gerechnet; "
     "erlaubt sind höchstens 20 (zwei Fenster). Es sieht so aus, als würden schon alle Mittelwerte im Voraus "
     "berechnet.\n"
     "Tipp: Berechnen Sie in __init__ keine Mittelwerte im Voraus; __next__ rechnet jeweils nur das nächste Fenster."
+    if beim_erzeugen > 20
+    else f"Beim Iterator über die Zeiten 0 bis 999 mit breite 10 ergibt das erste next() "
+    f"{erster[0] if erster else fehler!r}, erwartet war 4.5."
 )
 
 # Weder __iter__ noch __next__ ist eine Generatorfunktion mit yield

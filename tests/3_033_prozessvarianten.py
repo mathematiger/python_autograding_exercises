@@ -91,3 +91,6 @@ assert schritte_30 <= 1000 and schritte_120 <= 4000, (
     "1000 und 4000, also O(n).\nTipp: Ohne Nachschlagen im merker wird dasselbe Teilergebnis immer wieder "
     "berechnet; prüfen Sie if n in merker, bevor Sie rekursiv rechnen."
 )
+# Die Ausgabe des Programms stimmt
+erwartete_ausgabe = "4\n274"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

@@ -113,7 +113,7 @@ assert ergebnis == [1, 2, None], (
 
 # Jede Methode hat eigene Zähler und ihr eigenes maximal
 kanal = Kanal("mail")
-ergebnis = [wert_von(lambda: kanal.sms("a")), wert_von(lambda: kanal.anruf(110)), wert_von(lambda: kanal.anruf(110)), wert_von(lambda: kanal.sms("b"))]
+ergebnis = [wert_von(lambda: kanal.sms("a")), wert_von(lambda: kanal.anruf(4711)), wert_von(lambda: kanal.anruf(4711)), wert_von(lambda: kanal.sms("b"))]
 assert ergebnis == [1, "verbunden", None, 3], (
     f"sms, anruf, anruf, sms ergeben {ergebnis!r}, erwartet war [1, 'verbunden', None, 3] (anruf darf einmal, sms zweimal).\n"
     "Tipp: Führen Sie die Zähler je Methode, etwa unter methode.__name__."
@@ -155,9 +155,9 @@ assert ergebnis is None and wert_von(lambda: neu.sms("a")) == 1, f"freigeben auf
 
 # Ein Aufruf mit Ausnahme zählt als ausgeführt, die Ausnahme fliegt weiter
 kanal = Kanal("dns")
-ergebnis = [wert_von(lambda: kanal.anruf(0)), wert_von(lambda: kanal.anruf(112))]
+ergebnis = [wert_von(lambda: kanal.anruf(0)), wert_von(lambda: kanal.anruf(4711))]
 assert ergebnis == ["Testfehler: keine gültige Nummer", None], (
-    f"anruf(0) und danach anruf(112) ergeben {ergebnis!r}, erwartet war der Testfehler und danach None.\n"
+    f"anruf(0) und danach anruf(4711) ergeben {ergebnis!r}, erwartet war der Testfehler und danach None.\n"
     "Tipp: Zählen Sie den Aufruf, bevor Sie die Methode aufrufen."
 )
 

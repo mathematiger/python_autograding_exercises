@@ -56,13 +56,16 @@ def meldung(funktion, ankuenfte, platz, erwartet, hinweis=""):
     return ergebnis == erwartet, text
 
 
-def pruefe_beide(ankuenfte, platz, hinweis=""):
-    """Prüft weiterleiten und wartezeiten gegen die Vergleichslösung; liefert (stimmt, Meldung)."""
-    erwartet_weiter, erwartet_warten = vergleich(ankuenfte, platz)
-    stimmt, text = meldung(weiterleiten, ankuenfte, platz, erwartet_weiter, hinweis)
-    if not stimmt:
-        return stimmt, text
-    return meldung(wartezeiten, ankuenfte, platz, erwartet_warten, hinweis)
+def pruefe_weiterleiten(ankuenfte, platz):
+    """Prüft weiterleiten gegen die Vergleichslösung; liefert (stimmt, Meldung)."""
+    erwartet_weiter, _ = vergleich(ankuenfte, platz)
+    return meldung(weiterleiten, ankuenfte, platz, erwartet_weiter)
+
+
+def pruefe_wartezeiten(ankuenfte, platz):
+    """Prüft wartezeiten gegen die Vergleichslösung; liefert (stimmt, Meldung)."""
+    _, erwartet_warten = vergleich(ankuenfte, platz)
+    return meldung(wartezeiten, ankuenfte, platz, erwartet_warten)
 
 
 def zufallsankuenfte(zufall, takte, hoechstens):
@@ -155,6 +158,12 @@ except Exception:
     pass
 assert ankuenfte == BEISPIEL, f"Nach weiterleiten ist ankuenfte {ankuenfte}; es sollte unverändert bleiben."
 
+# wartezeiten benutzt weiterleiten
+assert verwendet("weiterleiten", in_funktion="wartezeiten"), (
+    "wartezeiten ruft weiterleiten nicht auf. Benutzen Sie das Ergebnis von weiterleiten, statt den Puffer "
+    "noch einmal nachzubauen."
+)
+
 # Der Puffer ist eine deque
 assert verwendet("deque") and verwendet("popleft"), (
     "Ihr Code verwendet keine deque mit popleft(). Eine Liste mit pop(0) braucht für jedes Paket so viele "
@@ -165,16 +174,26 @@ assert verwendet("deque") and verwendet("popleft"), (
 erwartet = "\n".join(str(teil) for teil in vergleich(BEISPIEL, 2))
 assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
 
-# Viele zufällige Ankünfte
 zufall = Zufall(3057)
-for _ in range(500):
-    ankuenfte = zufallsankuenfte(zufall, zufall.randint(0, 8), zufall.randint(0, 4))
-    stimmt, text = pruefe_beide(ankuenfte, zufall.randint(1, 5))
+faelle = [(zufallsankuenfte(zufall, zufall.randint(0, 8), zufall.randint(0, 4)), zufall.randint(1, 5)) for _ in range(500)]
+
+# Viele zufällige Ankünfte: weiterleiten
+for ankuenfte, platz in faelle:
+    stimmt, text = pruefe_weiterleiten(ankuenfte, platz)
+    assert stimmt, text
+
+# Viele zufällige Ankünfte: wartezeiten
+for ankuenfte, platz in faelle:
+    stimmt, text = pruefe_wartezeiten(ankuenfte, platz)
     assert stimmt, text
 
 # Obere Grenze: 10 000 Takte mit zusammen etwa 100 000 Paketen, kleiner Puffer
 ankuenfte = zufallsankuenfte(zufall, 10000, 19)
-stimmt, text = pruefe_beide(ankuenfte, 50)
+stimmt, text = pruefe_weiterleiten(ankuenfte, 50)
+assert stimmt, text
+
+# Obere Grenze: wartezeiten bei 10 000 Takten
+stimmt, text = pruefe_wartezeiten(ankuenfte, 50)
 assert stimmt, text
 
 # Obere Grenze: 100 000 Pakete auf einmal in einen großen Puffer

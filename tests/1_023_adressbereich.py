@@ -31,6 +31,16 @@ def hinweis_zu(ausgabe, erste, letzte):
     return ""
 
 
+def kurze_meldung(ausgabe, erste, letzte):
+    """Beschreibt erwartete und tatsächliche Ausgabe knapp über Zeilenzahl, erste und letzte Zeilen."""
+    zeilen = ausgabe.split("\n")
+    return (
+        f"Bei den Eingaben {erste} und {letzte} erwartet: {letzte - erste + 2} Zeilen von 192.168.10.{erste} bis "
+        f"192.168.10.{letzte} und dann „{letzte - erste + 1} Adressen im Bereich.“. Ihr Programm gibt {len(zeilen)} "
+        f"Zeilen aus, die ersten: {zeilen[:2]}, die letzten: {zeilen[-2:]}{hinweis_zu(ausgabe, erste, letzte)}"
+    )
+
+
 def ohne_leerzeichen(text):
     """Gibt den Text locker vergleichbar und ohne Leerzeichen zurück."""
     return vergleichbar(text.replace(" ", ""))
@@ -87,15 +97,10 @@ assert stimmt_inhaltlich(ausgabe, 50, 50), (
 # Eine for-Schleife mit range wird benutzt
 assert verwendet("for") and verwendet("range"), "Benutzen Sie für diese Aufgabe eine for-Schleife mit range(…, …)."
 
-# Die Ränder: der ganze Bereich von 1 bis 254 und nur die 254
+# Die Ränder: der ganze Bereich von 1 bis 254, nur die 254, nur die 1 und 1 bis 2
 for erste, letzte in [(1, 254), (254, 254), (1, 1), (1, 2)]:
     ausgabe = starte(str(erste), str(letzte))
-    zeilen = ausgabe.split("\n")
-    assert stimmt_inhaltlich(ausgabe, erste, letzte), (
-        f"Bei den Eingaben {erste} und {letzte} erwartet: {letzte - erste + 2} Zeilen von 192.168.10.{erste} bis "
-        f"192.168.10.{letzte} und dann „{letzte - erste + 1} Adressen im Bereich.“. Ihr Programm gibt {len(zeilen)} "
-        f"Zeilen aus, die ersten: {zeilen[:2]}, die letzten: {zeilen[-2:]}{hinweis_zu(ausgabe, erste, letzte)}"
-    )
+    assert stimmt_inhaltlich(ausgabe, erste, letzte), kurze_meldung(ausgabe, erste, letzte)
 
 # 40 zufällige Bereiche
 zufall = Zufall(1023)
@@ -103,7 +108,4 @@ for _ in range(40):
     erste = zufall.randint(1, 254)
     letzte = zufall.randint(erste, min(254, erste + 30))
     ausgabe = starte(str(erste), str(letzte))
-    assert stimmt_inhaltlich(ausgabe, erste, letzte), (
-        f"Bei den Eingaben {erste} und {letzte} erwartet:\n{erwartete_ausgabe(erste, letzte)}\n"
-        f"Ihr Programm gibt aus:\n{ausgabe}{hinweis_zu(ausgabe, erste, letzte)}"
-    )
+    assert stimmt_inhaltlich(ausgabe, erste, letzte), kurze_meldung(ausgabe, erste, letzte)

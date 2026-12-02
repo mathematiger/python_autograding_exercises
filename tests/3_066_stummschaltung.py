@@ -149,7 +149,7 @@ assert bereinigt(ergebnis) == [(1, 7)], meldung_gierig(7, [1], ergebnis, [(1, 7)
 ergebnis = wert_von(gierig, 0, list(STANDARD))
 assert bereinigt(ergebnis) == [], meldung_gierig(0, STANDARD, ergebnis, [], "Bei 0 Minuten wird keine Stufe geklickt: [].")
 
-# gierig: genau eine Stufe
+# gierig: minuten ist genau die größte Stufe, die Stufe 1 kommt nicht vor
 ergebnis = wert_von(gierig, 1000, [1000, 1])
 assert bereinigt(ergebnis) == [(1000, 1)], meldung_gierig(1000, [1000, 1], ergebnis, [(1000, 1)])
 

@@ -193,9 +193,11 @@ assert schritte_gross <= 6 * schritte_klein, (
 
 # Obere Grenze: n = 5000 mit der Größe 1 (rekursiv wären das 5000 offene Aufrufe)
 groessen = [1, 2, 5]
+rekursionsfehler = "RecursionError" in str(wert_von(rahmenfolgen, 5000, list(groessen)))
 stimmt, text = folgen_meldung(
     5000, groessen, vergleich_tabelle(5000, groessen)[5000],
-    "Rekursion stößt bei n = 5000 an das Rekursionslimit; füllen Sie die Tabelle mit einer Schleife von unten.",
+    "Rekursion stößt bei n = 5000 an das Rekursionslimit; füllen Sie die Tabelle ohne Rekursion von unten."
+    if rekursionsfehler else "",
 )
 assert stimmt, text
 

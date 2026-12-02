@@ -95,6 +95,32 @@ def abarbeiten(schlange):
     return ergebnis
 
 
+def ausfuehren(aufruf):
+    """Führt aufruf() aus; liefert (Ergebnis, None) oder bei einer Ausnahme (None, die Ausnahme)."""
+    try:
+        return aufruf(), None
+    except Exception as ausnahme:
+        return None, ausnahme
+
+
+def gezeigt(ergebnis, fehler):
+    """Das Ergebnis zum Anzeigen, oder die Ausnahme, wenn eine kam."""
+    if fehler is not None:
+        return f"die Ausnahme {type(fehler).__name__}: {fehler}"
+    return repr(ergebnis)
+
+
+def vergleicht_dictionaries(fehler):
+    """True, wenn fehler der TypeError ist, den der Vergleich zweier Dictionaries im Heap auslöst."""
+    return isinstance(fehler, TypeError) and "dict" in str(fehler)
+
+
+TIPP_NUMMER = (
+    "\nTipp: Mit Tupeln (prioritaet, ereignis) vergleicht Python bei gleicher Priorität die Dictionaries, und das "
+    "geht nicht. Eine laufende Nummer dazwischen ist nie doppelt."
+)
+
+
 def fehler_bei(funktion):
     """Ruft funktion() auf und gibt die Ausnahme zurück oder None, wenn keine kam."""
     try:
@@ -174,22 +200,32 @@ assert ergebnis == [("Export", 1450), ("Suche", 870), ("Bericht", 870)] and prot
     "Tipp: Entfernen oder sortieren Sie nicht in der übergebenen Liste."
 )
 
+def beispiel_abarbeiten():
+    """Reiht die vier Ereignisse aus dem Beispiel ein und holt sie mit naechstes wieder heraus."""
+    schlange = Ereignisschlange()
+    schlange.einreihen({"art": "neuzeichnen", "bereich": "liste"}, 2)
+    schlange.einreihen({"art": "taste", "zeichen": "a"}, 0)
+    schlange.einreihen({"art": "zeitgeber", "name": "autosave"}, 1)
+    schlange.einreihen({"art": "klick", "x": 40, "y": 12}, 0)
+    return [schlange.naechstes() for _ in range(4)]
+
+
 # Ereignisschlange: das Beispiel
-schlange = Ereignisschlange()
-schlange.einreihen({"art": "neuzeichnen", "bereich": "liste"}, 2)
-schlange.einreihen({"art": "taste", "zeichen": "a"}, 0)
-schlange.einreihen({"art": "zeitgeber", "name": "autosave"}, 1)
-schlange.einreihen({"art": "klick", "x": 40, "y": 12}, 0)
-ergebnis = [schlange.naechstes() for _ in range(4)]
+ergebnis, fehler = ausfuehren(beispiel_abarbeiten)
 erwartet = [
     {"art": "taste", "zeichen": "a"},
     {"art": "klick", "x": 40, "y": 12},
     {"art": "zeitgeber", "name": "autosave"},
     {"art": "neuzeichnen", "bereich": "liste"},
 ]
+if vergleicht_dictionaries(fehler):
+    tipp = TIPP_NUMMER
+elif fehler is None:
+    tipp = "\nTipp: Legen Sie Tupel (prioritaet, laufende_nummer, ereignis) mit heapq.heappush in eine Liste."
+else:
+    tipp = ""
 assert ergebnis == erwartet, (
-    f"Viermal naechstes() nach dem Beispiel ergibt\n{ergebnis!r},\nerwartet war\n{erwartet!r}.\n"
-    "Tipp: Legen Sie Tupel (prioritaet, laufende_nummer, ereignis) mit heapq.heappush in eine Liste."
+    f"Viermal naechstes() nach dem Beispiel ergibt\n{gezeigt(ergebnis, fehler)},\nerwartet war\n{erwartet!r}.{tipp}"
 )
 
 # Ereignisschlange: die kleinste Priorität zuerst
@@ -202,14 +238,24 @@ assert ergebnis == [0, 3, 5, 7, 9], (
     "erwartet war [0, 3, 5, 7, 9]: kleiner ist dringender."
 )
 
+def tasten_abarbeiten():
+    """Reiht fünf Tasten mit derselben Priorität ein und gibt ihre Zeichen in der Reihenfolge von naechstes zurück."""
+    schlange = Ereignisschlange()
+    for zeichen in "zebra":
+        schlange.einreihen({"zeichen": zeichen}, 0)
+    return "".join(schlange.naechstes()["zeichen"] for _ in range(5))
+
+
 # Ereignisschlange: gleiche Priorität in Eingangsreihenfolge
-schlange = Ereignisschlange()
-for zeichen in "zebra":
-    schlange.einreihen({"zeichen": zeichen}, 0)
-ergebnis = "".join(schlange.naechstes()["zeichen"] for _ in range(5))
+ergebnis, fehler = ausfuehren(tasten_abarbeiten)
+if vergleicht_dictionaries(fehler):
+    tipp = TIPP_NUMMER
+elif fehler is None:
+    tipp = "\nTipp: Eine laufende Nummer im Tupel hinter der Priorität hält die Eingangsreihenfolge fest."
+else:
+    tipp = ""
 assert ergebnis == "zebra", (
-    f"Fünf Tasten z, e, b, r, a mit derselben Priorität kommen als {ergebnis!r} heraus, erwartet war 'zebra'.\n"
-    "Tipp: Eine laufende Nummer im Tupel hinter der Priorität hält die Eingangsreihenfolge fest."
+    f"Fünf Tasten z, e, b, r, a mit derselben Priorität ergeben {gezeigt(ergebnis, fehler)}, erwartet war 'zebra'.{tipp}"
 )
 
 # Ereignisschlange: Dictionaries mit gleicher Priorität lösen keinen TypeError aus
@@ -218,9 +264,8 @@ fehler = fehler_bei(lambda: [schlange.einreihen({"art": "klick", "x": x}, 1) for
 ergebnis = None if fehler else [schlange.naechstes()["x"] for _ in range(3)]
 assert fehler is None and ergebnis == [30, 10, 20], (
     "Drei Klicks mit Priorität 1 einreihen und herausholen: "
-    f"{'Ausnahme ' + repr(fehler) if fehler else 'Reihenfolge ' + str(ergebnis)}, erwartet war die Reihenfolge [30, 10, 20].\n"
-    "Tipp: Mit Tupeln (prioritaet, ereignis) vergleicht Python bei gleicher Priorität die Dictionaries, und das "
-    "geht nicht. Eine laufende Nummer dazwischen ist nie doppelt."
+    f"{'Ausnahme ' + repr(fehler) if fehler else 'Reihenfolge ' + str(ergebnis)}, erwartet war die Reihenfolge [30, 10, 20]."
+    + (TIPP_NUMMER if vergleicht_dictionaries(fehler) else "")
 )
 
 # Ereignisschlange: vorschau zeigt das nächste, ohne es zu entfernen
@@ -260,22 +305,34 @@ schlange.naechstes()
 fehler = fehler_bei(schlange.vorschau)
 assert isinstance(fehler, IndexError), (
     f"vorschau() bei leerer Schlange (nach einreihen und naechstes) löst {fehler!r} aus, erwartet war ein IndexError.\n"
-    "Tipp: heap[0] einer leeren Liste löst ihn schon selbst aus; prüfen Sie aber, ob die Liste leer ist."
+    "Tipp: naechstes() muss das Ereignis wirklich aus dem Heap entfernen (heapq.heappop); "
+    "heap[0] einer leeren Liste löst den IndexError dann von selbst aus."
 )
 
+def abwechselnd():
+    """einreihen A(1), B(1), naechstes, einreihen C(1), D(0), dreimal naechstes; gibt die Namen in dieser Reihenfolge zurück."""
+    schlange = Ereignisschlange()
+    schlange.einreihen({"n": "A"}, 1)
+    schlange.einreihen({"n": "B"}, 1)
+    erstes = schlange.naechstes()["n"]
+    schlange.einreihen({"n": "C"}, 1)
+    schlange.einreihen({"n": "D"}, 0)
+    return [erstes] + [schlange.naechstes()["n"] for _ in range(3)]
+
+
 # Ereignisschlange: einreihen und naechstes abwechselnd
-schlange = Ereignisschlange()
-schlange.einreihen({"n": "A"}, 1)
-schlange.einreihen({"n": "B"}, 1)
-erstes = schlange.naechstes()["n"]
-schlange.einreihen({"n": "C"}, 1)
-schlange.einreihen({"n": "D"}, 0)
-rest = [schlange.naechstes()["n"] for _ in range(3)]
-assert [erstes] + rest == ["A", "D", "B", "C"], (
+ergebnis, fehler = ausfuehren(abwechselnd)
+if vergleicht_dictionaries(fehler):
+    # Bei gleicher Priorität und gleicher Nummer vergleicht der Heap die Dictionaries, etwa bei einer Nummer aus len(heap)
+    tipp = (
+        "\nTipp: Jedes Tupel braucht hinter der Priorität eine laufende Nummer, die auch dann weiterzählt, wenn "
+        "zwischendurch Ereignisse entnommen werden; len(heap) ist dafür nicht geeignet."
+    )
+else:
+    tipp = ""
+assert ergebnis == ["A", "D", "B", "C"], (
     "einreihen A(1), B(1), naechstes, einreihen C(1), D(0), dreimal naechstes: "
-    f"Reihenfolge {[erstes] + rest}, erwartet war ['A', 'D', 'B', 'C'].\n"
-    "Tipp: Die laufende Nummer muss weiterzählen, auch wenn zwischendurch Ereignisse entnommen werden; "
-    "len(heap) ist dafür nicht geeignet."
+    f"ergibt {gezeigt(ergebnis, fehler)}, erwartet war ['A', 'D', 'B', 'C'].{tipp}"
 )
 
 # Ereignisschlange: zwei Schlangen sind unabhängig
@@ -304,9 +361,8 @@ for _ in range(300):
     erwartet = vergleich_langsamste(protokoll, k)
     assert ergebnis == erwartet, f"langsamste({protokoll}, {k})\nergibt {ergebnis!r},\nerwartet war {erwartet!r}."
 
-# Viele zufällige Folgen von einreihen und naechstes
-zufall = Zufall(40740)
-for _ in range(200):
+def zufallsfolge(zufall):
+    """Ruft einreihen und naechstes zufällig abwechselnd auf; gibt die erste Abweichung als Text zurück oder None."""
     schlange = Ereignisschlange()
     wartend = []
     nummer = 0
@@ -316,17 +372,29 @@ for _ in range(200):
             schritte.append("naechstes()")
             erwartet = min(wartend, key=lambda eintrag: (eintrag[0], eintrag[1]["nr"]))
             wartend.remove(erwartet)
-            ergebnis = schlange.naechstes()
-            assert ergebnis == erwartet[1], (
-                f"Nach {', '.join(schritte)}\nliefert das letzte naechstes() {ergebnis!r}, erwartet war {erwartet[1]!r}."
-            )
+            ergebnis, fehler = ausfuehren(schlange.naechstes)
+            if ergebnis != erwartet[1]:
+                return (
+                    f"Nach {', '.join(schritte)}\nliefert das letzte naechstes() {gezeigt(ergebnis, fehler)}, "
+                    f"erwartet war {erwartet[1]!r}."
+                )
         else:
             prioritaet = zufall.randint(0, 9)
             ereignis = {"nr": nummer}
             nummer += 1
             schritte.append(f"einreihen({ereignis}, {prioritaet})")
-            schlange.einreihen(ereignis, prioritaet)
+            _, fehler = ausfuehren(lambda: schlange.einreihen(ereignis, prioritaet))
+            if fehler is not None:
+                return f"Nach {', '.join(schritte)}\nlöst das letzte einreihen {gezeigt(None, fehler)} aus."
             wartend.append((prioritaet, ereignis))
+    return None
+
+
+# Viele zufällige Folgen von einreihen und naechstes
+zufall = Zufall(40740)
+for _ in range(200):
+    abweichung = zufallsfolge(zufall)
+    assert abweichung is None, abweichung
 
 # Laufzeit: langsamste sortiert nicht das ganze Protokoll
 zufall = Zufall(47)

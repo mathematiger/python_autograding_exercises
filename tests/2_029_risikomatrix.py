@@ -113,7 +113,6 @@ for _ in range(300):
     risiken = []
     for _ in range(zufall.randint(0, 12)):
         risiken.append((zufall.choice(NAMEN), zufall.randint(1, 5), zufall.randint(1, 5)))
-    grenze = zufall.randint(1, 25)
     raster = matrix(risiken)
     erwartet = matrix_von_hand(risiken)
     assert raster == erwartet, f"matrix({risiken}) ergibt {raster!r}, erwartet war {erwartet!r}."

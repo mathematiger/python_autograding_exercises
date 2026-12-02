@@ -74,8 +74,8 @@ format(text, f">{breite}") oder text.rjust(breite). Die spec zerlegt man
 zum Beispiel, indem man zuerst eine passende Einheit am Ende abschneidet
 (spec.endswith(...)) und den Rest vorn prüft: Ziffern (rest.isdigit()),
 dann vielleicht ein Punkt und wieder Ziffern. Ein regulärer Ausdruck wie
-re.fullmatch (Aufgabe 4_067)(r"([0-9]*)(?:[.]([0-9]+))?(B|kB|MB|GB|TB|auto)",
-spec) erledigt das in einem Schritt; er liefert None, wenn die spec nicht
+re.fullmatch(r"([0-9]*)(?:[.]([0-9]+))?(B|kB|MB|GB|TB|auto)", spec)
+(Aufgabe 4_067) erledigt das in einem Schritt; er liefert None, wenn die spec nicht
 passt.
 
 Unbekannte Angaben sollte `__format__` nicht stillschweigend übergehen,

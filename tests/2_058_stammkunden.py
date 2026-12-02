@@ -253,3 +253,40 @@ else:
         "Tipp: Eine einzige Schleife, die sich den vorigen Wert und den bisher besten Kunden merkt."
     )
 assert ergebnis == erwartet and liste.lesezugriffe <= erlaubt, text
+
+
+class Durchlaufliste(Zaehlliste):
+    """Zählt wie Zaehlliste und zählt dazu, wie oft die Leseposition weit nach vorn zurückspringt."""
+
+    def __init__(self, werte):
+        """Übernimmt die Werte; noch kein Sprung zurück."""
+        super().__init__(werte)
+        self.letzte_position = 0
+        self.neuanfaenge = 0
+
+    def __getitem__(self, index):
+        """Liefert den Wert wie Zaehlliste und merkt sich einen Sprung über mehr als die halbe Liste zurück."""
+        if isinstance(index, int):
+            position = index if index >= 0 else len(self.werte) + index
+            # Kurze Sprünge zurück (nummern[i - 1], Anfang der laufenden Serie) gehören zu einem Durchlauf
+            if self.letzte_position - position > len(self.werte) // 2:
+                self.neuanfaenge += 1
+            self.letzte_position = position
+        return super().__getitem__(index)
+
+
+# Obere Grenze: beide Funktionen gehen die Liste nur einmal von vorn nach hinten durch
+zweimal = []
+for funktion in [laengste_serie, stammkunde]:
+    liste = Durchlaufliste(nummern)
+    try:
+        funktion(liste)
+    except Exception:
+        pass
+    if liste.neuanfaenge > 0:
+        zweimal.append(funktion.__name__)
+assert zweimal == [], (
+    f"{' und '.join(zweimal)} beginnt bei {len(nummern)} Bestellungen nach dem Ende der Liste noch einmal "
+    "von vorn; erwartet war ein einziger Durchlauf.\n"
+    "Tipp: Merken Sie sich in derselben Schleife, die aktuell und laengste fortschreibt, auch den besten Kunden."
+)

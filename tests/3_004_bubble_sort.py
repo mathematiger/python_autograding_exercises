@@ -120,6 +120,20 @@ assert list(messliste) == list(range(1000)) and messliste.lesezugriffe <= 20 * 1
     "Tipp: Nach dem ersten Durchgang ist die Liste sortiert, der zweite tauscht nichts mehr, dann ist Schluss."
 )
 
+# Jeder Durchgang geht die ganze Liste durch (rückwärts sortiert: O(n²), nicht mehr)
+messliste = Messliste(range(100, 0, -1))
+sortiere(messliste)
+if list(messliste) != list(range(1, 101)):
+    meldung = f"Nach sortiere([100, 99, …, 1]) ist die Liste nicht sortiert, sie beginnt mit {list(messliste)[:5]}."
+else:
+    meldung = (
+        f"Für die rückwärts sortierte Liste [100, 99, …, 1] hat Ihre Funktion {messliste.lesezugriffe}-mal ein "
+        "Element gelesen; etwa 100 Durchgänge brauchen höchstens 60 000.\n"
+        "Tipp: Beginnen Sie nach einem Tausch nicht wieder von vorn (etwa mit break), sondern gehen Sie im selben "
+        "Durchgang weiter bis ans Ende der Liste."
+    )
+assert list(messliste) == list(range(1, 101)) and messliste.lesezugriffe <= 60000, meldung
+
 # Eine kleine Zahl ganz hinten wird mitsortiert
 messliste = Messliste(list(range(1, 200)) + [0])
 sortiere(messliste)

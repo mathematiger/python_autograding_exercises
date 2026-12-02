@@ -172,4 +172,4 @@ assert ergebnis == erwartet, (
 erwartete_ausgabe = (
     "Ada  Lang\n[{'name': 'Ada  Lang', 'plz': '33098'}, {'name': 'Ben', 'plz': '3310'}]\n[(2, 'plz fünfstellig')]"
 )
-assert AUSGABE == erwartete_ausgabe, f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

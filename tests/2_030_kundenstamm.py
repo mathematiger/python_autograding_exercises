@@ -162,7 +162,6 @@ for _ in range(300):
         daten.append(kunde(zufall.choice(NAMEN), zufall.choice(ORTE), betraege, str(zufall.randint(10000, 99999))))
     vorher = kopie(daten)
     ort = zufall.choice(ORTE)
-    mindestens = zufall.randint(1, 300)
     ergebnis = kunden_in(daten, ort)
     erwartet = kunden_in_von_hand(vorher, ort)
     assert ergebnis == erwartet, f"kunden_in({vorher}, {ort!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
@@ -176,7 +175,6 @@ for _ in range(300):
         betraege = [zufall.randint(1, 300) for _ in range(zufall.randint(0, 5))]
         daten.append(kunde(zufall.choice(NAMEN), zufall.choice(ORTE), betraege, str(zufall.randint(10000, 99999))))
     vorher = kopie(daten)
-    ort = zufall.choice(ORTE)
     mindestens = zufall.randint(1, 300)
     ergebnis = grosse_bestellungen(daten, mindestens)
     erwartet = grosse_von_hand(vorher, mindestens)

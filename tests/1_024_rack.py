@@ -27,6 +27,8 @@ def hinweis_zu(ausgabe, hoehe):
         return f"\nTipp: Das Rack hat nur {hoehe} HE; der oberste Server belegt HE {hoehe - 1} und {hoehe}."
     if len(zeilen) > 1 and zeilen[0] == "Server in HE 1 und 2" and hoehe > 3:
         return "\nTipp: Der Belegungsplan wird von oben nach unten gelesen; zählen Sie mit einer negativen Schrittweite rückwärts."
+    if zeilen[0].startswith("Server in HE") and vergleichbar(zeilen[0]) != vergleichbar(f"Server in HE {hoehe - 1} und {hoehe}"):
+        return "\nTipp: Der oberste Server belegt immer die beiden obersten HE, also hoehe - 1 und hoehe."
     if ausgabe.count("Server in HE") != hoehe // 2:
         return f"\nTipp: Es sind {hoehe // 2} Server; die Schrittweite muss -2 sein, weil jeder Server zwei HE belegt."
     return ""
@@ -47,17 +49,16 @@ assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe(6)), (
     f"Bei Eingabe 6 erwartet:\n{erwartete_ausgabe(6)}\nIhr Programm gibt aus:\n{AUSGABE}{hinweis_zu(AUSGABE, 6)}"
 )
 
-# Ungerade Höhe: unten bleibt HE 1 frei
-ausgabe = starte("7")
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(7)), (
-    f"Bei Eingabe 7 erwartet:\n{erwartete_ausgabe(7)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis_zu(ausgabe, 7)}\n"
-    "Tipp: Der oberste Server belegt immer die beiden obersten HE, also hoehe - 1 und hoehe."
-)
-
 # Eine andere Höhe (nicht fest hinschreiben!)
 ausgabe = starte("12")
 assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(12)), (
     f"Bei Eingabe 12 erwartet:\n{erwartete_ausgabe(12)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis_zu(ausgabe, 12)}"
+)
+
+# Ungerade Höhe: unten bleibt HE 1 frei
+ausgabe = starte("7")
+assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(7)), (
+    f"Bei Eingabe 7 erwartet:\n{erwartete_ausgabe(7)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis_zu(ausgabe, 7)}"
 )
 
 # Untere Grenze: Höhe 2 und 3, je ein Server

@@ -105,22 +105,6 @@ assert ergebnis == ("09:00", "09:00", 0), (
     "Tipp: erste, *_, letzte = messreihe braucht mindestens zwei Werte; bei nur einer Messung ist sie erste und letzte zugleich."
 )
 
-# verlauf mit einer und mit zwei Messungen, Last kann sinken
-for messreihe, erwartet in [
-    ([("09:00", 42)], ("09:00", "09:00", 0)),
-    ([("09:00", 100), ("09:05", 0)], ("09:00", "09:05", -100)),
-    ([("23:55", 0), ("00:00", 100)], ("23:55", "00:00", 100)),
-]:
-    try:
-        ergebnis = verlauf(messreihe)
-    except (ValueError, IndexError) as fehler:
-        ergebnis = f"{type(fehler).__name__}: {fehler}"
-    if isinstance(ergebnis, str):
-        tipp = "erste, *_, letzte = messreihe braucht mindestens zwei Werte; bei nur einer Messung ist sie erste und letzte zugleich."
-    else:
-        tipp = "Die Veränderung ist die letzte minus die erste Last; sie ist negativ, wenn die Last sinkt."
-    assert ergebnis == erwartet, f"verlauf({messreihe}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\nTipp: {tipp}"
-
 # ausfallzeit aus dem Beispiel, Reihenfolge des ersten Auftretens
 ergebnis = ausfallzeit([("web01", (120, 135)), ("db02", (300, 302)), ("web01", (600, 610))])
 assert ergebnis == {"web01": 25, "db02": 2} and list(ergebnis) == ["web01", "db02"], (
@@ -132,11 +116,17 @@ assert ergebnis == {"web01": 25, "db02": 2} and list(ergebnis) == ["web01", "db0
 ergebnis = ausfallzeit([])
 assert ergebnis == {}, f"ausfallzeit([]) ergibt {ergebnis!r}, erwartet war {{}}."
 
-# Ränder von ausfallzeit: keine Ausfälle, Ausfall von 0 Minuten, der ganze Tag
-ergebnis = (ausfallzeit([]), ausfallzeit([("a", (5, 5))]), ausfallzeit([("a", (0, 1440)), ("b", (0, 0))]))
-assert ergebnis == ({}, {"a": 0}, {"a": 1440, "b": 0}), (
-    f"ausfallzeit([]), ausfallzeit([('a', (5, 5))]) und ausfallzeit([('a', (0, 1440)), ('b', (0, 0))]) ergeben {ergebnis!r}; "
-    "erwartet waren {}, {'a': 0} und {'a': 1440, 'b': 0}.\nTipp: Auch ein Rechner mit 0 Minuten steht im Ergebnis."
+# Ränder von ausfallzeit: ein Ausfall von 0 Minuten
+ergebnis = ausfallzeit([("a", (5, 5))])
+assert ergebnis == {"a": 0}, (
+    f"ausfallzeit([('a', (5, 5))]) ergibt {ergebnis!r}, erwartet war {{'a': 0}}."
+    + ("\nTipp: Auch ein Rechner mit 0 Minuten steht im Ergebnis." if ergebnis == {} else "")
+)
+
+# Ränder von ausfallzeit: der ganze Tag
+ergebnis = ausfallzeit([("a", (0, 1440)), ("b", (0, 0))])
+assert ergebnis == {"a": 1440, "b": 0}, (
+    f"ausfallzeit([('a', (0, 1440)), ('b', (0, 0))]) ergibt {ergebnis!r}, erwartet war {{'a': 1440, 'b': 0}}."
 )
 
 # Die übergebenen Listen bleiben unverändert
@@ -163,14 +153,6 @@ assert mit_verschachteltem_for(ausfallzeit), (
     "ausfallzeit soll im Schleifenkopf verschachtelt entpacken: for rechner, (von, bis) in ausfaelle."
 )
 
-# Entpacken wird benutzt
-ergebnis = (mit_stern(zerlege), mit_stern(verlauf), mit_verschachteltem_for(ausfallzeit))
-assert ergebnis == (True, True, True), (
-    "zerlege und verlauf sollen in einer Zuweisung einen Sternausdruck benutzen (… *rest = …), ausfallzeit "
-    "verschachteltes Entpacken im Schleifenkopf (for rechner, (von, bis) in …); gefunden: "
-    f"zerlege {'ja' if ergebnis[0] else 'nein'}, verlauf {'ja' if ergebnis[1] else 'nein'}, "
-    f"ausfallzeit {'ja' if ergebnis[2] else 'nein'}."
-)
 
 
 # Vergleichslösungen mit Indizes
@@ -234,20 +216,19 @@ assert "verlauf" not in fehler_bei, fehler_bei.get("verlauf")
 # 300 zufällige Ausfalllisten: ausfallzeit
 assert "ausfallzeit" not in fehler_bei, fehler_bei.get("ausfallzeit")
 
-# An der oberen Grenze: 100 000 Messungen und 100 000 Ausfälle
+# An der oberen Grenze: verlauf mit 100 000 Messungen
 messreihe = [(f"m{nummer}", nummer % 101) for nummer in range(100000)]
-ausfaelle = [(f"srv{nummer % 500}", (nummer % 1000, nummer % 1000 + nummer % 441)) for nummer in range(100000)]
 ergebnis = verlauf(messreihe)
 assert ergebnis == ("m0", "m99999", 99999 % 101), (
     f"Bei 100 000 Messungen ergibt verlauf {ergebnis!r}, erwartet war ('m0', 'm99999', {99999 % 101})."
 )
 
-# An der oberen Grenze: verlauf und ausfallzeit mit je 100 000 Einträgen
+# An der oberen Grenze: ausfallzeit mit 100 000 Ausfällen
+ausfaelle = [(f"srv{nummer % 500}", (nummer % 1000, nummer % 1000 + nummer % 441)) for nummer in range(100000)]
 summen = ausfallzeit(ausfaelle)
 erwartet = ausfallzeit_von_hand(ausfaelle)
-assert ergebnis == ("m0", "m99999", 99999 % 101) and summen == erwartet, (
-    f"Bei 100 000 Messungen ergibt verlauf {ergebnis!r}, erwartet war ('m0', 'm99999', {99999 % 101}); "
-    f"ausfallzeit liefert {len(summen)} Rechner, srv0 mit {summen.get('srv0')!r} Minuten "
+assert summen == erwartet, (
+    f"Bei 100 000 Ausfällen liefert ausfallzeit {len(summen)} Rechner, srv0 mit {summen.get('srv0')!r} Minuten "
     f"(erwartet {len(erwartet)} Rechner, srv0 mit {erwartet['srv0']} Minuten)."
 )
 

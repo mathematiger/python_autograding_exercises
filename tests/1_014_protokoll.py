@@ -97,16 +97,17 @@ assert ausgabe == erwartet, (
     f"Ihr Programm gibt aus:\n{ausgabe}{hinweis}"
 )
 
-# Ränder: das Protokoll ist nur der Name, und ein Protokoll aus 300 Zeichen mit 60-mal dem Namen
-raender = [
-    ("Meier", "Meier", "Der Name kam 1-mal vor.\nGeschwärzt: ***\nNoch ein @ im Text: False"),
-    ("Kaya," * 60, "Kaya", "Der Name kam 60-mal vor.\nGeschwärzt: " + "***," * 60 + "\nNoch ein @ im Text: False"),
-]
-for protokoll_test, name_test, erwartet in raender:
-    ausgabe = starte(protokoll_test, name_test)
-    assert ausgabe == erwartet, (
-        f'Bei den Eingaben "{protokoll_test}" und "{name_test}" erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}'
-    )
+# Das Protokoll besteht nur aus dem Namen
+ausgabe = starte("Meier", "Meier")
+erwartet = "Der Name kam 1-mal vor.\nGeschwärzt: ***\nNoch ein @ im Text: False"
+assert ausgabe == erwartet, f'Bei den Eingaben "Meier" und "Meier" erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}'
+
+# Das längste Protokoll: 300 Zeichen, darin 60-mal der Name
+ausgabe = starte("Kaya," * 60, "Kaya")
+erwartet = "Der Name kam 60-mal vor.\nGeschwärzt: " + "***," * 60 + "\nNoch ein @ im Text: False"
+assert ausgabe == erwartet, (
+    f'Bei den Eingaben "{"Kaya," * 60}" und "Kaya" erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}'
+)
 
 # 40 zufällige Protokolle aus Wörtern, zwischen denen der Name ein paarmal steht
 zufall = Zufall(1014)

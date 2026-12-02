@@ -31,9 +31,18 @@ class Zaehlquelle:
         self.gelesen = 0
 
     def __iter__(self):
-        """Liefert die Zeilen der Reihe nach und zählt jede abgeholte Zeile."""
+        """Liefert die Zeilen der Reihe nach und zählt jede abgeholte Zeile.
+
+        Ein unendliches Protokoll bricht nach 200 000 Zeilen mit einer Meldung ab, damit eine Lösung, die alles
+        in einer Liste sammelt, einen verständlichen Fehler bekommt statt das Zeitlimit zu reißen.
+        """
         nummer = 0
         while self.laenge is None or nummer < self.laenge:
+            if self.laenge is None and nummer == 200_000:
+                raise RuntimeError(
+                    "Das Protokoll ist unendlich, aber Ihre Kette hat schon 200 000 Zeilen gelesen. "
+                    "Sammelt eine Stufe alles in einer Liste (list(...) oder append), statt jeden Wert mit yield weiterzugeben?"
+                )
             self.gelesen += 1
             yield self.zeile_zu_nummer(nummer)
             nummer += 1
@@ -46,6 +55,19 @@ def jede_dritte_drop(nummer):
     if nummer % 3 == 1:
         return f"ACCEPT 10.0.0.{nummer % 250} 10.0.1.5:443 {nummer % 65536}"
     return f"DROP 192.0.2.{nummer % 250} 10.0.1.5:22 60"
+
+
+def lesetipp(gelesen, laenge):
+    """Tipp, wenn erste_angreifer mehr Zeilen liest als nötig: alles gelesen oder nur zu spät aufgehört."""
+    if gelesen >= laenge:
+        return (
+            "\nTipp: Ihre Kette liest das ganze Protokoll. Sammeln Sie nichts mit list(...) oder append in einer Stufe; "
+            "holen Sie mit zip(range(anzahl), kette) nur so viele Pakete ab, wie Sie brauchen."
+        )
+    return (
+        "\nTipp: Ihre Kette liest über das letzte gebrauchte Paket hinaus. Hören Sie auf, sobald anzahl Absender "
+        "beisammen sind; zip(range(anzahl), kette) fragt die Kette genau anzahl-mal."
+    )
 
 
 def vergleich_tupel(zeilen):
@@ -156,6 +178,7 @@ ergebnis = erste_angreifer(quelle, 1)
 assert ergebnis == ["192.0.2.2"] and quelle.gelesen <= 4, (
     f"erste_angreifer(quelle, 1) bei 3000 Zeilen ergibt {ergebnis!r} nach {quelle.gelesen} gelesenen Zeilen; "
     "erwartet war ['192.0.2.2'] nach höchstens 4 Zeilen."
+    + (lesetipp(quelle.gelesen, 3000) if ergebnis == ["192.0.2.2"] else "")
 )
 
 # Die Stufen holen nur so viele Zeilen ab, wie gebraucht werden
@@ -171,8 +194,8 @@ quelle = Zaehlquelle(jede_dritte_drop)
 ergebnis = erste_angreifer(quelle, 4)
 assert ergebnis == ["192.0.2.2", "192.0.2.5", "192.0.2.8", "192.0.2.11"] and quelle.gelesen <= 13, (
     f"erste_angreifer(quelle, 4) bei einem unendlichen Protokoll ergibt {ergebnis!r} nach {quelle.gelesen} gelesenen "
-    "Zeilen; erwartet war ['192.0.2.2', '192.0.2.5', '192.0.2.8', '192.0.2.11'] nach höchstens 13 Zeilen.\n"
-    "Tipp: Nehmen Sie mit zip(range(anzahl), kette) nur die ersten anzahl Pakete."
+    "Zeilen; erwartet war ['192.0.2.2', '192.0.2.5', '192.0.2.8', '192.0.2.11'] nach höchstens 13 Zeilen."
+    + (lesetipp(quelle.gelesen, 200_000) if ergebnis == ["192.0.2.2", "192.0.2.5", "192.0.2.8", "192.0.2.11"] else "")
 )
 
 # Viele zufällige Protokolle: lies
@@ -212,8 +235,13 @@ ergebnis = erste_angreifer(quelle, 10000)
 erwartet = [f"192.0.2.{nummer % 250}" for nummer in range(2, 30000, 3)]
 assert ergebnis == erwartet and quelle.gelesen <= 30001, (
     f"erste_angreifer mit 100 000 Zeilen und anzahl 10 000 ergibt {len(ergebnis)} Absender nach {quelle.gelesen} "
-    f"gelesenen Zeilen; erwartet waren 10 000 nach höchstens 30 001 Zeilen. Erste Abweichung bei Nummer "
-    f"{next((i for i, (a, b) in enumerate(zip(ergebnis, erwartet)) if a != b), min(len(ergebnis), len(erwartet)))}."
+    "gelesenen Zeilen; erwartet waren 10 000 nach höchstens 30 001 Zeilen."
+    + (
+        lesetipp(quelle.gelesen, 100000)
+        if ergebnis == erwartet
+        else " Erste Abweichung bei Nummer "
+        f"{next((i for i, (a, b) in enumerate(zip(ergebnis, erwartet)) if a != b), min(len(ergebnis), len(erwartet)))}."
+    )
 )
 
 # Obere Grenze: alle 100 000 Zeilen, weniger verworfene Pakete als anzahl

@@ -34,6 +34,45 @@ def nachricht(topic, payload, qos=0, retain=False):
     return {"topic": topic, "payload": payload, "qos": qos, "retain": retain}
 
 
+def tipp_befehl(ergebnis, erwartet):
+    """Gibt einen Tipp zurück, wenn die Nachricht nur in der Payload oder in qos/retain abweicht, sonst ""."""
+    if not isinstance(ergebnis, dict) or ergebnis == erwartet:
+        return ""
+    if ergebnis.get("payload") != erwartet["payload"] and str(ergebnis.get("payload")) == erwartet["payload"]:
+        return f'\nTipp: Die Payload ist ein Text: str({ergebnis.get("payload")!r}) ist {erwartet["payload"]!r}.'
+    if (ergebnis.get("qos"), ergebnis.get("retain")) != (erwartet["qos"], erwartet["retain"]):
+        return "\nTipp: Übernehmen Sie qos und retain aus den Parametern, nicht die Standardwerte."
+    return ""
+
+
+def tipp_dimme(ergebnis, erwartet):
+    """Gibt einen Tipp zurück, wenn dimme die richtigen Werte, aber falsches qos oder retain liefert, sonst ""."""
+    if not isinstance(ergebnis, list) or len(ergebnis) != len(erwartet):
+        return ""
+    for ist, soll in zip(ergebnis, erwartet):
+        if not isinstance(ist, dict) or str(ist.get("payload")) != soll["payload"]:
+            return ""
+        if (ist.get("qos"), ist.get("retain")) != (soll["qos"], soll["retain"]):
+            return "\nTipp: Reichen Sie qos und retain mit Namen an befehl weiter: befehl(topic, wert, qos=qos, retain=retain)."
+    return ""
+
+
+def tipp_rampe(start, ziel, schritte, ergebnis):
+    """Gibt einen Tipp zurück, wenn ergebnis zu einem typischen Fehler in der Formel passt, sonst ""."""
+    zaehler = range(1, schritte + 1)
+    if ergebnis == [start + (ziel - start) * i // schritte for i in range(schritte)]:
+        return "\nTipp: i läuft von 1 bis schritte: ohne start, aber mit ziel."
+    if [type(wert) for wert in ergebnis] != [int] * schritte and ergebnis == [start + (ziel - start) * i / schritte for i in zaehler]:
+        return "\nTipp: Mit / entstehen Kommazahlen; // teilt ganzzahlig und rundet ab."
+    if ergebnis == [start + int((ziel - start) * i / schritte) for i in zaehler]:
+        return "\nTipp: // rundet auch bei negativen Zahlen ab: -10 // 3 ist -4; int(...) schneidet nur die Nachkommastellen ab."
+    if ergebnis == [start + round((ziel - start) * i / schritte) for i in zaehler]:
+        return "\nTipp: Die Werte werden abgerundet, nicht gerundet; benutzen Sie //."
+    if ergebnis == [start + (ziel - start) // schritte * i for i in zaehler]:
+        return "\nTipp: Erst multiplizieren, dann teilen: start + (ziel - start) * i // schritte."
+    return ""
+
+
 # Die Parameterlisten sind unverändert
 ergebnis = [arten(befehl), arten(rampe), arten(dimme)]
 erwartet = [
@@ -52,16 +91,16 @@ assert ergebnis == erwartet, (
 ergebnis = befehl("etage2/raum204/jalousie", 75)
 erwartet = nachricht("etage2/raum204/jalousie", "75")
 assert ergebnis == erwartet, (
-    f'befehl("etage2/raum204/jalousie", 75) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
-    'Tipp: Die Payload ist ein Text: str(75) ist "75".'
+    f'befehl("etage2/raum204/jalousie", 75) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    + tipp_befehl(ergebnis, erwartet)
 )
 
 # befehl mit Namen in beliebiger Reihenfolge
 ergebnis = befehl("etage2/raum204/licht", 40, retain=True, qos=1)
 erwartet = nachricht("etage2/raum204/licht", "40", 1, True)
 assert ergebnis == erwartet, (
-    f'befehl("etage2/raum204/licht", 40, retain=True, qos=1) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
-    "Tipp: Übernehmen Sie qos und retain aus den Parametern, nicht die Standardwerte."
+    f'befehl("etage2/raum204/licht", 40, retain=True, qos=1) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    + tipp_befehl(ergebnis, erwartet)
 )
 
 # Andere Werte, auch Texte und die Ränder (nicht fest hinschreiben!)
@@ -71,7 +110,9 @@ for argumente, optionen, erwartet in [
     (("x", 100), {"qos": 0, "retain": False}, nachricht("x", "100")),
 ]:
     ergebnis = befehl(*argumente, **optionen)
-    assert ergebnis == erwartet, f"befehl{argumente} mit {optionen} ergibt {ergebnis!r}, erwartet war {erwartet!r}."
+    assert ergebnis == erwartet, (
+        f"befehl{argumente} mit {optionen} ergibt {ergebnis!r}, erwartet war {erwartet!r}." + tipp_befehl(ergebnis, erwartet)
+    )
 
 # Falsches qos: ValueError
 for falsch in [3, -1, 10]:
@@ -84,9 +125,13 @@ for falsch in [3, -1, 10]:
 # Falsches qos: ValueError mit dem Wert
 for falsch in [3, -1, 10]:
     fehler = ausnahme_bei(lambda: befehl("a/b", 1, qos=falsch))
+    if isinstance(fehler, ValueError):
+        tipp = '\nTipp: Schreiben Sie den Wert in die Meldung, etwa f"qos muss 0, 1 oder 2 sein, nicht {qos}".'
+    else:
+        tipp = ""
     assert isinstance(fehler, ValueError) and str(falsch) in str(fehler), (
         f"befehl('a/b', 1, qos={falsch}) muss einen ValueError auslösen, dessen Meldung {falsch} enthält; "
-        f"bekommen: {fehler!r}.\nTipp: Schreiben Sie den Wert in die Meldung, etwa f\"qos muss 0, 1 oder 2 sein, nicht {{qos}}\"."
+        f"bekommen: {fehler!r}.{tipp}"
     )
 
 # qos und retain nach Position: TypeError
@@ -99,22 +144,19 @@ assert isinstance(fehler, TypeError), (
 # rampe aus dem Beispiel: hoch
 ergebnis = rampe(0, 100, schritte=4)
 assert ergebnis == [25, 50, 75, 100], (
-    f"rampe(0, 100, schritte=4) ergibt {ergebnis!r}, erwartet war [25, 50, 75, 100].\n"
-    "Tipp: Der i-te Wert ist start + (ziel - start) * i // schritte, i läuft von 1 bis schritte."
+    f"rampe(0, 100, schritte=4) ergibt {ergebnis!r}, erwartet war [25, 50, 75, 100]." + tipp_rampe(0, 100, 4, ergebnis)
 )
 
 # rampe aus dem Beispiel: runter
 ergebnis = rampe(80, 20, schritte=4)
 assert ergebnis == [65, 50, 35, 20], (
-    f"rampe(80, 20, schritte=4) ergibt {ergebnis!r}, erwartet war [65, 50, 35, 20].\n"
-    "Tipp: Der i-te Wert ist start + (ziel - start) * i // schritte, i läuft von 1 bis schritte."
+    f"rampe(80, 20, schritte=4) ergibt {ergebnis!r}, erwartet war [65, 50, 35, 20]." + tipp_rampe(80, 20, 4, ergebnis)
 )
 
 # rampe aus dem Beispiel: mit Abrunden
 ergebnis = rampe(0, 10, schritte=3)
 assert ergebnis == [3, 6, 10], (
-    f"rampe(0, 10, schritte=3) ergibt {ergebnis!r}, erwartet war [3, 6, 10].\n"
-    "Tipp: Der i-te Wert ist start + (ziel - start) * i // schritte, i läuft von 1 bis schritte."
+    f"rampe(0, 10, schritte=3) ergibt {ergebnis!r}, erwartet war [3, 6, 10]." + tipp_rampe(0, 10, 3, ergebnis)
 )
 
 # Abrunden auch beim Herunterdimmen und Ränder
@@ -127,8 +169,8 @@ for start, ziel, schritte, erwartet in [
 ]:
     ergebnis = rampe(start, ziel, schritte=schritte)
     assert ergebnis == erwartet, (
-        f"rampe({start}, {ziel}, schritte={schritte}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: // rundet auch bei negativen Zahlen ab: -10 // 3 ist -4; benutzen Sie genau die Formel aus der Aufgabe."
+        f"rampe({start}, {ziel}, schritte={schritte}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+        + tipp_rampe(start, ziel, schritte, ergebnis)
     )
 
 # schritte nur mit Namen und ohne Standardwert
@@ -142,8 +184,8 @@ assert isinstance(fehler_position, TypeError) and isinstance(fehler_ohne, TypeEr
 ergebnis = dimme("flur/licht", 0, 100, schritte=2, qos=1)
 erwartet = [nachricht("flur/licht", "50", 1), nachricht("flur/licht", "100", 1)]
 assert ergebnis == erwartet, (
-    f'dimme("flur/licht", 0, 100, schritte=2, qos=1) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
-    "Tipp: Reichen Sie qos und retain mit Namen an befehl weiter: befehl(topic, wert, qos=qos, retain=retain)."
+    f'dimme("flur/licht", 0, 100, schritte=2, qos=1) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    + tipp_dimme(ergebnis, erwartet)
 )
 
 # dimme mit Standardwerten
@@ -152,12 +194,12 @@ assert ergebnis == [nachricht("b", "0")], (
     f'dimme("b", 0, 0, schritte=1) ergibt {ergebnis!r}, erwartet war {[nachricht("b", "0")]!r}.'
 )
 
-# dimme mit retain und mit Standardwerten
-ergebnis = (dimme("a", 30, 0, schritte=3, retain=True), dimme("b", 0, 0, schritte=1))
-erwartet = ([nachricht("a", "20", 0, True), nachricht("a", "10", 0, True), nachricht("a", "0", 0, True)], [nachricht("b", "0")])
+# dimme mit retain
+ergebnis = dimme("a", 30, 0, schritte=3, retain=True)
+erwartet = [nachricht("a", "20", 0, True), nachricht("a", "10", 0, True), nachricht("a", "0", 0, True)]
 assert ergebnis == erwartet, (
-    f'dimme("a", 30, 0, schritte=3, retain=True) und dimme("b", 0, 0, schritte=1) ergeben {ergebnis!r}, erwartet war {erwartet!r}.\n'
-    "Tipp: Reichen Sie auch retain mit Namen an befehl weiter."
+    f'dimme("a", 30, 0, schritte=3, retain=True) ergibt {ergebnis!r}, erwartet war {erwartet!r}.'
+    + tipp_dimme(ergebnis, erwartet)
 )
 
 # dimme mit falschem qos: ValueError mit dem Wert
@@ -172,8 +214,7 @@ assert isinstance(fehler, ValueError) and "5" in str(fehler), (
 )
 
 # dimme benutzt rampe und befehl
-quelltext = inspect.getsource(dimme)
-assert "rampe(" in quelltext and "befehl(" in quelltext, (
+assert verwendet("rampe", in_funktion="dimme") and verwendet("befehl", in_funktion="dimme"), (
     "dimme soll die Werte mit rampe(…) berechnen und die Nachrichten mit befehl(…) bauen, statt beides noch einmal zu programmieren."
 )
 

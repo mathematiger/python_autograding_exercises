@@ -122,6 +122,14 @@ assert ergebnis == {"dateiname": "a.txt", "quelle": None}, (
     "erwartet war, dass beide Angaben übergeben werden.\nTipp: Prüfen Sie mit name in angaben, nicht mit angaben.get(name)."
 )
 
+# auswahl: eine Pflichtangabe mit dem Wert None ist vorhanden, kein ValueError
+ergebnis = wert_von(lambda: auswahl(mit_standard_none, {"dateiname": None}))
+assert ergebnis == {"dateiname": None}, (
+    f"auswahl für def regel(dateiname, quelle=None) mit {{'dateiname': None}} ergibt {ergebnis!r}, "
+    "erwartet war {'dateiname': None}: Die Angabe ist da, nur ihr Wert ist None.\n"
+    "Tipp: Prüfen Sie mit name in angaben, nicht mit angaben.get(name)."
+)
+
 # auswahl: eine Regel mit ** bekommt alle Angaben
 ergebnis = wert_von(lambda: auswahl(alles_ausgefuellt, ANGABEN))
 assert ergebnis == ANGABEN, (

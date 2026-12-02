@@ -116,14 +116,24 @@ assert gleich(ergebnis, {0: 1.3, 2: 1.6, 3: 1.5}), (
     "Tipp: Die PUE einer Stunde ist gesamt / it, gerundet mit round(…, 2); Stunden mit gestörtem Zähler fehlen."
 )
 
-# pue_je_stunde rundet und funktioniert mit einem Iterator
-for zeilen, erwartet in [
-    (iter(["stunde;gesamt;it", "4;1000;300", "9;7;7"]), {4: 3.33, 9: 1.0}),
-    (iter(["stunde;gesamt;it", "0;5;3", "1;-;5", "2;1000000;1"]), {0: 1.67, 2: 1000000.0}),
-    (iter(["stunde;gesamt;it"]), {}),
-]:
-    ergebnis = pue_je_stunde(zeilen)
-    assert gleich(ergebnis, erwartet), f"pue_je_stunde mit einem Iterator ergibt {ergebnis!r}, erwartet war {erwartet!r}."
+# pue_je_stunde rundet auf zwei Nachkommastellen
+zeilen = ["stunde;gesamt;it", "4;1000;300", "9;7;7"]
+ergebnis = pue_je_stunde(zeilen)
+assert gleich(ergebnis, {4: 3.33, 9: 1.0}), (
+    f"pue_je_stunde({zeilen}) ergibt {ergebnis!r}, erwartet war {{4: 3.33, 9: 1.0}}.\n"
+    "Tipp: Runden Sie jede PUE mit round(gesamt / it, 2)."
+)
+
+# pue_je_stunde funktioniert mit einem Iterator
+ergebnis = pue_je_stunde(iter(["stunde;gesamt;it", "0;5;3", "1;-;5", "2;1000000;1"]))
+assert gleich(ergebnis, {0: 1.67, 2: 1000000.0}), (
+    'pue_je_stunde(iter(["stunde;gesamt;it", "0;5;3", "1;-;5", "2;1000000;1"])) ergibt '
+    f"{ergebnis!r}, erwartet war {{0: 1.67, 2: 1000000.0}}."
+)
+
+# pue_je_stunde mit nur der Kopfzeile
+ergebnis = pue_je_stunde(iter(["stunde;gesamt;it"]))
+assert gleich(ergebnis, {}), f'pue_je_stunde(iter(["stunde;gesamt;it"])) ergibt {ergebnis!r}, erwartet war {{}}.'
 
 # gesamt_pue aus dem Beispiel: Summe durch Summe, nicht der Mittelwert der Stundenwerte
 ergebnis = gesamt_pue(beispiel())
@@ -137,18 +147,30 @@ assert ergebnis == 1.46, (
 for zeilen, beschreibung, erwartet in [
     (iter(beispiel()), "iter(zeilen)", 1.46),
     (Zeilenstrom(["stunde;gesamt;it", "0;300;100", "1;-;100", "2;100;100"]), "einem Strom mit 300/100 und 100/100", 2.0),
-    (iter(["stunde;gesamt;it", "7;1000000;1"]), "einer Messung 1000000/1", 1000000.0),
-    (iter(["stunde;gesamt;it", "0;-;-", "3;5;4"]), "einer gültigen Messung 5/4", 1.25),
+]:
+    try:
+        ergebnis = gesamt_pue(zeilen)
+        hinweis = ""
+    except (ZeroDivisionError, ValueError, TypeError, RuntimeError) as fehler:
+        ergebnis = f"{type(fehler).__name__}: {fehler}"
+        hinweis = ""
+        if isinstance(fehler, (ZeroDivisionError, RuntimeError)):
+            hinweis = (
+                "\nTipp: Ein Iterator ist nach einem Durchlauf verbraucht. Sammeln Sie die Messungen einmal mit "
+                "list(…), bevor Sie zwei Summen bilden."
+            )
+    assert ergebnis == erwartet, f"gesamt_pue mit {beschreibung} ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
+
+# gesamt_pue mit nur einer gültigen Messung, auch an den Rändern
+for zeilen, erwartet in [
+    (["stunde;gesamt;it", "7;1000000;1"], 1000000.0),
+    (["stunde;gesamt;it", "0;-;-", "3;5;4"], 1.25),
 ]:
     try:
         ergebnis = gesamt_pue(zeilen)
     except (ZeroDivisionError, ValueError, TypeError, RuntimeError) as fehler:
         ergebnis = f"{type(fehler).__name__}: {fehler}"
-    assert ergebnis == erwartet, (
-        f"gesamt_pue mit {beschreibung} ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Ein Iterator ist nach einem Durchlauf verbraucht. Sammeln Sie die Messungen einmal mit list(…), "
-        "bevor Sie zwei Summen bilden."
-    )
+    assert ergebnis == erwartet, f"gesamt_pue({zeilen}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
 # kritische_stunden aus dem Beispiel und mit Grenzen zwischen den Werten
 pue = {0: 1.3, 2: 1.6, 3: 1.5}

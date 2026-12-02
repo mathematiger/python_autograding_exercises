@@ -53,9 +53,10 @@ def pruefe_auswahl(vms, ram):
 # bester_nutzen aus dem Beispiel
 ergebnis = bester_nutzen(BEISPIEL, 11)
 assert ergebnis == 120, (
-    f"bester_nutzen({BEISPIEL}, 11) ergibt {ergebnis!r}, erwartet war 120 (db und build).\n"
-    "Tipp: Probieren Sie bei jeder VM beide Möglichkeiten, nehmen und nicht nehmen, und nehmen Sie das Bessere; "
-    "gierig nach Nutzen pro GB zu wählen reicht nicht."
+    f"bester_nutzen({BEISPIEL}, 11) ergibt {ergebnis!r}, erwartet war 120 (db und build)."
+    + ("\nTipp: 110 sind db und web. Dahin kommt, wer gierig nach Nutzen pro GB wählt (probieren Sie bei jeder VM "
+       "nehmen und nicht nehmen) oder wer build mit genau 5 GB bei 5 GB frei auslässt (passen heißt bedarf <= frei)."
+       if ergebnis == 110 else "")
 )
 
 # auswahl aus dem Beispiel
@@ -82,15 +83,17 @@ assert ergebnis == ([], []), f"auswahl([], 50) und auswahl(…, 0) ergeben {erge
 vms = [("gross", 10, 99), ("klein", 3, 20)]
 ergebnis = bester_nutzen(vms, 10)
 assert ergebnis == 99, (
-    f"bester_nutzen({vms}, 10) ergibt {ergebnis!r}, erwartet war 99.\n"
-    "Tipp: Eine VM passt, wenn ihr RAM höchstens so groß ist wie der freie, also auch bei Gleichheit."
+    f"bester_nutzen({vms}, 10) ergibt {ergebnis!r}, erwartet war 99."
+    + ("\nTipp: Eine VM passt, wenn ihr RAM höchstens so groß ist wie der freie, also auch bei Gleichheit."
+       if ergebnis == 20 else "")
 )
 
 # Eine VM, die genau den freien RAM braucht, passt: auswahl
 ergebnis = auswahl(vms, 10)
 assert ergebnis == ["gross"], (
-    f"auswahl({vms}, 10) ergibt {ergebnis!r}, erwartet war ['gross'].\n"
-    "Tipp: Eine VM passt, wenn ihr RAM höchstens so groß ist wie der freie, also auch bei Gleichheit."
+    f"auswahl({vms}, 10) ergibt {ergebnis!r}, erwartet war ['gross']."
+    + ("\nTipp: Eine VM passt, wenn ihr RAM höchstens so groß ist wie der freie, also auch bei Gleichheit."
+       if ergebnis == ["klein"] else "")
 )
 
 # Alle VMs passen zusammen: bester_nutzen
@@ -110,6 +113,23 @@ assert ergebnis == 70, f"bester_nutzen({vms}, 6) ergibt {ergebnis!r}, erwartet w
 # Zwei kleine schlagen eine große: auswahl
 fehler = pruefe_auswahl(vms, 6)
 assert not fehler, f"{fehler}\nErwartet war ['x', 'y'] mit Nutzen 70."
+
+# Gierig nach Nutzen pro GB reicht nicht: bester_nutzen
+vms = [("gross", 6, 66), ("x", 4, 42), ("y", 4, 42)]
+ergebnis = bester_nutzen(vms, 9)
+assert ergebnis == 84, (
+    f"bester_nutzen({vms}, 9) ergibt {ergebnis!r}, erwartet war 84 (x und y)."
+    + ("\nTipp: gross hat das beste Verhältnis (11 pro GB), lässt aber nur 3 GB übrig. Probieren Sie bei jeder VM "
+       "beide Möglichkeiten, nehmen und nicht nehmen, und nehmen Sie das Bessere." if ergebnis == 66 else "")
+)
+
+# Gierig nach Nutzen pro GB reicht nicht: auswahl
+ergebnis = auswahl(vms, 9)
+assert ergebnis == ["x", "y"], (
+    f"auswahl({vms}, 9) ergibt {ergebnis!r}, erwartet war ['x', 'y']."
+    + ("\nTipp: gross hat das beste Verhältnis (11 pro GB), lässt aber nur 3 GB übrig; lesen Sie die Auswahl aus "
+       "der Tabelle ab, statt gierig zu wählen." if ergebnis == ["gross"] else "")
+)
 
 # Die Liste vms bleibt unverändert, und ein zweiter Aufruf rechnet mit den neuen VMs
 vms = [("a", 5, 10), ("b", 5, 20)]

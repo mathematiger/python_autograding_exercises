@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_056_regelklammern.py - nicht von Hand ändern.
 # vorlage-hash: 33f8f10cb9548040
-# text-hash: ad781bf63f0802c1
+# text-hash: daae4224bd00f030
 # thema: datenstrukturen
 # inhalt: Stack, Klammern prüfen
 
@@ -151,12 +151,13 @@ for regel in regeln:
     stimmt, text = meldung(fehlerstelle, regel, vergleich_fehler(regel))
     assert stimmt, text
 
-# Obere Grenze: 50 000 Klammern tief verschachtelt
-regel = "([{" * 16666 + "x" + "}])" * 16666
+# Obere Grenze: 10 000 Ebenen tief verschachtelt
+oeffnend = "".join("([{"[ebene % 3] for ebene in range(10000))
+regel = oeffnend + "x" + "".join({"(": ")", "[": "]", "{": "}"}[klammer] for klammer in reversed(oeffnend))
 stimmt, text = meldung(ausgewogen, regel, True)
 assert stimmt, text
 
-# Obere Grenze: fehlerstelle bei 50 000 tief verschachtelten Klammern
+# Obere Grenze: fehlerstelle bei 10 000 Ebenen tief verschachtelten Klammern
 stimmt, text = meldung(fehlerstelle, regel[:-1] + "]", len(regel) - 1)
 assert stimmt, text
 

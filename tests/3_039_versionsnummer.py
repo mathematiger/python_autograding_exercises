@@ -4,12 +4,30 @@
 # thema: klassen
 # inhalt: __str__ und __eq__
 
+import re
+
+
 def vergleiche(a, b):
     """Gibt a == b zurück; eine Ausnahme wird als Text zurückgegeben."""
     try:
         return a == b
     except Exception as fehler:
         return f"{type(fehler).__name__}: {fehler}"
+
+
+def als_text(objekt):
+    """Gibt str(objekt) zurück; gibt __str__ keinen Text zurück, stattdessen die Meldung des TypeError."""
+    try:
+        return str(objekt)
+    except TypeError as fehler:
+        return f"TypeError: {fehler}"
+
+
+def tipp_zu_text(text, tipp):
+    """Gibt tipp zurück, oder den Hinweis auf return statt print, wenn __str__ None geliefert hat."""
+    if text.startswith("TypeError") and "NoneType" in text:
+        return "\nTipp: __str__ muss den Text mit return zurückgeben, nicht mit print ausgeben."
+    return tipp
 
 
 class Fremd:
@@ -31,22 +49,25 @@ v = Version(3, 1)
 assert getattr(v, "patch", "(fehlt)") == 0, f"Version(3, 1) hat patch = {getattr(v, 'patch', '(fehlt)')!r}, erwartet war 0."
 
 # str liefert einen Text mit den drei Zahlen
-text = str(Version(2, 4, 1))
-assert vergleichbar(text) == vergleichbar("2 4 1") or text == "2.4.1", (
-    f"str(Version(2, 4, 1)) ergibt {text!r}, erwartet war '2.4.1'.\n"
-    'Tipp: __str__ gibt einen Text zurück, etwa f"{self.major}.{self.minor}.{self.patch}".'
+text = als_text(Version(2, 4, 1))
+assert not text.startswith("TypeError") and re.findall(r"\d+", text) == ["2", "4", "1"], (
+    f"str(Version(2, 4, 1)) ergibt {text!r}, erwartet war ein Text mit den Zahlen 2, 4 und 1, genau: '2.4.1'."
+    + tipp_zu_text(text, '\nTipp: __str__ gibt einen Text zurück, etwa f"{self.major}.{self.minor}.{self.patch}".')
 )
 
 # str hat genau die Form Major.Minor.Patch
-text = str(Version(2, 4, 1))
-assert text == "2.4.1", f"str(Version(2, 4, 1)) ergibt {text!r}, erwartet war genau '2.4.1' mit Punkten und ohne Leerzeichen."
+text = als_text(Version(2, 4, 1))
+assert text == "2.4.1", (
+    f"str(Version(2, 4, 1)) ergibt {text!r}, erwartet war genau '2.4.1' mit Punkten und ohne Leerzeichen."
+    + tipp_zu_text(text, "\nTipp: Nur die drei Zahlen mit je einem Punkt dazwischen, ohne weitere Zeichen.")
+)
 
 # str einer anderen Version (nicht fest hinschreiben!)
-text = str(Version(10, 0, 23))
+text = als_text(Version(10, 0, 23))
 assert text == "10.0.23", f"str(Version(10, 0, 23)) ergibt {text!r}, erwartet war '10.0.23'."
 
 # str ohne patch
-text = str(Version(1, 7))
+text = als_text(Version(1, 7))
 assert text == "1.7.0", f"str(Version(1, 7)) ergibt {text!r}, erwartet war '1.7.0'."
 
 # print benutzt __str__
@@ -55,10 +76,12 @@ assert vergleichbar(AUSGABE.splitlines()[0] if AUSGABE else "") == vergleichbar(
 )
 
 # Ein f-String benutzt __str__
-text = f"{Version(5, 6, 7)}"
+try:
+    text = f"{Version(5, 6, 7)}"
+except TypeError as fehler:
+    text = f"TypeError: {fehler}"
 assert text == "5.6.7", (
-    f'f"{{Version(5, 6, 7)}}" ergibt {text!r}, erwartet war \'5.6.7\'.\n'
-    "Tipp: __str__ muss den Text mit return zurückgeben, nicht mit print ausgeben."
+    f'f"{{Version(5, 6, 7)}}" ergibt {text!r}, erwartet war \'5.6.7\'.' + tipp_zu_text(text, "")
 )
 
 # Gleiche Versionen sind gleich
@@ -84,11 +107,14 @@ assert ergebnis == False, f"Version(2, 4, 1) == Version(2, 4) ergibt {ergebnis!r
 ergebnis = vergleiche(Version(1, 2, 3), Version(3, 2, 1))
 assert ergebnis == False, f"Version(1, 2, 3) == Version(3, 2, 1) ergibt {ergebnis!r}, erwartet war False."
 
-# != und in benutzen __eq__
-ergebnis = [Version(2, 4, 1) != Version(2, 4, 1), Version(2, 4, 1) in [Version(1, 0), Version(2, 4, 1)]]
-assert ergebnis == [False, True], (
-    f"Version(2, 4, 1) != Version(2, 4, 1) und Version(2, 4, 1) in [Version(1, 0), Version(2, 4, 1)] ergeben "
-    f"{ergebnis!r}, erwartet war [False, True]."
+# != benutzt __eq__
+ergebnis = Version(2, 4, 1) != Version(2, 4, 1)
+assert ergebnis == False, f"Version(2, 4, 1) != Version(2, 4, 1) ergibt {ergebnis!r}, erwartet war False."
+
+# in benutzt __eq__
+ergebnis = Version(2, 4, 1) in [Version(1, 0), Version(2, 4, 1)]
+assert ergebnis == True, (
+    f"Version(2, 4, 1) in [Version(1, 0), Version(2, 4, 1)] ergibt {ergebnis!r}, erwartet war True."
 )
 
 # Vergleich mit einem Text: False, kein Fehler

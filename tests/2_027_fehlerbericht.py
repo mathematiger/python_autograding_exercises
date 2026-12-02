@@ -121,22 +121,21 @@ for _ in range(300):
     ergebnis = kurzinfo(bericht)
     assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet), f"Für neuer_bericht({titel!r}, {modul!r}, {schwere}) ergibt kurzinfo {ergebnis!r}, erwartet war {erwartet!r}."
 
-# 300 zufällige Berichte, etwa die Hälfte davon behoben
+# 300 zufällige behobene Berichte
 zufall = Zufall(2027)
 for _ in range(300):
     titel = " ".join(zufall.choices(woerter, k=zufall.randint(1, 4)))
     modul = zufall.choice(["login", "db", "x", "oberflaeche", "berichte_export"])
     schwere = zufall.randint(1, 4)
     bericht = neuer_bericht(titel, modul, schwere)
-    if zufall.random() < 0.5:
-        version = f"{zufall.randint(0, 20)}.{zufall.randint(0, 99)}"
-        schliessen(bericht, version)
-        erwartet = kurzinfo_von_hand(titel, modul, schwere, version)
-        ergebnis = kurzinfo(bericht)
-        assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet) and bericht["behoben_in"] == version, (
-            f"Für neuer_bericht({titel!r}, {modul!r}, {schwere}) und schliessen(…, {version!r}) ergibt kurzinfo "
-            f"{ergebnis!r}, erwartet war {erwartet!r}; der Bericht ist {bericht!r}."
-        )
+    version = f"{zufall.randint(0, 20)}.{zufall.randint(0, 99)}"
+    schliessen(bericht, version)
+    erwartet = kurzinfo_von_hand(titel, modul, schwere, version)
+    ergebnis = kurzinfo(bericht)
+    assert vergleichbar(str(ergebnis)) == vergleichbar(erwartet) and bericht["behoben_in"] == version, (
+        f"Für neuer_bericht({titel!r}, {modul!r}, {schwere}) und schliessen(…, {version!r}) ergibt kurzinfo "
+        f"{ergebnis!r}, erwartet war {erwartet!r}; der Bericht ist {bericht!r}."
+    )
 
 # An der oberen Grenze: 1000 Berichte mit Texten aus 200 Zeichen
 berichte = []

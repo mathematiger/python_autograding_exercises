@@ -120,11 +120,20 @@ eingabe = [" X@y.de", ""]
 bereinige(eingabe)
 assert eingabe == [" X@y.de", ""], f"Nach bereinige(...) ist die Eingabe {eingabe!r}, erwartet war unverändert."
 
-# map wird benutzt
-assert verwendet("map"), "Benutzen Sie map, um jeden Eintrag zu bearbeiten (in bereinige und domains)."
+# bereinige benutzt map und filter
+fehlt = [name for name in ["map", "filter"] if not verwendet(name, in_funktion="bereinige")]
+assert not fehlt, (
+    f"In bereinige fehlt {' und '.join(fehlt)}. Bearbeiten Sie dort jeden Eintrag mit map und entfernen Sie "
+    "die leeren mit filter."
+)
 
-# filter wird benutzt
-assert verwendet("filter"), "Benutzen Sie filter, um Einträge auszuwählen (in bereinige und ungueltige)."
+# ungueltige benutzt filter
+assert verwendet("filter", in_funktion="ungueltige"), (
+    "Benutzen Sie in ungueltige filter, um die ungültigen Adressen auszuwählen."
+)
+
+# domains benutzt map
+assert verwendet("map", in_funktion="domains"), "Benutzen Sie in domains map, um jede Adresse auf ihre Domain abzubilden."
 
 
 # Vergleichslösungen mit Schleifen

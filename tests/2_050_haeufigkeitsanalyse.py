@@ -167,3 +167,33 @@ assert schritte < 200_000, (
     f"haeufigkeiten braucht bei {len(klar)} Zeichen {schritte} Programmschritte; erwartet waren deutlich weniger als 200 000.\n"
     "Tipp: Gehen Sie den Text in haeufigkeiten nur einmal durch, nicht einmal für jeden Buchstaben."
 )
+
+import ast
+
+
+def count_in_schleife(funktionsname):
+    """Gibt zurück, ob die Funktion count(...) in einer Schleife oder Comprehension aufruft.
+
+    count läuft in C und taucht deshalb in zaehle_schritte nicht auf; 26-mal count geht den Text 26-mal durch.
+    """
+    with open(__file__, encoding="utf-8-sig") as datei:
+        baum = ast.parse(datei.read())
+    schleifen = (ast.For, ast.While, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+    for funktion in ast.walk(baum):
+        if not (isinstance(funktion, ast.FunctionDef) and funktion.name == funktionsname):
+            continue
+        for schleife in ast.walk(funktion):
+            if not isinstance(schleife, schleifen):
+                continue
+            for knoten in ast.walk(schleife):
+                if isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Attribute) and knoten.func.attr == "count":
+                    return True
+    return False
+
+
+# Laufzeit: haeufigkeiten ruft count nicht für jeden Buchstaben einmal auf
+assert not count_in_schleife("haeufigkeiten"), (
+    "haeufigkeiten ruft count in einer Schleife auf und geht den Text so für jeden Buchstaben einmal durch; "
+    "erwartet war, dass es ihn nur wenige Male durchgeht.\n"
+    "Tipp: Gehen Sie den Text einmal Zeichen für Zeichen durch und erhöhen Sie den passenden Zähler in [0] * 26."
+)

@@ -69,33 +69,57 @@ assert fehler is None and k.stand == 10, (
     "Tipp: Verboten sind nur Beträge <= 0."
 )
 
-# einzahlen mit negativem oder Null-Betrag löst ValueError aus
-for methode, betrag in [("einzahlen", 0), ("einzahlen", -5)]:
-    k = Konto("Bo", 10)
-    try:
-        getattr(k, methode)(betrag)
-        geklappt = True
-    except ValueError:
-        geklappt = False
-    assert not geklappt and k.stand == 10, (
-        f"Konto mit Stand 10: {methode}({betrag}) muss einen ValueError auslösen und den Stand bei 10 lassen; "
-        f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
-        "Tipp: Prüfen Sie den Betrag, bevor Sie den Stand ändern."
-    )
+# einzahlen(0) löst ValueError aus
+k = Konto("Bo", 10)
+try:
+    k.einzahlen(0)
+    geklappt = True
+except ValueError:
+    geklappt = False
+assert not geklappt and k.stand == 10, (
+    "Konto mit Stand 10: einzahlen(0) muss einen ValueError auslösen und den Stand bei 10 lassen; "
+    f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
+    "Tipp: Verboten sind Beträge <= 0, also auch 0. Prüfen Sie den Betrag, bevor Sie den Stand ändern."
+)
 
-# abheben mit negativem oder Null-Betrag löst ValueError aus
-for methode, betrag in [("abheben", 0), ("abheben", -5)]:
-    k = Konto("Bo", 10)
-    try:
-        getattr(k, methode)(betrag)
-        geklappt = True
-    except ValueError:
-        geklappt = False
-    assert not geklappt and k.stand == 10, (
-        f"Konto mit Stand 10: {methode}({betrag}) muss einen ValueError auslösen und den Stand bei 10 lassen; "
-        f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
-        "Tipp: Prüfen Sie den Betrag, bevor Sie den Stand ändern."
-    )
+# einzahlen mit negativem Betrag löst ValueError aus
+k = Konto("Bo", 10)
+try:
+    k.einzahlen(-5)
+    geklappt = True
+except ValueError:
+    geklappt = False
+assert not geklappt and k.stand == 10, (
+    "Konto mit Stand 10: einzahlen(-5) muss einen ValueError auslösen und den Stand bei 10 lassen; "
+    f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
+    "Tipp: Prüfen Sie den Betrag, bevor Sie den Stand ändern."
+)
+
+# abheben(0) löst ValueError aus
+k = Konto("Bo", 10)
+try:
+    k.abheben(0)
+    geklappt = True
+except ValueError:
+    geklappt = False
+assert not geklappt and k.stand == 10, (
+    "Konto mit Stand 10: abheben(0) muss einen ValueError auslösen und den Stand bei 10 lassen; "
+    f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
+    "Tipp: Verboten sind Beträge <= 0, also auch 0. Prüfen Sie den Betrag, bevor Sie den Stand ändern."
+)
+
+# abheben mit negativem Betrag löst ValueError aus
+k = Konto("Bo", 10)
+try:
+    k.abheben(-5)
+    geklappt = True
+except ValueError:
+    geklappt = False
+assert not geklappt and k.stand == 10, (
+    "Konto mit Stand 10: abheben(-5) muss einen ValueError auslösen und den Stand bei 10 lassen; "
+    f"{'es kam kein ValueError' if geklappt else 'der ValueError kam'}, der Stand ist danach {k.stand!r}.\n"
+    "Tipp: Ein negativer Betrag würde den Stand erhöhen. Prüfen Sie den Betrag, bevor Sie den Stand ändern."
+)
 
 # Große Beträge an der oberen Grenze
 k = Konto("Bo", 10**9)

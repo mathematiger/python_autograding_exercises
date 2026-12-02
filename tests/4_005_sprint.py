@@ -22,6 +22,11 @@ assert isinstance(Sprint.__dict__.get("auslastung"), property), (
     "Tipp: Schreiben Sie @property in die Zeile über die Methode auslastung."
 )
 
+def ungefaehr(wert, erwartet):
+    """Prüft, ob wert eine Zahl ist, die bis auf Rundungsfehler gleich erwartet ist."""
+    return isinstance(wert, (int, float)) and abs(wert - erwartet) < 1e-9
+
+
 # Ein neuer Sprint hat die angegebene Kapazität und nichts geplant
 try:
     sprint = Sprint(40)
@@ -32,8 +37,12 @@ except Exception as ausnahme:
     fehler = ausnahme
 assert fehler is None and werte == (40, 0, 0), (
     f"Für Sprint(40) ergeben kapazitaet, geplant, auslastung {werte!r} bzw. lösen {fehler!r} aus, "
-    "erwartet war (40, 0, 0.0).\n"
-    "Tipp: Der Setter von kapazitaet speichert den Wert in self._kapazitaet; der Getter liest ihn dort."
+    "erwartet war (40, 0, 0.0)."
+    + (
+        "\nTipp: Der Setter von kapazitaet speichert den Wert in self._kapazitaet; der Getter liest ihn dort."
+        if fehler is not None or werte[0] != 40
+        else ""
+    )
 )
 
 # geplant summiert die Story Points der eingeplanten Aufgaben
@@ -45,9 +54,13 @@ assert sprint.geplant == 21, (
 )
 
 # auslastung ist der verplante Anteil in Prozent
-assert sprint.auslastung == 52.5, (
+assert ungefaehr(sprint.auslastung, 52.5), (
     f"Bei 21 von 40 Story Points ergibt auslastung {sprint.auslastung!r}, erwartet war 52.5.\n"
-    "Tipp: Rechnen Sie self.geplant / self.kapazitaet * 100."
+    + (
+        "Tipp: Geben Sie den Wert mit return zurück, statt ihn mit print auszugeben."
+        if sprint.auslastung is None
+        else "Tipp: Rechnen Sie self.geplant / self.kapazitaet * 100."
+    )
 )
 
 # geplant und auslastung sind nach jedem Einplanen aktuell (nicht nur in __init__ ausrechnen!)
@@ -56,10 +69,16 @@ werte = []
 for titel, punkte in [("Logo austauschen", 2), ("Export als CSV", 5), ("Suche beschleunigen", 8)]:
     sprint.einplanen(titel, punkte)
     werte.append((sprint.geplant, sprint.auslastung))
-assert werte == [(2, 10.0), (7, 35.0), (15, 75.0)], (
+assert [geplant for geplant, _ in werte] == [2, 7, 15] and all(
+    ungefaehr(auslastung, erwartet) for (_, auslastung), erwartet in zip(werte, [10, 35, 75])
+), (
     f"Bei Kapazität 20 und Aufgaben mit 2, 5 und 8 Punkten ergeben (geplant, auslastung) nacheinander {werte}, "
-    "erwartet war [(2, 10.0), (7, 35.0), (15, 75.0)].\n"
-    "Tipp: Rechnen Sie bei jedem Lesen neu aus den Aufgaben in self.aufgaben, statt einen Wert zu speichern."
+    "erwartet war [(2, 10.0), (7, 35.0), (15, 75.0)]."
+    + (
+        "\nTipp: Rechnen Sie bei jedem Lesen neu aus den Aufgaben in self.aufgaben, statt einen Wert zu speichern."
+        if len(set(werte)) < 3
+        else ""
+    )
 )
 
 # Die Kapazität lässt sich ändern, die Auslastung passt sich an
@@ -67,7 +86,7 @@ sprint = Sprint(40)
 sprint.einplanen("Anmeldung per E-Mail", 13)
 sprint.einplanen("Passwort zurücksetzen", 8)
 sprint.kapazitaet = 30
-assert sprint.kapazitaet == 30 and sprint.auslastung == 70.0, (
+assert sprint.kapazitaet == 30 and ungefaehr(sprint.auslastung, 70), (
     f"Nach sprint.kapazitaet = 30 (21 Punkte geplant) ist kapazitaet {sprint.kapazitaet!r} und auslastung "
     f"{sprint.auslastung!r}, erwartet war 30 und 70.0."
 )
@@ -78,10 +97,10 @@ try:
     fehler = None
 except ValueError as ausnahme:
     fehler = ausnahme
-assert fehler is None and sprint.kapazitaet == 21 and sprint.auslastung == 100.0, (
+assert fehler is None and sprint.kapazitaet == 21 and ungefaehr(sprint.auslastung, 100), (
     f"sprint.kapazitaet = 21 (21 Punkte geplant) ergibt die Ausnahme {fehler!r}; danach ist kapazitaet {sprint.kapazitaet!r} und auslastung "
-    f"{sprint.auslastung!r}, erwartet war 21 und 100.0.\n"
-    "Tipp: Nur eine Kapazität, die echt kleiner als geplant ist, löst einen ValueError aus."
+    f"{sprint.auslastung!r}, erwartet war 21 und 100.0."
+    + ("\nTipp: Nur eine Kapazität, die echt kleiner als geplant ist, löst einen ValueError aus." if fehler is not None else "")
 )
 
 # Eine negative Kapazität löst ValueError aus und ändert nichts
@@ -97,19 +116,21 @@ assert fehler == "ValueError" and sprint.kapazitaet == 40, (
     "Tipp: Prüfen Sie im Setter zuerst und speichern Sie den Wert erst, wenn er gültig ist."
 )
 
-# Eine Kapazität von 0 oder weniger löst ValueError aus und ändert nichts
-ergebnisse = []
-for wert in [0, -5]:
-    sprint = Sprint(40)
-    try:
-        sprint.kapazitaet = wert
-        ergebnisse.append(("kein Fehler", sprint.kapazitaet))
-    except ValueError:
-        ergebnisse.append(("ValueError", sprint.kapazitaet))
-assert ergebnisse == [("ValueError", 40), ("ValueError", 40)], (
-    f"sprint.kapazitaet = 0 und = -5 bei Kapazität 40 ergeben (Fehler, Kapazität danach) {ergebnisse}, "
-    "erwartet war [('ValueError', 40), ('ValueError', 40)].\n"
-    "Tipp: Prüfen Sie im Setter zuerst und speichern Sie den Wert erst, wenn er gültig ist."
+# Eine Kapazität von 0 löst ValueError aus und ändert nichts
+sprint = Sprint(40)
+try:
+    sprint.kapazitaet = 0
+    fehler = "kein Fehler"
+except ValueError:
+    fehler = "ValueError"
+assert fehler == "ValueError" and sprint.kapazitaet == 40, (
+    f"sprint.kapazitaet = 0 bei Kapazität 40 ergibt {fehler}, danach ist kapazitaet {sprint.kapazitaet!r}; "
+    "erwartet war ValueError und weiterhin 40.\n"
+    + (
+        "Tipp: Auch 0 ist ungültig, prüfen Sie also wert <= 0, nicht wert < 0."
+        if fehler == "kein Fehler"
+        else "Tipp: Prüfen Sie im Setter zuerst und speichern Sie den Wert erst, wenn er gültig ist."
+    )
 )
 
 # Die kleinste erlaubte Kapazität ist 1
@@ -189,7 +210,7 @@ try:
     fehler = "kein Fehler"
 except ValueError:
     fehler = "ValueError"
-assert (sprint.geplant, sprint.kapazitaet, sprint.auslastung, fehler) == (100000, 100000, 100.0, "ValueError"), (
+assert (sprint.geplant, sprint.kapazitaet, fehler) == (100000, 100000, "ValueError") and ungefaehr(sprint.auslastung, 100), (
     "Sprint(10**6) mit 1000 Aufgaben zu je 100 Punkten, dann kapazitaet = 100000 und = 99999: "
     "erwartet geplant 100000, kapazitaet 100000, auslastung 100.0 und ValueError beim zweiten Zuweisen, "
     f"bekommen {sprint.geplant!r}, {sprint.kapazitaet!r}, {sprint.auslastung!r} und {fehler}."
@@ -236,7 +257,7 @@ for versuch in range(300):
             if erlaubt:
                 kapazitaet = wert
         bekommen = (sprint.kapazitaet, sprint.geplant, sprint.auslastung)
-        stimmt = bekommen[:2] == (kapazitaet, geplant) and abs(bekommen[2] - 100 * geplant / kapazitaet) < 1e-9
+        stimmt = bekommen[:2] == (kapazitaet, geplant) and ungefaehr(bekommen[2], 100 * geplant / kapazitaet)
         if ausgeloest == erlaubt or not stimmt:
             fehlerfall = (schritte, not erlaubt, ausgeloest, (kapazitaet, geplant, 100 * geplant / kapazitaet), bekommen)
             break

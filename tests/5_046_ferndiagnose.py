@@ -73,15 +73,29 @@ assert zuordnung == {
     "PC-01": BEISPIEL["PC-01"], "PC-02": BEISPIEL["PC-02"], "PC-03": repr(BEISPIEL["PC-03"])
 }, f"Die Futures liefern {zuordnung}; erwartet war zu jedem Rechner seine eigene Diagnose."
 
-# starte_abfragen: alle Abfragen laufen gleichzeitig
-stelle_ein(BEISPIEL, zeit=0.15)
+# starte_abfragen: kehrt zurück, ohne auf die Ergebnisse zu warten
+echte_abfrage = hole_diagnose
+tor = threading.Event()
+
+
+def hole_diagnose(rechner):
+    """Wartet, bis der Test das Tor öffnet (höchstens 0.2 s), und fragt dann wie das Original ab."""
+    tor.wait(0.2)
+    return echte_abfrage(rechner)
+
+
+stelle_ein(BEISPIEL)
 with ThreadPoolExecutor(max_workers=3) as pool:
-    beginn = time.perf_counter()
-    wert_von(lambda: starte_abfragen(pool, DREI))
-    dauer = time.perf_counter() - beginn
-assert dauer < 0.1 and LAST["hoechstens"] == 3, (
-    f"starte_abfragen hat {dauer:.2f} s gebraucht, höchstens {LAST['hoechstens']} Abfragen liefen gleichzeitig; "
-    "erwartet war, dass es sofort zurückkehrt und alle drei gleichzeitig laufen.\n"
+    abfragen = wert_von(lambda: starte_abfragen(pool, DREI))
+    if isinstance(abfragen, dict):
+        fertig = [future.done() for future in abfragen if isinstance(future, Future)]
+    else:
+        fertig = abfragen
+    tor.set()
+hole_diagnose = echte_abfrage
+assert fertig == [False, False, False], (
+    f"Als starte_abfragen zurückkehrte, waren die Abfragen schon fertig: {fertig!r}; erwartet war, dass es sofort "
+    "zurückkehrt und die drei Abfragen noch laufen ([False, False, False]).\n"
     "Tipp: pool.submit kehrt sofort zurück; rufen Sie in starte_abfragen nicht result() auf."
 )
 
@@ -193,13 +207,12 @@ for _ in range(20):
         f"Für {sorted(diagnosen)} meldet sammle {PROTOKOLL}; erwartet war genau eine Meldung je Rechner."
     )
 
-# Obere Grenze: 50 Rechner, 16 Arbeiter, je 0.1 Sekunden
+# Obere Grenze: 50 Rechner, 16 Arbeiter, je 0.02 Sekunden
 diagnosen = {f"PC-{nummer:02d}": {"cpu": nummer} if nummer % 5 else TimeoutError("still") for nummer in range(50)}
-stelle_ein(diagnosen, zeit=0.1)
-beginn = time.perf_counter()
+stelle_ein(diagnosen, zeit=0.02)
 ergebnis = wert_von(lambda: diagnose(list(diagnosen), 16))
-dauer = time.perf_counter() - beginn
-assert ergebnis == vergleich(diagnosen, list(diagnosen)) and dauer < 0.8, (
-    f"diagnose für 50 Rechner mit 16 Arbeitern dauert {dauer:.2f} s (erwartet etwa 0.4 s) und ergibt "
-    f"{len(ergebnis[0]) if isinstance(ergebnis, tuple) else ergebnis!r} Berichte."
+assert ergebnis == vergleich(diagnosen, list(diagnosen)) and LAST["hoechstens"] == 16, (
+    f"diagnose für 50 Rechner mit 16 Arbeitern ergibt {len(ergebnis[0]) if isinstance(ergebnis, tuple) else ergebnis!r} "
+    f"Berichte, und höchstens {LAST['hoechstens']} Abfragen liefen gleichzeitig; erwartet waren 40 Berichte und 16 "
+    "gleichzeitige Abfragen."
 )

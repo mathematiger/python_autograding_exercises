@@ -163,17 +163,26 @@ assert ergebnis == {}, meldung("anzahl_je_ssid_und_ap", [], ergebnis, {})
 # Die Lösung benutzt defaultdict
 assert verwendet("defaultdict"), "Gruppieren Sie mit collections.defaultdict, zum Beispiel defaultdict(list)."
 
-# Viele zufällige Protokolle
 zufall = Zufall(4060)
 aps = ["ap-eg", "ap-og", "ap-keller", "ap-halle"]
 ssids = ["Firma", "Gast", "Labor", "Technik"]
 geraete = ["laptop-ada", "handy-bo", "tablet-cem", "drucker-3", "kamera-7"]
+faelle = []
 for _ in range(200):
-    anmeldungen = [(zufall.choice(aps), zufall.choice(ssids), zufall.choice(geraete)) for _ in range(zufall.randint(0, 12))]
+    faelle.append([(zufall.choice(aps), zufall.choice(ssids), zufall.choice(geraete)) for _ in range(zufall.randint(0, 12))])
+
+# Viele zufällige Anmeldungen: geraete_je_ap
+for anmeldungen in faelle:
     ergebnis = wert_von(geraete_je_ap, anmeldungen)
     assert ergebnis == vergleich_geraete(anmeldungen), meldung("geraete_je_ap", anmeldungen, ergebnis, vergleich_geraete(anmeldungen))
+
+# Viele zufällige Anmeldungen: ssids_je_ap
+for anmeldungen in faelle:
     ergebnis = wert_von(ssids_je_ap, anmeldungen)
     assert ergebnis == vergleich_ssids(anmeldungen), meldung("ssids_je_ap", anmeldungen, ergebnis, vergleich_ssids(anmeldungen))
+
+# Viele zufällige Anmeldungen: anzahl_je_ssid_und_ap
+for anmeldungen in faelle:
     ergebnis = wert_von(anzahl_je_ssid_und_ap, anmeldungen)
     assert ergebnis == vergleich_anzahl(anmeldungen), meldung(
         "anzahl_je_ssid_und_ap", anmeldungen, ergebnis, vergleich_anzahl(anmeldungen)

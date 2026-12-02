@@ -32,15 +32,16 @@ def als_liste(werte):
 
 
 def kunden_zufaellig(zufall, anzahl):
-    """Erzeugt anzahl zufällige Kundendatensätze, Namen und Orte auch doppelt."""
+    """Erzeugt anzahl zufällige Kundendatensätze mit verschiedenen Kundennummern, Namen und Orte auch doppelt."""
     orte = ["Kassel", "Fulda", "Marburg", "Gießen", "Hanau"]
     namen = ["Weber GmbH", "Lindner KG", "Chen AG", "Arslan IT", "Novak OHG"]
+    kundennummern = zufall.sample(range(1, 10**6 + 1), anzahl)
     datensaetze = []
-    for nummer in range(anzahl):
+    for kundennummer in kundennummern:
         name = zufall.choice(namen)
         datensaetze.append(
             {
-                "kundennummer": zufall.randint(1, 10**6),
+                "kundennummer": kundennummer,
                 "name": name,
                 "ort": zufall.choice(orte),
                 "email": f"kontakt{zufall.randint(0, 50)}@{name.split()[0].lower()}.example",

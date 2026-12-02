@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_024_datenmenge_format.py - nicht von Hand ändern.
 # vorlage-hash: 4afb3c719c9c2ae4
-# text-hash: a969e00ead228387
+# text-hash: 41f7f71df8757380
 # thema: klassen
 # inhalt: __format__ mit eigener Spec
 
@@ -51,6 +51,17 @@ def pruefe_genau(byte, spec, hinweis=""):
     )
 
 
+def tipp_auto(byte, spec, tipp_einheit):
+    """Wählt den Tipp nach der Art des Fehlers: falsche Einheit, Nachkommastellen bei B oder keiner."""
+    ergebnis = formatiert(byte, spec)
+    erwartet = erwartet_text(byte, spec)
+    if ergebnis.split(" ")[-1] != erwartet.split(" ")[-1]:
+        return "\n" + tipp_einheit
+    if erwartet.endswith(" B") and ergebnis == format(byte, ".1f") + " B":
+        return "\nTipp: Auch bei auto hat B als Standard 0 Nachkommastellen."
+    return ""
+
+
 # Leere spec: wie str(menge), auch in f"{menge}"
 ergebnis = formatiert(1536000, "")
 assert ergebnis == "1536000 B", (
@@ -83,15 +94,21 @@ for byte, spec in [(1536000, ".3MB"), (1536000, ".0MB"), (1536, ".2B"), (1, ".10
     )
 
 # auto wählt die größte passende Einheit
-for byte in [1536000, 2500, 999, 0, 10**9, 10**15]:
+for byte in [1536000, 2500, 10**9, 10**15]:
     assert formatiert(byte, "auto") == erwartet_text(byte, "auto"), pruefe_genau(
-        byte, "auto", "\nTipp: Nehmen Sie die größte Einheit, deren Faktor höchstens so groß ist wie self.byte."
+        byte, "auto", tipp_auto(byte, "auto", "Tipp: Nehmen Sie die größte Einheit, deren Faktor höchstens so groß ist wie self.byte.")
+    )
+
+# auto unter 1000 Byte: Einheit B ohne Nachkommastellen, auch bei 0
+for byte in [999, 0]:
+    assert formatiert(byte, "auto") == erwartet_text(byte, "auto"), pruefe_genau(
+        byte, "auto", tipp_auto(byte, "auto", "Tipp: Unter 1000 Byte passt keine größere Einheit; dann gilt B.")
     )
 
 # auto an den Grenzen der Einheiten: 999 999 Byte bleiben kB, 10**6 Byte sind MB
 for byte in [999999, 10**6, 1000, 10**12 - 1, 10**12]:
     assert formatiert(byte, "auto") == erwartet_text(byte, "auto"), pruefe_genau(
-        byte, "auto", "\nTipp: Die Einheit hängt von der ungerundeten Byte-Zahl ab: faktor <= self.byte."
+        byte, "auto", tipp_auto(byte, "auto", "Tipp: Die Einheit hängt von der ungerundeten Byte-Zahl ab: faktor <= self.byte.")
     )
 
 # auto mit Nachkommastellen

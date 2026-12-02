@@ -10,9 +10,13 @@ AUFWAENDE = [90, 240, 45, 120, 300, 75, 120, 165]
 def wert_von(funktion, aufwaende, frei):
     """Ruft funktion mit einer Kopie der Aufwände auf; ein Fehler wird als Text zurückgegeben."""
     try:
-        return funktion(list(aufwaende), frei)
+        ergebnis = funktion(list(aufwaende), frei)
     except Exception as fehler:
         return f"{type(fehler).__name__}: {fehler}"
+    # Der Text verlangt ein Paar (i, j); eine Liste [i, j] gilt darum genauso wie das Tupel
+    if isinstance(ergebnis, list) and len(ergebnis) == 2:
+        return tuple(ergebnis)
+    return ergebnis
 
 
 def gezeigt(aufwaende):
@@ -210,7 +214,9 @@ stimmt, text = pruefe_anzahl([], 240)
 assert stimmt, text
 
 # Die Ausgabe des Programms
-assert vergleichbar(AUSGABE) == vergleichbar("(2, 3)\n3"), f"Erwartete Ausgabe:\n(2, 3)\n3\nIhr Programm:\n{AUSGABE}"
+assert vergleichbar(AUSGABE) in (vergleichbar("(2, 3)\n3"), vergleichbar("[2, 3]\n3")), (
+    f"Erwartete Ausgabe:\n(2, 3)\n3\nIhr Programm:\n{AUSGABE}"
+)
 
 zufall = Zufall(3063)
 faelle = []

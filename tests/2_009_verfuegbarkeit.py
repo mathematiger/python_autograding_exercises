@@ -104,17 +104,25 @@ for _ in range(500):
     ergebnis = ziel_erreicht(ausfall, gesamt, ziel)
     assert ergebnis is erwartet, f"ziel_erreicht({ausfall}, {gesamt}, {ziel}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
-# Die Ränder: ein Ausfall von einer Minute bei 10**6 Minuten, kein Ausfall, nur Ausfall, Ziel 0 und 100
-for ausfall, gesamt, ziel, erwartet_prozent, erwartet_ziel in [
-    (1, 10**6, 99.9998, 99.9999, True),
-    (2, 10**6, 99.99985, 99.9998, False),
-    (0, 1, 100, 100.0, True),
-    (1, 1, 0, 0.0, True),
-    (1, 1, 0.5, 0.0, False),
-]:
-    prozent = verfuegbarkeit(ausfall, gesamt)
-    erreicht = ziel_erreicht(ausfall, gesamt, ziel)
-    assert prozent is not None and abs(prozent - erwartet_prozent) < 0.000001 and erreicht is erwartet_ziel, (
-        f"verfuegbarkeit({ausfall}, {gesamt}) ergibt {prozent!r} und ziel_erreicht({ausfall}, {gesamt}, {ziel}) "
-        f"ergibt {erreicht!r}, erwartet waren {erwartet_prozent} und {erwartet_ziel}."
-    )
+# Eine Minute Ausfall bei 10**6 Minuten geht nicht verloren
+ergebnis = verfuegbarkeit(1, 10**6)
+assert ergebnis is not None and abs(ergebnis - 99.9999) < 0.000001, (
+    f"verfuegbarkeit(1, 1000000) ergibt {ergebnis!r}, erwartet war 99.9999."
+)
+
+# Kleine Unterschiede zum Ziel bei 10**6 Minuten werden erkannt
+for ausfall, ziel, erwartet in [(1, 99.9998, True), (2, 99.99985, False)]:
+    ergebnis = ziel_erreicht(ausfall, 10**6, ziel)
+    assert ergebnis is erwartet, f"ziel_erreicht({ausfall}, 1000000, {ziel}) ergibt {ergebnis!r}, erwartet war {erwartet}."
+
+# Ziel 100 ist ohne Ausfall erreicht
+ergebnis = ziel_erreicht(0, 1, 100)
+assert ergebnis is True, f"ziel_erreicht(0, 1, 100) ergibt {ergebnis!r}, erwartet war True (100 Prozent verfügbar)."
+
+# Ziel 0 ist auch bei völligem Ausfall erreicht
+ergebnis = ziel_erreicht(1, 1, 0)
+assert ergebnis is True, f"ziel_erreicht(1, 1, 0) ergibt {ergebnis!r}, erwartet war True (0 Prozent ist mindestens 0)."
+
+# Bei völligem Ausfall wird jedes Ziel über 0 verfehlt
+ergebnis = ziel_erreicht(1, 1, 0.5)
+assert ergebnis is False, f"ziel_erreicht(1, 1, 0.5) ergibt {ergebnis!r}, erwartet war False (0 Prozent verfügbar)."

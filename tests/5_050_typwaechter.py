@@ -42,33 +42,46 @@ def lerne(gewicht: float, k: int, name: str = "modell", notiz=None) -> float:
     return gewicht
 
 
-# passt: das Beispiel aus dem Aufgabentext
+# passt: 3 passt zu int, der Text "3" nicht
 assert passt(3, int) is True and passt("3", int) is False, (
     f"passt(3, int) ergibt {passt(3, int)!r}, passt('3', int) ergibt {passt('3', int)!r}; erwartet waren True und False.\n"
     "Tipp: Grundsätzlich gilt isinstance(wert, typ)."
 )
 
-# passt: Texte, Listen und Dictionaries
-ergebnis = [passt("a", str), passt([1], list), passt({}, dict), passt([1], str), passt("a", list), passt((1,), list)]
-assert ergebnis == [True, True, True, False, False, False], (
-    "passt('a', str), passt([1], list), passt({}, dict), passt([1], str), passt('a', list), passt((1,), list) "
-    f"ergeben {ergebnis}, erwartet waren [True, True, True, False, False, False]."
+# passt: Texte, Listen und Dictionaries passen zu ihrem Typ
+ergebnis = [passt("a", str), passt([1], list), passt({}, dict)]
+assert ergebnis == [True, True, True], (
+    f"passt('a', str), passt([1], list), passt({{}}, dict) ergeben {ergebnis}, erwartet waren [True, True, True]."
 )
 
-# passt: True und False passen zu bool, aber nicht zu int
-ergebnis = [passt(True, bool), passt(False, bool), passt(True, int), passt(False, int), passt(1, bool)]
-assert ergebnis == [True, True, False, False, False], (
-    "passt(True, bool), passt(False, bool), passt(True, int), passt(False, int), passt(1, bool) "
-    f"ergeben {ergebnis}, erwartet waren [True, True, False, False, False].\n"
-    "Tipp: bool ist eine Unterklasse von int, darum ist isinstance(True, int) True; das müssen Sie ausschließen."
+# passt: eine Liste ist kein Text, ein Text und ein Tupel sind keine Liste
+ergebnis = [passt([1], str), passt("a", list), passt((1,), list)]
+assert ergebnis == [False, False, False], (
+    f"passt([1], str), passt('a', list), passt((1,), list) ergeben {ergebnis}, erwartet waren [False, False, False]."
 )
 
-# passt: eine ganze Zahl passt auch zu float, eine Kommazahl nicht zu int
-ergebnis = [passt(2, float), passt(2.5, float), passt(2.5, int), passt("2.5", float)]
-assert ergebnis == [True, True, False, False], (
-    f"passt(2, float), passt(2.5, float), passt(2.5, int), passt('2.5', float) ergeben {ergebnis}, "
-    "erwartet waren [True, True, False, False].\nTipp: isinstance(2, float) ist False; diesen Fall müssen Sie zulassen."
+# passt: True und False passen zu bool
+ergebnis = [passt(True, bool), passt(False, bool)]
+assert ergebnis == [True, True], f"passt(True, bool) und passt(False, bool) ergeben {ergebnis}, erwartet war beide Male True."
+
+# passt: True und False passen nicht zu int, 1 nicht zu bool
+ergebnis = [passt(True, int), passt(False, int), passt(1, bool)]
+assert ergebnis == [False, False, False], (
+    f"passt(True, int), passt(False, int), passt(1, bool) ergeben {ergebnis}, erwartet waren [False, False, False]."
+    + ("\nTipp: bool ist eine Unterklasse von int, darum ist isinstance(True, int) True; das müssen Sie ausschließen."
+       if ergebnis[:2] != [False, False] else "")
 )
+
+# passt: eine ganze Zahl passt auch zu float
+ergebnis = [passt(2, float), passt(2.5, float)]
+assert ergebnis == [True, True], (
+    f"passt(2, float) und passt(2.5, float) ergeben {ergebnis}, erwartet war beide Male True."
+    + ("\nTipp: isinstance(2, float) ist False; diesen Fall müssen Sie zulassen." if ergebnis[0] is not True else "")
+)
+
+# passt: eine Kommazahl passt nicht zu int, ein Text nicht zu float
+ergebnis = [passt(2.5, int), passt("2.5", float)]
+assert ergebnis == [False, False], f"passt(2.5, int) und passt('2.5', float) ergeben {ergebnis}, erwartet war beide Male False."
 
 # passt: True und False passen auch nicht zu float
 ergebnis = [passt(True, float), passt(False, float)]

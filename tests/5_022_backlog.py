@@ -21,11 +21,15 @@ def inhalt(objekt):
 
 
 def neu(*argumente, **schluesselwoerter):
-    """Erzeugt Schaetzungen; liefert das Objekt oder eine Beschreibung der Ausnahme."""
+    """Erzeugt Schaetzungen; scheitert schon das, bricht der Test mit einer verständlichen Meldung ab."""
     try:
         return Schaetzungen(*argumente, **schluesselwoerter)
     except Exception as fehler:
-        return f"({type(fehler).__name__}: {fehler})"
+        aufruf = ", ".join([repr(wert) for wert in argumente] + [f"{name}={wert!r}" for name, wert in schluesselwoerter.items()])
+        meldung = f"Schon Schaetzungen({aufruf}) löst {type(fehler).__name__}: {fehler} aus, erwartet war ein Objekt."
+        if isinstance(fehler, AttributeError):
+            meldung += "\nTipp: Legen Sie in __init__ zuerst das interne Dictionary an (etwa self._daten = {}) und rufen Sie erst dann self.update(...) auf."
+        raise AssertionError(meldung) from None
 
 
 # Eintragen und Lesen mit demselben Schlüssel
@@ -129,9 +133,9 @@ assert ergebnis == (1, 2) and inhalt(p) == {"WEB-1": 1, "WEB-3": 2}, (
 )
 
 # Ein ungültiger Wert im Konstruktor löst einen ValueError aus
-ergebnis = neu({"WEB-1": 4})
-assert isinstance(ergebnis, str) and "ValueError" in ergebnis, (
-    f'Schaetzungen({{"WEB-1": 4}}) soll einen ValueError auslösen, ergibt aber {ergebnis!r}.'
+ergebnis, fehler = versuche(lambda: Schaetzungen({"WEB-1": 4}))
+assert isinstance(fehler, ValueError), (
+    f'Schaetzungen({{"WEB-1": 4}}) soll einen ValueError auslösen, ergibt aber {ergebnis!r} {fehler or ""}.'
 )
 
 # Reihenfolge des ersten Eintragens bleibt, auch beim Überschreiben

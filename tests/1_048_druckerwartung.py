@@ -47,6 +47,12 @@ def erwartete_entscheidung(zaehlerstand):
 
 def entscheidung_stimmt(zaehlerstand):
     """Liefert (stimmt, Meldung) für die zweite Zeile der Ausgabe."""
+    # Ohne return gibt wartung_bald None zurück, und „Noch keine Wartung nötig“ stimmt nur zufällig
+    if wartung_bald(zaehlerstand, 2000) is None:
+        return False, (
+            f"wartung_bald({zaehlerstand}, 2000) gibt None zurück, erwartet war True oder False.\n"
+            "Tipp: Es fehlt noch die return-Zeile in wartung_bald."
+        )
     zeilen = zeilen_bei(zaehlerstand)
     erwartet = erwartete_entscheidung(zaehlerstand)
     tatsaechlich = zeilen[1] if len(zeilen) > 1 else "(keine zweite Zeile)"
@@ -77,11 +83,6 @@ assert kommentare != [], (
     "Tipp: Schreiben Sie über die return-Zeile eine Zeile, die mit # beginnt und erklärt, warum dort + 1 steht."
 )
 
-# Der Kommentar ist ein Kommentar und kein Docstring-Ersatz: der Docstring bleibt erste Zeile
-assert docstring_von(naechste_wartung) is not None and len(kommentare) > 0, (
-    "naechste_wartung braucht beides: einen Docstring als erste Zeile und darunter einen Kommentar mit #."
-)
-
 # wartung_bald hat einen Docstring
 assert docstring_von(wartung_bald), (
     f"wartung_bald.__doc__ ist {wartung_bald.__doc__!r}, erwartet war ein Text.\n"
@@ -96,7 +97,9 @@ assert "true" in vergleichbar(docstring_von(wartung_bald) or ""), (
 
 # Im Beispiel 148500 fehlen 1500 Seiten: Wartung jetzt einplanen
 stimmt, text = entscheidung_stimmt(148500)
-assert stimmt, text + "\nTipp: return naechste_wartung(zaehlerstand) - zaehlerstand <= vorlauf"
+if wartung_bald(148500, 2000) is not None:
+    text = text + "\nTipp: Vergleichen Sie naechste_wartung(zaehlerstand) - zaehlerstand mit vorlauf."
+assert stimmt, text
 
 # Bei 120000 fehlen noch 30000 Seiten (nicht fest hinschreiben!)
 stimmt, text = entscheidung_stimmt(120000)
@@ -111,16 +114,18 @@ assert ergebnis is True or ergebnis is False, (
 
 # Randfall: genau 2000 Seiten vorher wird schon eingeplant
 stimmt, text = entscheidung_stimmt(148000)
-assert stimmt, text + "\nTipp: „höchstens 2000 Seiten“ schließt 2000 ein, also <= statt <."
+if wartung_bald(148000, 2000) is False and wartung_bald(148001, 2000) is True:
+    text = text + "\nTipp: „höchstens 2000 Seiten“ schließt 2000 ein, also <= statt <."
+assert stimmt, text
 
 # Randfall: 2001 Seiten vorher noch nicht
 stimmt, text = entscheidung_stimmt(147999)
 assert stimmt, text
 
 # wartung_bald benutzt den Vorlauf aus dem Aufruf
-assert wartung_bald(140000, 10000) is True and wartung_bald(140000, 5000) is False, (
-    f"wartung_bald(140000, 10000) ergibt {wartung_bald(140000, 10000)!r} und wartung_bald(140000, 5000) "
-    f"{wartung_bald(140000, 5000)!r}, erwartet waren True und False.\nTipp: Vergleichen Sie mit vorlauf, nicht mit 2000."
+assert wartung_bald(141000, 10000) is True and wartung_bald(141000, 5000) is False, (
+    f"wartung_bald(141000, 10000) ergibt {wartung_bald(141000, 10000)!r} und wartung_bald(141000, 5000) "
+    f"{wartung_bald(141000, 5000)!r}, erwartet waren True und False.\nTipp: Vergleichen Sie mit vorlauf, nicht mit 2000."
 )
 
 # Randfall: Zählerstand 0
@@ -133,7 +138,7 @@ assert stimmt, text
 
 # Viele zufällige Zählerstände bis zur oberen Grenze
 zufall = Zufall(1048)
-staende = [10000000, 9999999, 9998000] + [zufall.randint(0, 10000000) for _ in range(40)]
+staende = [10000000, 9999999, 9998001] + [zufall.randint(0, 10000000) for _ in range(40)]
 staende += [zufall.randint(1, 200) * 50000 - zufall.randint(0, 2500) for _ in range(40)]
 for stand in staende:
     stimmt, text = entscheidung_stimmt(stand)

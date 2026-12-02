@@ -50,12 +50,12 @@ for name, erwartet in [
 for name, erwartet in [("Cher", "Cher"), ("  Prince ", "Prince")]:
     ergebnis = neue_schreibweise(name)
     if isinstance(ergebnis, str) and (ergebnis.startswith(",") or "  " in ergebnis):
-        hinweis = 'Tipp: name.split() ohne Argument übergeht mehrere Leerzeichen; name.split(" ") dagegen nicht.'
+        hinweis = '\nTipp: name.split() ohne Argument übergeht mehrere Leerzeichen; name.split(" ") dagegen nicht.'
+    elif isinstance(ergebnis, str) and "," in ergebnis:
+        hinweis = "\nTipp: Bei nur einem Wort gibt es keine Vornamen und darum auch kein Komma."
     else:
-        hinweis = "Tipp: Bei nur einem Wort gibt es keine Vornamen und darum auch kein Komma."
-    assert ergebnis == erwartet, (
-        f"neue_schreibweise({name!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n{hinweis}"
-    )
+        hinweis = ""
+    assert ergebnis == erwartet, f"neue_schreibweise({name!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}.{hinweis}"
 
 # Ohne Wörter kommt ein leerer Text heraus
 for name in ["", "   "]:
@@ -63,10 +63,13 @@ for name in ["", "   "]:
         ergebnis = neue_schreibweise(name)
     except IndexError as fehler:
         ergebnis = fehler
-    assert ergebnis == "", (
-        f"neue_schreibweise({name!r}) ergibt {ergebnis!r}, erwartet war der leere Text.\n"
-        "Tipp: Bei einem Namen ohne Wörter ist die Liste von split leer; dann gibt es kein woerter[-1]."
-    )
+    if isinstance(ergebnis, IndexError):
+        hinweis = "\nTipp: Bei einem Namen ohne Wörter ist die Liste von split leer; dann gibt es kein woerter[-1]."
+    elif isinstance(ergebnis, str) and ergebnis.strip(" ") in (",", ""):
+        hinweis = '\nTipp: name.split() ohne Argument übergeht alle Leerzeichen; name.split(" ") liefert leere Wörter.'
+    else:
+        hinweis = ""
+    assert ergebnis == "", f"neue_schreibweise({name!r}) ergibt {ergebnis!r}, erwartet war der leere Text.{hinweis}"
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = (

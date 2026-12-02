@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_013_uebertragung.py - nicht von Hand ändern.
 # vorlage-hash: 089bd8142e1a0efa
-# text-hash: bb88b221aa84cc7f
+# text-hash: 5878b75b182e7902
 # thema: funktionen
 # inhalt: Lokale und globale Variablen
 

@@ -200,10 +200,34 @@ else:
     )
 assert ergebnis == vergleich_bis(30000) and schritte <= erlaubt, text
 
-# Laufzeit: naechste_primzahlen siebt nur einmal
+def schnelles_sieb(n):
+    """Sieb der Tests mit Ausschnitt-Zuweisung; läuft außerhalb Ihrer Datei und zählt darum keine Schritte."""
+    ist_prim = [True] * (n + 1)
+    ist_prim[: min(2, n + 1)] = [False] * min(2, n + 1)
+    for p in range(2, math.isqrt(n) + 1):
+        if ist_prim[p]:
+            ist_prim[p * p :: p] = [False] * len(range(p * p, n + 1, p))
+    return ist_prim
+
+
+# Für die Laufzeit von naechste_primzahlen zählen nur die Schritte nach dem Sieben: Wie weit Ihr Sieb
+# reicht (bis max(wuensche) + 114 oder gleich bis 10**6 + 114), ist dafür egal.
+sieb_aufrufe = []
+eigenes_sieb = sieb
+
+
+def sieb(n):
+    """Merkt sich den Aufruf und gibt das Sieb der Tests zurück."""
+    sieb_aufrufe.append(n)
+    return schnelles_sieb(n)
+
+
 wuensche = [zufall.randint(2, 3000) for _ in range(3000)]
-ergebnis, schritte = zaehle_schritte(naechste_primzahlen, list(wuensche))
-erlaubt = 20 * 3000 + 50 * len(wuensche)
+try:
+    ergebnis, schritte = zaehle_schritte(naechste_primzahlen, list(wuensche))
+except Exception as fehler:
+    ergebnis, schritte = f"{type(fehler).__name__}: {fehler}", 0
+sieb = eigenes_sieb
 erwartet = [vergleich_naechste(wunsch) for wunsch in wuensche]
 if ergebnis != erwartet:
     text = f"naechste_primzahlen mit 3000 Wünschen bis 3000 ergibt {gezeigt(ergebnis)}, erwartet war {gezeigt(erwartet)}."
@@ -211,13 +235,25 @@ if ergebnis != erwartet:
         i = next(k for k in range(len(erwartet)) if ergebnis[k] != erwartet[k])
         text += f"\nErste Abweichung an Position {i}: Wunsch {wuensche[i]}, erhalten {ergebnis[i]!r}, erwartet {erwartet[i]}."
 else:
-    text = (
-        f"naechste_primzahlen mit 3000 Wünschen bis 3000 braucht {schritte} Schritte, erlaubt sind {erlaubt}.\n"
-        "Tipp: Sieben Sie nur einmal bis max(wuensche) + 114 und schauen Sie dann je Wunsch in der Liste ist_prim "
-        "nach, statt für jeden Wunsch neu zu sieben, jede Zahl durch Teilen zu prüfen oder alle Primzahlen "
-        "durchzugehen."
+    text = ""
+
+# Laufzeit: naechste_primzahlen siebt genau einmal, mit sieb
+assert ergebnis == erwartet and len(sieb_aufrufe) == 1, text or (
+    f"naechste_primzahlen mit 3000 Wünschen ruft sieb {len(sieb_aufrufe)}-mal auf, erwartet war genau einmal.\n"
+    + (
+        "Tipp: Rufen Sie sieb einmal vor der Schleife über die Wünsche auf, nicht für jeden Wunsch neu."
+        if sieb_aufrufe
+        else "Tipp: Benutzen Sie die Funktion sieb, statt in naechste_primzahlen selbst zu sieben oder jede Zahl durch Teilen zu prüfen."
     )
-assert ergebnis == erwartet and schritte <= erlaubt, text
+)
+
+# Laufzeit: nach dem Sieben braucht naechste_primzahlen je Wunsch nur wenige Schritte
+erlaubt = 50 * len(wuensche)
+assert ergebnis == erwartet and schritte <= erlaubt, text or (
+    f"naechste_primzahlen mit 3000 Wünschen bis 3000 braucht ohne das Sieben {schritte} Schritte, erlaubt sind {erlaubt}.\n"
+    "Tipp: Schauen Sie je Wunsch in der Liste ist_prim nach und gehen Sie vom Wunsch aufwärts bis zur ersten "
+    "Primzahl, statt alle Primzahlen durchzugehen."
+)
 
 # naechste_primzahlen: viele zufällige Wünsche
 for _ in range(150):

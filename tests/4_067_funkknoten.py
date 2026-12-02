@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/4_067_funkknoten.py - nicht von Hand ändern.
 # vorlage-hash: bd924ea912083088
-# text-hash: 467efb56696c2c05
+# text-hash: fed897f3338f7ca2
 # thema: texte_zahlen
 # inhalt: re: Muster suchen, Gruppen
 

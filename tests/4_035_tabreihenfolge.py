@@ -149,11 +149,14 @@ zufall = Zufall(4035)
 for runde in range(300):
     felder = []
     maske = Eingabemaske()
-    for nummer in range(zufall.randint(0, 8)):
+    # Namen nicht alphabetisch hinzufügen, sonst bestünde auch ein Sortieren nach (Position, Name)
+    namen = [f"F{nummer}" for nummer in range(zufall.randint(0, 8))]
+    zufall.shuffle(namen)
+    for name in namen:
         position = zufall.choice([zufall.randint(0, 3), zufall.randint(0, 10**6)])
         aktiv = zufall.random() < 0.7
-        felder.append([f"F{nummer}", position, aktiv])
-        maske.hinzufuegen(f"F{nummer}", position, aktiv=aktiv)
+        felder.append([name, position, aktiv])
+        maske.hinzufuegen(name, position, aktiv=aktiv)
     aufrufe = [f"hinzufuegen{tuple(feld)}" for feld in felder]
     for _ in range(zufall.randint(0, 3)):
         if felder:

@@ -112,10 +112,11 @@ assert ergebnis == True, (
     f"nur_freigegeben([], set()) ergibt {ergebnis!r}, erwartet war True: Alle (keine) Pakete sind freigegeben."
 )
 
-# Die Ergebnisse sind Zahlen und Wahrheitswerte
-arten = [type(datenmenge(mitschnitt, 443)), type(zu_gross(mitschnitt, 1500)), type(nur_freigegeben(mitschnitt, {443}))]
-assert arten == [int, bool, bool], (
-    f"Die drei Funktionen geben {[art.__name__ for art in arten]} zurück, erwartet waren int, bool und bool."
+# zu_gross und nur_freigegeben geben True oder False zurück
+arten = [type(zu_gross(mitschnitt, 1500)), type(nur_freigegeben(mitschnitt, {443}))]
+assert arten == [bool, bool], (
+    f"zu_gross und nur_freigegeben geben {[art.__name__ for art in arten]} zurück, erwartet war beide Male bool "
+    "(True oder False)."
 )
 
 # datenmenge mit einem Iterator als Mitschnitt

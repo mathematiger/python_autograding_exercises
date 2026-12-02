@@ -88,6 +88,37 @@ assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe([75, 120, 90, 61]
 ausgabe = starte("3", "200", "45", "91")
 assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([200, 45, 91])), meldung([200, 45, 91], ausgabe)
 
+def fragen_beim_lauf(eingaben):
+    """Führt das Programm mit den Eingaben noch einmal aus und gibt die Texte zurück, mit denen input fragt."""
+    with open(__file__, encoding="utf-8-sig") as datei:
+        quelltext = datei.read()
+    fragen = []
+    rest = list(eingaben)
+
+    def merkendes_input(frage=""):
+        """Merkt sich die Frage und liefert die nächste Eingabe."""
+        fragen.append(str(frage))
+        return rest.pop(0)
+
+    def stilles_print(*werte, **optionen):
+        """Gibt nichts aus; hier zählen nur die Fragen."""
+
+    try:
+        exec(compile(quelltext, __file__, "exec"), {"__name__": "__main__", "input": merkendes_input, "print": stilles_print})
+    except Exception:
+        pass  # Fehler im Ablauf melden die anderen Tests; hier zählen nur die Fragen bis dahin
+    return fragen
+
+
+# Die Fragen lauten „Sekunden von Person 1: “, „Sekunden von Person 2: “ und so weiter
+fragen = fragen_beim_lauf(["3", "200", "45", "91"])[1:]
+fragen_erwartet = ["Sekunden von Person 1: ", "Sekunden von Person 2: ", "Sekunden von Person 3: "]
+assert [vergleichbar(frage) for frage in fragen] == [vergleichbar(frage) for frage in fragen_erwartet], (
+    f"Bei den Eingaben 3, 200, 45 und 91 erwartet nach der Anzahl die Fragen:\n{fragen_erwartet}\n"
+    f"Ihr Programm fragt:\n{fragen}\n"
+    'Tipp: Setzen Sie die Frage mit einem f-String zusammen: input(f"Sekunden von Person {nummer}: ").'
+)
+
 # Genau 90 Sekunden sind noch in der Zeit, 91 nicht mehr
 ausgabe = starte("2", "91", "90")
 assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([91, 90])), meldung([91, 90], ausgabe)

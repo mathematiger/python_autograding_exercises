@@ -125,6 +125,28 @@ assert type(ergebnis) is list, (
     "erwartet war die Python-Liste [0, 1].\nTipp: .tolist() macht aus einem Array eine Liste."
 )
 
+# Die Nummern in der Liste von ueberlastet sind Python-Zahlen (int), keine numpy-Zahlen
+ergebnis = versuche(ueberlastet, verkehr, bandbreite, 80)
+typen = [type(nummer).__name__ for nummer in ergebnis] if isinstance(ergebnis, list) else []
+assert isinstance(ergebnis, list) and all(typ == "int" for typ in typen), (
+    f"ueberlastet(verkehr, bandbreite, 80) ergibt eine Liste mit Einträgen vom Typ {typen}, erwartet waren "
+    "Python-Zahlen vom Typ int.\n"
+    "Tipp: list(array) lässt jede Zahl ein numpy-Wert (np.int64); .tolist() macht daraus echte Python-Zahlen."
+)
+
+# ueberlastet vergleicht ganzzahlig: 7 Mbit/s auf 100 Mbit/s sind genau 7 Prozent, nicht über 7
+ergebnis = als_python_liste(versuche(ueberlastet, np.array([[7]], dtype=np.int64), np.array([100], dtype=np.int64), 7))
+assert ergebnis == [], (
+    f"Bei verkehr = [[7]], bandbreite = [100] und schwelle 7 ergibt ueberlastet {ergebnis!r}, erwartet war [], "
+    "weil genau 7 Prozent nicht über 7 Prozent liegen.\n"
+    + (
+        "Tipp: 7 / 100 * 100 ergibt 7.000000000000001. Vergleichen Sie ganzzahlig, verkehr * 100 mit "
+        "schwelle * bandbreite je Zeile."
+        if ergebnis == [0]
+        else ""
+    )
+)
+
 # Eine Leitung, eine Stunde: spitzen
 verkehr_klein = np.array([[0]], dtype=np.int64)
 bandbreite_klein = np.array([1], dtype=np.int64)

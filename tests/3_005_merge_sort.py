@@ -33,11 +33,20 @@ for links, rechts in [([], [4, 5]), ([4, 5], []), ([], [])]:
     assert ergebnis == erwartet, f"zusammenfuehren({links}, {rechts}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
 # Das Beispiel aus der Aufgabe wird sortiert
-ergebnis = merge_sort([17, 3, 12, 3, 8])
+try:
+    ergebnis = merge_sort([17, 3, 12, 3, 8])
+    hinweis = (
+        "Tipp: Teilen Sie die Liste in der Mitte, sortieren Sie beide Hälften mit merge_sort "
+        "und geben Sie zusammenfuehren(links, rechts) zurück."
+    )
+except RecursionError:
+    ergebnis = "RecursionError (die Funktion ruft sich endlos selbst auf)"
+    hinweis = (
+        "Tipp: Eine Liste mit höchstens einem Element ist schon sortiert; brechen Sie bei len(werte) <= 1 ab. "
+        "Bei len(werte) == 0 allein zerfällt eine Liste mit einem Element in [] und sich selbst und wird nie kleiner."
+    )
 assert ergebnis == [3, 3, 8, 12, 17], (
-    f"merge_sort([17, 3, 12, 3, 8]) ergibt {ergebnis!r}, erwartet war [3, 3, 8, 12, 17].\n"
-    "Tipp: Teilen Sie die Liste in der Mitte, sortieren Sie beide Hälften mit merge_sort "
-    "und geben Sie zusammenfuehren(links, rechts) zurück."
+    f"merge_sort([17, 3, 12, 3, 8]) ergibt {ergebnis!r}, erwartet war [3, 3, 8, 12, 17].\n{hinweis}"
 )
 
 # Weitere Listen (nicht fest hinschreiben!)
@@ -59,7 +68,8 @@ for werte in [[], [42]]:
         ergebnis = "RecursionError (die Funktion ruft sich endlos selbst auf)"
     assert ergebnis == werte, (
         f"merge_sort({werte}) ergibt {ergebnis!r}, erwartet war {werte}.\n"
-        "Tipp: Eine Liste mit höchstens einem Element ist schon sortiert; das ist die Abbruchbedingung."
+        "Tipp: Eine Liste mit höchstens einem Element ist schon sortiert; das ist die Abbruchbedingung "
+        "(len(werte) <= 1)."
     )
 
 # Auch kurze Listen kommen als neue Liste zurück
@@ -161,6 +171,44 @@ for runde in range(400):
     ergebnis = merge_sort(list(werte))
     assert ergebnis == sorted(werte), f"merge_sort({werte}) ergibt {ergebnis!r}, erwartet war {sorted(werte)}."
 
+# Diese Zeitstempel zählen, wie oft sie verglichen werden
+class Zeitstempel:
+    """Zeitstempel, der jeden Vergleich mitzählt (a > b und a >= b leitet Python auf b < a und b <= a um)."""
+
+    vergleiche = 0
+
+    def __init__(self, wert):
+        """Merkt sich den Wert."""
+        self.wert = wert
+
+    def __lt__(self, anderer):
+        """Vergleicht mit < und zählt mit."""
+        Zeitstempel.vergleiche += 1
+        return self.wert < anderer.wert
+
+    def __le__(self, anderer):
+        """Vergleicht mit <= und zählt mit."""
+        Zeitstempel.vergleiche += 1
+        return self.wert <= anderer.wert
+
+    def __eq__(self, anderer):
+        """Vergleicht mit == und zählt mit."""
+        Zeitstempel.vergleiche += 1
+        return self.wert == anderer.wert
+
+
+# zusammenfuehren vergleicht nur die beiden vordersten Elemente, O(n) statt O(n²)
+zusammenfuehren_linear = False
+Zeitstempel.vergleiche = 0
+zusammenfuehren([Zeitstempel(w) for w in range(0, 400, 2)], [Zeitstempel(w) for w in range(1, 400, 2)])
+zusammenfuehren_linear = Zeitstempel.vergleiche <= 2000
+assert zusammenfuehren_linear, (
+    f"zusammenfuehren hat für zwei verzahnte Listen mit je 200 Zeitstempeln {Zeitstempel.vergleiche}-mal zwei "
+    "Zeitstempel verglichen, erwartet waren höchstens 2000 (bei O(n) etwa einer pro Element).\n"
+    "Tipp: Suchen Sie das kleinste Element nicht jedes Mal mit min(...) oder einer inneren Schleife unter allen "
+    "übrigen; vergleichen Sie nur links[i] mit rechts[j] und rücken Sie dann weiter."
+)
+
 # Die Schritte wachsen wie n · log n, nicht wie n²
 _, schritte_klein = zaehle_schritte(merge_sort, [zufall.randint(0, 2 * 10**9) for _ in range(250)])
 _, schritte_gross = zaehle_schritte(merge_sort, [zufall.randint(0, 2 * 10**9) for _ in range(1000)])
@@ -174,20 +222,33 @@ assert schritte_gross <= 7 * schritte_klein, (
 
 # 50 000 zufällige Zeitstempel werden sortiert
 werte = [zufall.randint(0, 2 * 10**9) for _ in range(50000)]
-ergebnis = merge_sort(list(werte))
-assert ergebnis == sorted(werte), (
-    "Eine Liste mit 50 000 zufälligen Zeitstempeln ist nach merge_sort nicht richtig sortiert. "
-    + erste_abweichung(ergebnis, sorted(werte))
+ZU_LANGSAM = (
+    "Nicht geprüft: zusammenfuehren braucht zu viele Vergleiche (siehe den Test zu O(n) oben); mit 50 000 "
+    "Zeitstempeln würde die Prüfung zu lange dauern."
 )
+if zusammenfuehren_linear:
+    ergebnis = merge_sort(list(werte))
+    meldung = "Eine Liste mit 50 000 zufälligen Zeitstempeln ist nach merge_sort nicht richtig sortiert. " + (
+        erste_abweichung(ergebnis, sorted(werte))
+    )
+else:
+    ergebnis = None
+    meldung = ZU_LANGSAM
+assert ergebnis == sorted(werte), meldung
 
 # Zwei sortierte Listen mit zusammen 50 000 Zeitstempeln werden zusammengeführt
 links = sorted(werte[:25000])
 rechts = sorted(werte[25000:])
-ergebnis = zusammenfuehren(list(links), list(rechts))
-assert ergebnis == sorted(werte), (
-    "Zwei sortierte Listen mit je 25 000 zufälligen Zeitstempeln ergeben mit zusammenfuehren keine richtig sortierte Liste. "
-    + erste_abweichung(ergebnis, sorted(werte))
-)
+if zusammenfuehren_linear:
+    ergebnis = zusammenfuehren(list(links), list(rechts))
+    meldung = (
+        "Zwei sortierte Listen mit je 25 000 zufälligen Zeitstempeln ergeben mit zusammenfuehren keine richtig "
+        "sortierte Liste. " + erste_abweichung(ergebnis, sorted(werte))
+    )
+else:
+    ergebnis = None
+    meldung = ZU_LANGSAM
+assert ergebnis == sorted(werte), meldung
 
 # Die Ausgabe des Programms stimmt
 assert vergleichbar(AUSGABE) == vergleichbar("[1, 3, 8, 8, 9, 12]\n[3, 3, 8, 12, 17]"), (

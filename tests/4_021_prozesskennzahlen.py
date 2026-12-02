@@ -167,22 +167,78 @@ assert laenge <= 100, (
 
 # Jeder Aufruf braucht O(1) Schritte, auch nach vielen Werten
 erfasse = auswertung()
-for minuten in range(5000):
+for minuten in range(500):
     erfasse(minuten % 1000)
 _, schritte_spaet = zaehle_schritte(erfasse, 10**6)
 _, schritte_frueh = zaehle_schritte(auswertung(), 10**6)
 assert schritte_spaet <= schritte_frueh + 5, (
-    f"Nach 5000 Werten braucht ein Aufruf von erfasse {schritte_spaet} Schritte, der erste {schritte_frueh}.\n"
+    f"Nach 500 Werten braucht ein Aufruf von erfasse {schritte_spaet} Schritte, der erste {schritte_frueh}.\n"
     "Tipp: Merken Sie sich Anzahl, Summe und Maximum, statt alle Werte zu sammeln und jedes Mal neu auszurechnen."
+)
+
+
+class ZuVielGerechnet(Exception):
+    """Wird ausgelöst, sobald mit Messwerten öfter gerechnet wurde als erlaubt."""
+
+
+class Messwert(int):
+    """Eine ganze Zahl, die mitzählt, wie oft mit ihr addiert oder verglichen wird, auch innerhalb von sum und max."""
+
+    rechnungen = 0
+    # Mehr Rechnungen lösen ZuVielGerechnet aus, damit eine O(n)-Lösung nicht erst am Zeitlimit scheitert
+    hoechstens = None
+
+    def zaehle(self):
+        """Zählt eine Rechnung und bricht ab, wenn es mehr als hoechstens werden."""
+        Messwert.rechnungen += 1
+        if Messwert.hoechstens is not None and Messwert.rechnungen > Messwert.hoechstens:
+            raise ZuVielGerechnet
+
+
+def gezaehlt(name):
+    """Baut eine Methode, die wie die gleichnamige Methode von int rechnet und dabei mitzählt."""
+    original = getattr(int, name)
+
+    def methode(self, anderer):
+        """Rechnet wie int und zählt die Rechnung mit."""
+        self.zaehle()
+        return original(self, anderer)
+
+    return methode
+
+
+for name in ["__add__", "__radd__", "__lt__", "__le__", "__gt__", "__ge__"]:
+    setattr(Messwert, name, gezaehlt(name))
+
+# Jeder Aufruf rechnet O(1)-mal mit den Werten, auch nicht versteckt in sum oder max
+erfasse = auswertung()
+for minuten in range(300):
+    erfasse(Messwert(minuten))
+Messwert.rechnungen = 0
+erfasse(Messwert(7))
+assert Messwert.rechnungen <= 10, (
+    f"Nach 300 Werten addiert oder vergleicht ein Aufruf von erfasse {Messwert.rechnungen}-mal, erwartet waren "
+    "höchstens 10.\nTipp: erfasse rechnet jedes Mal mit allen bisherigen Werten (etwa mit sum, max oder einer "
+    "Schleife). Merken Sie sich Summe und Maximum und rechnen Sie nur den neuen Wert dazu."
 )
 
 # An der oberen Grenze: 100 000 Werte
 erfasse = auswertung()
-for minuten in range(99999):
-    erfasse(minuten % 1000)
-ergebnis = erfasse(10**6)
+Messwert.rechnungen = 0
+Messwert.hoechstens = 10 * 100000
+try:
+    for minuten in range(99999):
+        erfasse(Messwert(minuten % 1000))
+    ergebnis = erfasse(Messwert(10**6))
+except ZuVielGerechnet:
+    ergebnis = f"Abgebrochen nach {minuten} Werten: Bis dahin wurde schon über {Messwert.hoechstens}-mal addiert oder verglichen."
+Messwert.hoechstens = None
 erwartet = (100000, (sum(m % 1000 for m in range(99999)) + 10**6) / 100000, 10**6)
-assert gleich(ergebnis, erwartet), f"Nach 100 000 Werten liefert erfasse {ergebnis!r}, erwartet war {erwartet!r}."
+assert gleich(ergebnis, erwartet), (
+    ergebnis
+    if isinstance(ergebnis, str)
+    else f"Nach 100 000 Werten liefert erfasse {ergebnis!r}, erwartet war {erwartet!r}."
+)
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = "0.5 0.0 1.25\n(2, 16.0, 20)"

@@ -44,17 +44,18 @@ def vergleich_zeile(zeile):
     return {**zeile, "frei_gb": frei, "belegung": belegung, "tage_bis_voll": tage, "kritisch": belegung >= 80 or tage < 14}
 
 
-def passt(erhalten, erwartet):
-    """True, wenn zwei Listen von Zeilen gleich sind; belegung darf um eine Rundungsstelle abweichen."""
-    if not isinstance(erhalten, list) or len(erhalten) != len(erwartet):
-        return False
-    for zeile, soll in zip(erhalten, erwartet):
+def abweichung(erhalten, erwartet):
+    """Beschreibt die erste Zeile, die nicht stimmt, oder gibt None zurück; belegung darf um eine Rundungsstelle abweichen."""
+    if not isinstance(erhalten, list):
+        return f"Das Ergebnis ist {erhalten!r}, erwartet war ein DataFrame."
+    if len(erhalten) != len(erwartet):
+        return f"Das Ergebnis hat {len(erhalten)} Zeilen, erwartet waren {len(erwartet)}."
+    for nummer, (zeile, soll) in enumerate(zip(erhalten, erwartet)):
         # pandas und Python runden Grenzfälle wie 12.25 nicht immer gleich, beides ist richtig
-        if not isinstance(zeile.get("belegung"), float) or abs(zeile["belegung"] - soll["belegung"]) > 0.1001:
-            return False
-        if {**zeile, "belegung": 0} != {**soll, "belegung": 0}:
-            return False
-    return True
+        belegung_passt = isinstance(zeile.get("belegung"), float) and abs(zeile["belegung"] - soll["belegung"]) <= 0.1001
+        if not belegung_passt or {**zeile, "belegung": 0} != {**soll, "belegung": 0}:
+            return f"Zeile {nummer} ist\n  {zeile},\nerwartet war\n  {soll}."
+    return None
 
 
 def zufallsvolumes(zufall, anzahl):
@@ -103,20 +104,32 @@ zeilen = [
     {"volume": "y", "kapazitaet_gb": 3, "belegt_gb": 2, "wachstum_gb": 1},
 ]
 ergebnis = ergebnis_von(mit_belegung, zeilen)
-assert [spalte(ergebnis, "frei_gb"), spalte(ergebnis, "belegung")] == [[300, 1], [25.0, 66.7]], (
-    f"Bei Volumes mit 100 von 400 und 2 von 3 GB ergibt mit_belegung frei_gb {spalte(ergebnis, 'frei_gb')} und "
-    f"belegung {spalte(ergebnis, 'belegung')}, erwartet war [300, 1] und [25.0, 66.7]."
+assert spalte(ergebnis, "frei_gb") == [300, 1], (
+    f"Bei Volumes mit 100 von 400 und 2 von 3 GB ergibt mit_belegung frei_gb {spalte(ergebnis, 'frei_gb')}, "
+    "erwartet war [300, 1]."
 )
 
-# Ein leeres und ein volles Volume
+# mit_belegung mit anderen Werten: Belegung (nicht fest hinschreiben!)
+assert spalte(ergebnis, "belegung") == [25.0, 66.7], (
+    f"Bei Volumes mit 100 von 400 und 2 von 3 GB ergibt mit_belegung belegung {spalte(ergebnis, 'belegung')}, "
+    "erwartet war [25.0, 66.7]."
+)
+
+# Ein leeres und ein volles Volume: freier Platz
 zeilen = [
     {"volume": "leer", "kapazitaet_gb": 500, "belegt_gb": 0, "wachstum_gb": 1},
     {"volume": "voll", "kapazitaet_gb": 500, "belegt_gb": 500, "wachstum_gb": 1},
 ]
 ergebnis = ergebnis_von(mit_belegung, zeilen)
-assert [spalte(ergebnis, "frei_gb"), spalte(ergebnis, "belegung")] == [[500, 0], [0.0, 100.0]], (
-    f"Bei einem leeren und einem vollen Volume ergibt mit_belegung frei_gb {spalte(ergebnis, 'frei_gb')} und "
-    f"belegung {spalte(ergebnis, 'belegung')}, erwartet war [500, 0] und [0.0, 100.0]."
+assert spalte(ergebnis, "frei_gb") == [500, 0], (
+    f"Bei einem leeren und einem vollen Volume ergibt mit_belegung frei_gb {spalte(ergebnis, 'frei_gb')}, "
+    "erwartet war [500, 0]."
+)
+
+# Ein leeres und ein volles Volume: Belegung
+assert spalte(ergebnis, "belegung") == [0.0, 100.0], (
+    f"Bei einem leeren und einem vollen Volume ergibt mit_belegung belegung {spalte(ergebnis, 'belegung')}, "
+    "erwartet war [0.0, 100.0]."
 )
 
 # mit_belegung lässt die übergebene Tabelle unverändert
@@ -167,23 +180,33 @@ assert spalte(ergebnis, "kritisch") == [True], (
     "Tipp: Vergleichen Sie die gerundete Spalte belegung mit 80, nicht die ungerundete Rechnung."
 )
 
-# kritisch an der Grenze: genau 14 Tage sind noch nicht kritisch, 13 schon
+# Tage bis voll an der Grenze: 700 GB frei reichen bei 50 GB Wachstum 14, bei 51 GB 13 Tage
 zeilen = [
     {"volume": "p", "kapazitaet_gb": 1000, "belegt_gb": 300, "wachstum_gb": 50},
     {"volume": "q", "kapazitaet_gb": 1000, "belegt_gb": 300, "wachstum_gb": 51},
 ]
 ergebnis = ergebnis_von(mit_prognose, zeilen)
-assert [spalte(ergebnis, "tage_bis_voll"), spalte(ergebnis, "kritisch")] == [[14, 13], [False, True]], (
-    f"Bei 700 GB frei und 50 bzw. 51 GB Wachstum ergibt mit_prognose tage_bis_voll {spalte(ergebnis, 'tage_bis_voll')} "
-    f"und kritisch {spalte(ergebnis, 'kritisch')}, erwartet war [14, 13] und [False, True] (kleiner als 14)."
+assert spalte(ergebnis, "tage_bis_voll") == [14, 13], (
+    f"Bei 700 GB frei und 50 bzw. 51 GB Wachstum ergibt mit_prognose tage_bis_voll {spalte(ergebnis, 'tage_bis_voll')}, "
+    "erwartet war [14, 13]."
+)
+
+# kritisch an der Grenze: genau 14 Tage sind noch nicht kritisch, 13 schon
+assert spalte(ergebnis, "kritisch") == [False, True], (
+    f"Bei 14 bzw. 13 Tagen Reserve (Belegung 30 %) ergibt mit_prognose kritisch {spalte(ergebnis, 'kritisch')}, "
+    "erwartet war [False, True] (kleiner als 14)."
 )
 
 # Ein volles Volume hat 0 Tage Reserve
 zeilen = [{"volume": "voll", "kapazitaet_gb": 10, "belegt_gb": 10, "wachstum_gb": 1000}]
 ergebnis = ergebnis_von(mit_prognose, zeilen)
-assert [spalte(ergebnis, "tage_bis_voll"), spalte(ergebnis, "kritisch")] == [[0], [True]], (
-    f"Bei einem vollen Volume ergibt mit_prognose tage_bis_voll {spalte(ergebnis, 'tage_bis_voll')} und kritisch "
-    f"{spalte(ergebnis, 'kritisch')}, erwartet war [0] und [True]."
+assert spalte(ergebnis, "tage_bis_voll") == [0], (
+    f"Bei einem vollen Volume ergibt mit_prognose tage_bis_voll {spalte(ergebnis, 'tage_bis_voll')}, erwartet war [0]."
+)
+
+# Ein volles Volume ist kritisch
+assert spalte(ergebnis, "kritisch") == [True], (
+    f"Bei einem vollen Volume ergibt mit_prognose kritisch {spalte(ergebnis, 'kritisch')}, erwartet war [True]."
 )
 
 # mit_prognose lässt die übergebene Tabelle unverändert
@@ -197,13 +220,18 @@ assert list(volumes_test.columns) == SPALTEN and volumes_test.to_dict("records")
     f"erwartet waren unverändert {SPALTEN}."
 )
 
-# Eine leere Tabelle
+# Eine leere Tabelle ergibt eine leere Tabelle
 ergebnis = [len(ergebnis_von(mit_belegung, [])), len(ergebnis_von(mit_prognose, []))]
+assert ergebnis == [0, 0], (
+    f"Mit einer leeren Tabelle haben die Ergebnisse von mit_belegung und mit_prognose {ergebnis} Zeilen, erwartet war [0, 0]."
+)
+
+# Eine leere Tabelle bekommt trotzdem alle neuen Spalten
 spalten = ergebnis_von(mit_prognose, [])
 spalten = list(spalten.columns) if isinstance(spalten, pd.DataFrame) else spalten
-assert ergebnis == [0, 0] and spalten == SPALTEN + ["frei_gb", "belegung", "tage_bis_voll", "kritisch"], (
-    f"Mit einer leeren Tabelle haben die Ergebnisse {ergebnis} Zeilen und die Spalten {spalten}; "
-    "erwartet waren 0 Zeilen mit allen acht Spalten."
+assert spalten == SPALTEN + ["frei_gb", "belegung", "tage_bis_voll", "kritisch"], (
+    f"Mit einer leeren Tabelle hat das Ergebnis von mit_prognose die Spalten {spalten}; erwartet waren alle acht Spalten "
+    f"{SPALTEN + ['frei_gb', 'belegung', 'tage_bis_voll', 'kritisch']}."
 )
 
 # Ohne Schleife über die Zeilen
@@ -221,10 +249,12 @@ for _ in range(60):
     ergebnis = ergebnis_von(mit_prognose, zeilen)
     erwartet = [vergleich_zeile(zeile) for zeile in zeilen]
     erhalten = ergebnis.to_dict("records") if isinstance(ergebnis, pd.DataFrame) else ergebnis
-    assert passt(erhalten, erwartet), f"Bei den Volumes {zeilen} ergibt mit_prognose {erhalten}, erwartet war {erwartet}."
+    fehler = abweichung(erhalten, erwartet)
+    assert fehler is None, f"Bei {len(zeilen)} zufälligen Volumes stimmt mit_prognose nicht:\n{fehler}"
 
 # Obere Grenze: 10 000 Volumes
 zeilen = zufallsvolumes(zufall, 10000)
 ergebnis = ergebnis_von(mit_prognose, zeilen)
 erhalten = ergebnis.to_dict("records") if isinstance(ergebnis, pd.DataFrame) else ergebnis
-assert passt(erhalten, [vergleich_zeile(zeile) for zeile in zeilen]), "Bei 10 000 Volumes stimmt das Ergebnis von mit_prognose nicht."
+fehler = abweichung(erhalten, [vergleich_zeile(zeile) for zeile in zeilen])
+assert fehler is None, f"Bei 10 000 Volumes stimmt mit_prognose nicht:\n{fehler}"

@@ -89,8 +89,15 @@ assert spalte(df, "temperatur") == [-18.5, -12.0, -19.25], (
     'Tipp: Mit decimal="," liest pandas -18,5 als Zahl -18.5.'
 )
 
-# lade_messungen im Beispiel: tuer als ganze Zahl
+# lade_messungen im Beispiel: tuer hat die Werte 0, 1, 0
 assert spalte(df, "tuer") == [0, 1, 0], f"Die Spalte tuer ist {spalte(df, 'tuer')!r}, erwartet war [0, 1, 0]."
+
+# lade_messungen im Beispiel: tuer ist eine ganze Zahl, noch nicht bool
+art = df["tuer"].dtype.kind if isinstance(df, pd.DataFrame) and "tuer" in df.columns else None
+assert art in ("i", "u"), (
+    f"Die Spalte tuer hat den Datentyp {typ(df, 'tuer')}, erwartet war eine ganze Zahl wie int64."
+    + ("\nTipp: In bool wandelt erst kompakt um; lade_messungen liest tuer als int." if art == "b" else "")
+)
 
 # lade_messungen im Beispiel: logger behält die Nullen vorn
 assert spalte(df, "logger") == ["00731", "00731", "04120"], (
@@ -115,6 +122,14 @@ assert als_zeilen(df) == erwartet, (
 df = aufruf(lade_messungen, KOPF)
 assert isinstance(df, pd.DataFrame) and df.shape == (0, 4) and list(df.columns) == SPALTEN, (
     f"lade_messungen bei nur einer Kopfzeile ergibt {df!r}, erwartet war ein leerer DataFrame mit den Spalten {SPALTEN}."
+)
+
+# lade_messungen: auch eine leere Tabelle hat für temperatur und tuer Zahlentypen
+arten = [df[name].dtype.kind if isinstance(df, pd.DataFrame) and name in df.columns else None for name in ["temperatur", "tuer"]]
+assert arten[0] == "f" and arten[1] in ("i", "u"), (
+    f"Bei nur einer Kopfzeile haben temperatur und tuer die Datentypen {typ(df, 'temperatur')} und {typ(df, 'tuer')}, "
+    "erwartet waren float64 und int64.\n"
+    'Tipp: Ohne Zeilen kann pandas nichts raten; legen Sie mit dtype={..., "temperatur": float, "tuer": int} auch diese Typen fest.'
 )
 
 # kompakt im Beispiel: tuer wird True und False

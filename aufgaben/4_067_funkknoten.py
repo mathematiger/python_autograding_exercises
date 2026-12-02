@@ -15,8 +15,8 @@ Schreiben Sie mit dem Modul re drei Funktionen:
 - `knoten(text)` gibt alle Knotennamen im Text als Liste zurück, in der
   Reihenfolge ihres Vorkommens, auch mehrfach. Ein Knotenname ist ein
   großes K mit ein bis vier Ziffern, das als eigenes Wort dasteht: In
-  "XK17", "K17a" und "K12345" steckt kein Knotenname, in "K17," und
-  "(K3)" schon.
+  "XK17", "K17a", "K18_b" und "K12345" steckt kein Knotenname, in
+  "K17," und "(K3)" schon.
 - `messung(zeile)` sucht in der Zeile den Teil
   knoten=<Name> temp=<Zahl>C feuchte=<Ganzzahl>% (zwischen den drei
   Angaben ein oder mehrere Leerzeichen oder Tabulatoren) und gibt ein

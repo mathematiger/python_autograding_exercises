@@ -65,6 +65,14 @@ assert anzahl > 0, (
     "belegungen_rekursiv(n - 1) + belegungen_rekursiv(n - 2)."
 )
 
+# Rekursiv: ohne for und while
+assert not verwendet("for", in_funktion="belegungen_rekursiv") and not verwendet(
+    "while", in_funktion="belegungen_rekursiv"
+), (
+    "belegungen_rekursiv enthält eine Schleife (for oder while). Lösen Sie diese Fassung nur mit "
+    "Selbstaufrufen: belegungen_rekursiv(n - 1) + belegungen_rekursiv(n - 2)."
+)
+
 # Rekursiv: alle Werte von 0 bis 20
 for n in range(21):
     ergebnis = ergebnis_von(belegungen_rekursiv, n)
@@ -83,7 +91,9 @@ ergebnis = [belegungen_schleife(0), belegungen_schleife(1)]
 assert ergebnis == [1, 1], f"belegungen_schleife(0) und belegungen_schleife(1) ergeben {ergebnis!r}, erwartet war [1, 1]."
 
 # Schleife: mit einer for- oder while-Schleife
-assert verwendet("for") or verwendet("while"), "Schreiben Sie belegungen_schleife mit einer for- oder while-Schleife."
+assert verwendet("for", in_funktion="belegungen_schleife") or verwendet("while", in_funktion="belegungen_schleife"), (
+    "Schreiben Sie belegungen_schleife mit einer for- oder while-Schleife."
+)
 
 # Schleife: viele zufällige Werte
 zufall = Zufall(2045)

@@ -92,6 +92,28 @@ assert not verwendet("for") and not verwendet("while") and not verwendet("revers
     "Lösen Sie die Aufgabe rekursiv, ohne for, while oder reversed."
 )
 
+import ast
+
+
+def dreht_um():
+    """Gibt zurück, ob ist_palindrom einen Slice mit negativer Schrittweite wie text[::-1] enthält."""
+    with open(__file__, encoding="utf-8-sig") as datei:
+        baum = ast.parse(datei.read())
+    for funktion in ast.walk(baum):
+        if not (isinstance(funktion, ast.FunctionDef) and funktion.name == "ist_palindrom"):
+            continue
+        for knoten in ast.walk(funktion):
+            if isinstance(knoten, ast.Slice) and isinstance(knoten.step, ast.UnaryOp) and isinstance(knoten.step.op, ast.USub):
+                return True
+    return False
+
+
+# Ohne den Text mit [::-1] umzudrehen
+assert not dreht_um(), (
+    "ist_palindrom dreht den Text mit [::-1] um. Vergleichen Sie stattdessen das erste und das letzte Zeichen "
+    "und rufen Sie die Funktion für text[1:-1] auf."
+)
+
 # Beim ersten Unterschied hört die Rekursion auf
 innere = innere_aufrufe("1" + "5" * 50 + "2")
 assert innere == [], (

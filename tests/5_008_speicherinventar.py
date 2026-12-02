@@ -122,36 +122,44 @@ assert ergebnis == 73728, (
 )
 
 # gesamt() gibt einen Speicher zurück (str "72 GiB")
+inventar = Inventar()
+inventar.leeren()
+inventar.hinzufuegen("db01", "64G")
+inventar.hinzufuegen("web01", 8192)
+ergebnis = inventar.gesamt()
 assert type(ergebnis) is Speicher and ergebnis == 73728 and vergleichbar(str(ergebnis)) == vergleichbar("72 GiB"), (
-    f"Nach Inventar().hinzufuegen('db01', '64G') und Inventar().hinzufuegen('web01', 8192) ergibt "
-    f"Inventar().gesamt() {ergebnis!r} vom Typ {type(ergebnis).__name__}; erwartet war Speicher 73728 (72 GiB).\n"
+    f"Nach inventar = Inventar(), inventar.hinzufuegen('db01', '64G') und inventar.hinzufuegen('web01', 8192) ergibt "
+    f"inventar.gesamt() {ergebnis!r} vom Typ {type(ergebnis).__name__}; erwartet war Speicher 73728 (72 GiB).\n"
     "Tipp: sum(...) ergibt ein int, das Sie noch in einen Speicher umwandeln."
 )
 
 # ram liefert den Speicher eines Servers, unbekannte Server ergeben KeyError
-Inventar().leeren()
-Inventar().hinzufuegen("db01", " 64 g ")
-ergebnis = Inventar().ram("db01")
-art = ausnahme_bei(lambda: Inventar().ram("db02"))
+inventar = Inventar()
+inventar.leeren()
+inventar.hinzufuegen("db01", " 64 g ")
+ergebnis = inventar.ram("db01")
+art = ausnahme_bei(lambda: inventar.ram("db02"))
 assert (type(ergebnis), int(ergebnis), art) == (Speicher, 65536, "KeyError") and vergleichbar(str(ergebnis)) == vergleichbar("64 GiB"), (
-    f"Inventar().ram('db01') ergibt {ergebnis!r} vom Typ {type(ergebnis).__name__}, ram('db02') löst {art} aus; "
+    f"Nach inventar = Inventar() und inventar.hinzufuegen('db01', ' 64 g ') ergibt inventar.ram('db01') {ergebnis!r} vom Typ {type(ergebnis).__name__}, ram('db02') löst {art} aus; "
     "erwartet waren Speicher 65536 und KeyError."
 )
 
 # Doppelte Namen und ungültiger RAM lösen ValueError aus, ohne etwas zu ändern
-Inventar().leeren()
-Inventar().hinzufuegen("db01", "64G")
-arten = [ausnahme_bei(lambda: Inventar().hinzufuegen("db01", "8G")), ausnahme_bei(lambda: Inventar().hinzufuegen("db02", "viel"))]
-assert arten == ["ValueError", "ValueError"] and Inventar().gesamt() == 65536 and ausnahme_bei(lambda: Inventar().ram("db02")) == "KeyError", (
+inventar = Inventar()
+inventar.leeren()
+inventar.hinzufuegen("db01", "64G")
+arten = [ausnahme_bei(lambda: inventar.hinzufuegen("db01", "8G")), ausnahme_bei(lambda: inventar.hinzufuegen("db02", "viel"))]
+assert arten == ["ValueError", "ValueError"] and inventar.gesamt() == 65536 and ausnahme_bei(lambda: inventar.ram("db02")) == "KeyError", (
     f"hinzufuegen('db01', '8G') bei vorhandenem db01 und hinzufuegen('db02', 'viel') lösen {arten} aus, erwartet war "
-    f"zweimal ValueError; danach soll gesamt() 65536 sein und db02 fehlen, gesamt() ist {Inventar().gesamt()!r}."
+    f"zweimal ValueError; danach soll gesamt() 65536 sein und db02 fehlen, gesamt() ist {inventar.gesamt()!r}."
 )
 
 # hinzufuegen speichert auch ganze Zahlen als Speicher und prüft sie
-Inventar().leeren()
-Inventar().hinzufuegen("web01", 8192)
-ergebnis = Inventar().ram("web01")
-arten = [ausnahme_bei(lambda: Inventar().hinzufuegen("x", -1)), ausnahme_bei(lambda: Inventar().hinzufuegen("y", True))]
+inventar = Inventar()
+inventar.leeren()
+inventar.hinzufuegen("web01", 8192)
+ergebnis = inventar.ram("web01")
+arten = [ausnahme_bei(lambda: inventar.hinzufuegen("x", -1)), ausnahme_bei(lambda: inventar.hinzufuegen("y", True))]
 assert type(ergebnis) is Speicher and ergebnis == 8192 and arten == ["ValueError", "ValueError"], (
     f"Nach hinzufuegen('web01', 8192) ergibt ram('web01') {ergebnis!r} vom Typ {type(ergebnis).__name__}, "
     f"hinzufuegen('x', -1) und hinzufuegen('y', True) lösen {arten} aus; erwartet waren Speicher 8192 und zweimal ValueError.\n"
@@ -159,8 +167,9 @@ assert type(ergebnis) is Speicher and ergebnis == 8192 and arten == ["ValueError
 )
 
 # Leeres Inventar
-Inventar().leeren()
-ergebnis = Inventar().gesamt()
+inventar = Inventar()
+inventar.leeren()
+ergebnis = inventar.gesamt()
 assert type(ergebnis) is Speicher and ergebnis == 0 and vergleichbar(str(ergebnis)) == vergleichbar("0 MiB"), (
     f"Ein leeres Inventar hat gesamt() {ergebnis!r} vom Typ {type(ergebnis).__name__} mit str {str(ergebnis)!r}, "
     "erwartet war ein Speicher 0 mit str '0 MiB'."
@@ -185,16 +194,17 @@ for _ in range(300):
     assert vergleichbar(str(ergebnis)) == vergleichbar(anzeige), f"str(Speicher({text!r})) ergibt {str(ergebnis)!r}, erwartet war {anzeige!r}."
 
 # An der oberen Grenze: 100 000 Server
-Inventar().leeren()
+inventar = Inventar()
+inventar.leeren()
 for nummer in range(100000):
-    Inventar().hinzufuegen(f"srv{nummer:06d}", ["8G", "512M", 1024, " 1 t"][nummer % 4])
-ergebnis = Inventar().gesamt()
+    inventar.hinzufuegen(f"srv{nummer:06d}", ["8G", "512M", 1024, " 1 t"][nummer % 4])
+ergebnis = inventar.gesamt()
 erwartet = 25000 * (8192 + 512 + 1024 + 1024**2)
-assert ergebnis == erwartet and vergleichbar(str(ergebnis)) == vergleichbar("25837500 GiB") and Inventar().ram("srv099999") == 1024**2, (
+assert ergebnis == erwartet and vergleichbar(str(ergebnis)) == vergleichbar("25837500 GiB") and inventar.ram("srv099999") == 1024**2, (
     f"Bei 100 000 Servern ergibt gesamt() {ergebnis!r} mit str {str(ergebnis)!r} und ram('srv099999') "
-    f"{Inventar().ram('srv099999')!r}; erwartet waren {erwartet}, '25837500 GiB' und {1024**2}."
+    f"{inventar.ram('srv099999')!r}; erwartet waren {erwartet}, '25837500 GiB' und {1024**2}."
 )
-Inventar().leeren()
+inventar.leeren()
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = "16 GiB 16384 1536 MiB\nTrue 72 GiB"

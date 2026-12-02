@@ -122,8 +122,8 @@ for angebote, erwartet in [([a, b], b), ([b, a], b), ([a, c, d], d), ([c], c), (
     )
 
 # Bei Gleichstand gewinnt das erste Angebot
-e = Kauf("E", 12, 1000, 0)
-f = Leasing("F", 10, 100)
+e = Kauf("E", 12, 1000, 200)
+f = Leasing("F", 12, 100)
 ergebnis = guenstigste([e, f])
 assert ergebnis is e, (
     f"Bei gleichen Gesamtkosten ergibt guenstigste([E, F]) {getattr(ergebnis, 'bezeichnung', ergebnis)!r}, "
@@ -153,7 +153,10 @@ class Miete(Beschaffung):
 
 # guenstigste funktioniert auch mit einer neuen Unterklasse
 m = Miete("M", 36, 30)
-ergebnis = guenstigste([a, m, b])
+try:
+    ergebnis = guenstigste([a, m, b])
+except AttributeError as ausnahme:
+    ergebnis = ausnahme
 assert ergebnis is m, (
     f"guenstigste([A, M, B]) mit einem Mietangebot M für 1080 Euro ergibt {getattr(ergebnis, 'bezeichnung', ergebnis)!r}, "
     "erwartet war 'M'.\nTipp: Benutzen Sie nur gesamtkosten(), nicht isinstance oder Attribute einzelner Unterklassen."
@@ -229,7 +232,14 @@ for versuch in range(300):
             angebote.append(Miete(f"{art}{nummer}", 12, zufall.choice([50, 100, 150])))
     kosten = [angebot.gesamtkosten() for angebot in angebote]
     erwartet = angebote[kosten.index(min(kosten))]
-    ergebnis = guenstigste(angebote)
+    try:
+        ergebnis = guenstigste(angebote)
+    except AttributeError as ausnahme:
+        fehlerfall = (
+            f"guenstigste(...) für {[a.bezeichnung for a in angebote]} löst {ausnahme!r} aus.\n"
+            "Tipp: Benutzen Sie nur gesamtkosten(), nicht isinstance oder Attribute einzelner Unterklassen."
+        )
+        break
     if ergebnis is not erwartet:
         fehlerfall = (
             f"guenstigste(...) für {[(a.bezeichnung, k) for a, k in zip(angebote, kosten)]} (Name, Gesamtkosten) ergibt "

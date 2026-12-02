@@ -109,7 +109,6 @@ for _ in range(300):
     namen = [zufall.choice(["a.de", "B.de", "b.DE", "mail.x", "MAIL.X", "db-2.y", "q"]) for _ in range(zufall.randint(0, 12))]
     trenner = [zufall.choice([" ", "  ", "\n", " \n "]) for _ in namen]
     text = zufall.choice(["", " ", "\n"]) + "".join(name + trenner[i] for i, name in enumerate(namen))
-    grenze = zufall.randint(1, 5)
     erwartet = zaehle_von_hand(text)
     ergebnis = zaehle_anfragen(text)
     assert ergebnis == erwartet, f"zaehle_anfragen({text!r}) ergibt {ergebnis!r}, erwartet war {erwartet!r}."

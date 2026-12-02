@@ -62,7 +62,7 @@ for wert in ["5", None]:
     meldung, andere = setze_ungueltig(r, wert)
     assert meldung is not None and vergleichbar("hoehe") in vergleichbar(meldung), (
         f"r.hoehe = {wert!r} muss einen ValueError auslösen, dessen Meldung 'hoehe' enthält; Meldung: {meldung!r}"
-        + (f", stattdessen kam {andere!r}.\nTipp: Prüfen Sie zuerst, ob wert eine Zahl ist (int oder float, nicht bool)." if andere else ".")
+        + (f", stattdessen kam {andere!r}.\nTipp: Prüfen Sie zuerst, ob wert eine Zahl ist (int oder float)." if andere else ".")
     )
 
 # Ungültige Werte lösen ValueError mit dem Attributnamen aus, der alte Wert bleibt
@@ -72,7 +72,7 @@ for wert in [0, -1, -2.5, "5", None]:
     assert meldung is not None and vergleichbar("hoehe") in vergleichbar(meldung) and r.hoehe == 4, (
         f"r.hoehe = {wert!r} muss einen ValueError auslösen, dessen Meldung 'hoehe' enthält, "
         f"und hoehe bei 4 lassen; Meldung: {meldung!r}, hoehe danach: {r.hoehe!r}"
-        + (f", stattdessen kam {andere!r}.\nTipp: Prüfen Sie zuerst, ob wert eine Zahl ist (int oder float, nicht bool)." if andere else ".")
+        + (f", stattdessen kam {andere!r}.\nTipp: Prüfen Sie zuerst, ob wert eine Zahl ist (int oder float)." if andere else ".")
         + ("\nTipp: Prüfen Sie zuerst und speichern Sie erst danach." if meldung is not None and r.hoehe != 4 else "")
     )
 

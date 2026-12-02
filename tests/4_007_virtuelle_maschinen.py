@@ -42,18 +42,29 @@ assert (vm.name, vm.vcpus, vm.ram_mib) == ("db02", 8, 32768), (
     "Tipp: Entfernen Sie beim Namen die Leerzeichen mit strip()."
 )
 
-# Zu wenige oder zu viele Felder lösen ValueError aus
-for zeile in ["web01;4", "web01;4;8192;ssd", "web01"]:
+def ausgang(aufruf):
+    """Ruft aufruf() auf und beschreibt das Ergebnis: (Ausnahme oder None, Text für die Meldung)."""
     try:
-        vm = VM.aus_zeile(zeile)
-        fehler = None
-    except (ValueError, IndexError) as ausnahme:
-        fehler = ausnahme
+        vm = aufruf()
+    except (ValueError, KeyError, IndexError) as ausnahme:
+        return ausnahme, f"es kam {type(ausnahme).__name__}({ausnahme})"
+    return None, f"es kam keine Ausnahme, sondern {vm!r}"
+
+
+# Zu wenige Felder lösen ValueError aus
+for zeile in ["web01;4", "web01"]:
+    fehler, beschreibung = ausgang(lambda: VM.aus_zeile(zeile))
     assert isinstance(fehler, ValueError), (
-        f"VM.aus_zeile({zeile!r}) muss einen ValueError auslösen; "
-        f"{'ergeben hat sich ' + repr(vm) if fehler is None else 'aufgetreten ist: ' + repr(fehler)}.\n"
+        f"VM.aus_zeile({zeile!r}) muss einen ValueError auslösen; {beschreibung}.\n"
         "Tipp: Prüfen Sie mit len(...), ob split genau drei Felder geliefert hat."
     )
+
+# Zu viele Felder lösen ValueError aus
+fehler, beschreibung = ausgang(lambda: VM.aus_zeile("web01;4;8192;ssd"))
+assert isinstance(fehler, ValueError), (
+    f"VM.aus_zeile('web01;4;8192;ssd') muss einen ValueError auslösen; {beschreibung}.\n"
+    "Tipp: Prüfen Sie mit len(...), ob split genau drei Felder geliefert hat, nicht nur mindestens drei."
+)
 
 # Die Prüfungen aus __init__ gelten auch für aus_zeile
 try:
@@ -79,16 +90,14 @@ for name, groesse, erwartet in [
     )
 
 # Eine unbekannte Größe löst ValueError aus
-try:
-    vm = VM.aus_katalog("test07", "XXL")
-    fehler = None
-except ValueError as ausnahme:
-    fehler = ausnahme
-except KeyError as ausnahme:
-    fehler = ausnahme
+fehler, beschreibung = ausgang(lambda: VM.aus_katalog("test07", "XXL"))
 assert isinstance(fehler, ValueError), (
-    f"VM.aus_katalog('test07', 'XXL') muss einen ValueError auslösen; aufgetreten ist: {fehler!r} (None heißt: keine Ausnahme).\n"
-    "Tipp: Ein unbekannter Schlüssel im Dictionary löst einen KeyError aus. Prüfen Sie vorher mit in."
+    f"VM.aus_katalog('test07', 'XXL') muss einen ValueError auslösen; {beschreibung}.\n"
+    + (
+        "Tipp: Ein unbekannter Schlüssel im Dictionary löst einen KeyError aus. Prüfen Sie vorher mit in."
+        if isinstance(fehler, KeyError)
+        else "Tipp: Prüfen Sie mit groesse in cls.KATALOG und lösen Sie sonst mit raise einen ValueError aus."
+    )
 )
 
 # Auf einer Unterklasse entsteht ein Objekt der Unterklasse
@@ -106,16 +115,14 @@ assert type(vm) is GpuVM and (vm.vcpus, vm.ram_mib) == (4, 16384), (
 )
 
 # Größen, die es nur im Katalog der Oberklasse gibt, sind für die Unterklasse unbekannt
-try:
-    vm = GpuVM.aus_katalog("ki03", "S")
-    fehler = None
-except ValueError as ausnahme:
-    fehler = ausnahme
-except KeyError as ausnahme:
-    fehler = ausnahme
+fehler, beschreibung = ausgang(lambda: GpuVM.aus_katalog("ki03", "S"))
 assert isinstance(fehler, ValueError), (
-    f"GpuVM.aus_katalog('ki03', 'S') muss einen ValueError auslösen, denn GpuVM.KATALOG kennt kein S; aufgetreten ist: {fehler!r} (None heißt: keine Ausnahme).\n"
-    "Tipp: Prüfen Sie die Größe in cls.KATALOG, nicht in VM.KATALOG."
+    f"GpuVM.aus_katalog('ki03', 'S') muss einen ValueError auslösen, denn GpuVM.KATALOG kennt kein S; {beschreibung}.\n"
+    + (
+        "Tipp: Ein unbekannter Schlüssel im Dictionary löst einen KeyError aus. Prüfen Sie vorher mit in."
+        if isinstance(fehler, KeyError)
+        else "Tipp: Prüfen Sie die Größe in cls.KATALOG, nicht in VM.KATALOG."
+    )
 )
 
 # Größte erlaubte Werte

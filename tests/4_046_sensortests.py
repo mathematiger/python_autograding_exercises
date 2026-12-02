@@ -102,11 +102,26 @@ assert ergebnis == [[], [], [("a", "c"), ("b", "c")]], (
 # vergleichspaare benutzt combinations
 assert verwendet("combinations"), "Benutzen Sie in vergleichspaare itertools.combinations."
 
+def ohne_rueckweg(lager, gateways):
+    """Kürzester Weg vom Lager über alle Gateways ohne Rückweg, wie ihn eine typische falsche Lösung findet."""
+    return min(
+        (laenge_von(lager, gateways, reihenfolge) - abstand_test(gateways[reihenfolge[-1]], lager), reihenfolge)
+        for reihenfolge in permutations(sorted(gateways))
+    )
+
+
 # kuerzeste_route im Beispiel
 ergebnis = wert_von(lambda: kuerzeste_route((0, 0), GATEWAYS))
+if ergebnis is None:
+    tipp = "\nTipp: Geben Sie das Tupel mit return zurück, statt es mit print auszugeben."
+elif isinstance(ergebnis, tuple) and ergebnis[:1] == (36,):
+    tipp = "\nTipp: Die Länge stimmt; bei gleich langen Rundgängen gilt die alphabetisch kleinste Reihenfolge."
+elif isinstance(ergebnis, tuple) and ergebnis[:1] == ohne_rueckweg((0, 0), GATEWAYS)[:1]:
+    tipp = "\nTipp: Der Rückweg vom letzten Gateway zum Lager zählt mit."
+else:
+    tipp = ""
 assert ergebnis == (36, ("nord", "mitte", "ost")), (
-    f"kuerzeste_route((0, 0), gateways) ergibt {ergebnis!r}, erwartet war (36, ('nord', 'mitte', 'ost')).\n"
-    "Tipp: Probieren Sie mit permutations alle Reihenfolgen durch und vergessen Sie den Rückweg zum Lager nicht."
+    f"kuerzeste_route((0, 0), gateways) ergibt {ergebnis!r}, erwartet war (36, ('nord', 'mitte', 'ost')).{tipp}"
 )
 
 # kuerzeste_route: der Rückweg zum Lager zählt mit
@@ -121,9 +136,12 @@ assert ergebnis == (40, ("a", "b", "c")), f"kuerzeste_route((0, 0), {gateways}) 
 # kuerzeste_route bei Gleichstand: die alphabetisch kleinste Reihenfolge
 gateways = {"west": (0, 5), "ost": (10, 5)}
 ergebnis = wert_von(lambda: kuerzeste_route((5, 0), gateways))
+if isinstance(ergebnis, tuple) and ergebnis[:1] == (30,):
+    tipp = "\nTipp: Durchlaufen Sie permutations(sorted(gateways)) und ersetzen Sie das bisher Beste nur bei echt kürzerer Länge."
+else:
+    tipp = ""
 assert ergebnis == (30, ("ost", "west")), (
-    f"kuerzeste_route((5, 0), {gateways}) ergibt {ergebnis!r}, erwartet war (30, ('ost', 'west')) – beide Richtungen sind gleich lang.\n"
-    "Tipp: Durchlaufen Sie permutations(sorted(gateways)) und ersetzen Sie das bisher Beste nur bei echt kürzerer Länge."
+    f"kuerzeste_route((5, 0), {gateways}) ergibt {ergebnis!r}, erwartet war (30, ('ost', 'west')) – beide Richtungen sind gleich lang.{tipp}"
 )
 
 # kuerzeste_route ohne Gateways und mit zwei Gateways am selben Punkt
@@ -176,9 +194,10 @@ messwerte = {f"s{nummer:03d}": zufall.randint(-400, 850) / 10 for nummer in rang
 ergebnis = wert_von(lambda: len(testmatrix(*listen)))
 assert ergebnis == 8000, f"testmatrix mit dreimal 20 Werten ergibt {ergebnis!r} Testfälle, erwartet waren 8000."
 
+# toleranz 49.95, weil Unterschiede wie 70.9 - 20.9 mit Rundungsfehler genau an 50 lägen
 # Obere Grenze: vergleichspaare mit 300 Sensoren
-ergebnis = wert_von(lambda: vergleichspaare(messwerte, 50))
-assert ergebnis == vergleich_paare(messwerte, 50), "Bei 300 Sensoren stimmt das Ergebnis von vergleichspaare nicht."
+ergebnis = wert_von(lambda: vergleichspaare(messwerte, 49.95))
+assert ergebnis == vergleich_paare(messwerte, 49.95), "Bei 300 Sensoren stimmt das Ergebnis von vergleichspaare nicht."
 
 # Obere Grenze: 8 Gateways
 lager = (500, 0)

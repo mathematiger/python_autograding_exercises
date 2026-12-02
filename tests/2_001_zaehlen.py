@@ -72,3 +72,26 @@ assert anzahl_print == 1 and variabel_in_for, (
     "Tipp: print(zahl) im eingerückten Block gibt bei jedem Durchlauf die aktuelle Zahl aus. "
     'Fest hingeschriebene Zahlen wie print("1\\n2\\n3\\n4\\n5") gelten nicht.'
 )
+
+
+def zahl_der_print_aufrufe():
+    """Führt das Programm noch einmal aus und zählt, wie oft print dabei aufgerufen wird."""
+    aufrufe = []
+
+    def zaehlendes_print(*werte, **optionen):
+        """Merkt sich jeden Aufruf, statt etwas auszugeben."""
+        aufrufe.append(werte)
+
+    with open(__file__, encoding="utf-8-sig") as datei:
+        quelltext = datei.read()
+    exec(compile(quelltext, __file__, "exec"), {"__name__": "zaehlen", "print": zaehlendes_print})
+    return len(aufrufe)
+
+
+# Die Schleife läuft fünfmal und gibt bei jedem Durchlauf eine Zahl aus
+anzahl_aufrufe = zahl_der_print_aufrufe()
+assert anzahl_aufrufe == 5, (
+    f"print wird {anzahl_aufrufe}-mal aufgerufen; erwartet war ein Aufruf je Zahl, also 5.\n"
+    "Tipp: Die Schleife soll fünfmal laufen (range(1, 6)), und print(zahl) gibt bei jedem Durchlauf "
+    "nur die aktuelle Zahl aus."
+)

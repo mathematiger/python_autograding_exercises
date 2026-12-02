@@ -110,6 +110,11 @@ for text in ["27.11.26", "27.11.20266", "027.11.2026"]:
     stimmt, text = meldung_datum(text)
     assert stimmt, text
 
+# Ein zusätzlicher Punkt ist ungültig
+for text in ["27.11.2026.", "27.11.2026.1", "27.11.20.6"]:
+    stimmt, text = meldung_datum(text, '\nTipp: Nach split(".") müssen es genau drei Teile sein.')
+    assert stimmt, text
+
 # Buchstaben statt Ziffern sind ungültig
 for text in ["2a.11.2026", "27.11.20x6", "TT.MM.JJJJ"]:
     stimmt, text = meldung_datum(text, "\nTipp: Prüfen Sie jeden Teil mit isdigit(), bevor Sie int() aufrufen.")
@@ -142,9 +147,14 @@ for text in ["29.02.2024", "29.02.2026", "29.02.2000", "29.02.1900"]:
     stimmt, text = meldung_datum(text, "\nTipp: tage_im_monat beachtet das Schaltjahr; rufen Sie es mit dem Jahr auf.")
     assert stimmt, text
 
-# Jahre an den Rändern 1900 und 2099
-for text in ["01.01.1900", "31.12.2099", "31.12.1899", "01.01.2100"]:
+# Die Randjahre 1900 und 2099 sind gültig
+for text in ["01.01.1900", "31.12.2099"]:
     stimmt, text = meldung_datum(text, "\nTipp: Das Jahr liegt zwischen 1900 und 2099, beide eingeschlossen.")
+    assert stimmt, text
+
+# Die Jahre 1899 und 2100 sind ungültig
+for text in ["31.12.1899", "01.01.2100"]:
+    stimmt, text = meldung_datum(text, "\nTipp: Das Jahr liegt zwischen 1900 und 2099; davor und danach ist das Datum ungültig.")
     assert stimmt, text
 
 # Leerer Text und nur Leerzeichen

@@ -100,7 +100,9 @@ assert erster == "root" and abgeholt == [1, 0, 0], (
 )
 
 # alle_konten benutzt chain
-assert verwendet("chain") or verwendet("from_iterable"), "Benutzen Sie in alle_konten itertools.chain."
+assert verwendet("chain", in_funktion="alle_konten") or verwendet("from_iterable", in_funktion="alle_konten"), (
+    "Benutzen Sie in alle_konten itertools.chain."
+)
 
 # rechte_von im Beispiel
 ergebnis = wert_von(lambda: rechte_von(["vertrieb", "support"], ROLLENRECHTE))
@@ -146,7 +148,9 @@ assert rechte == {"a": ["x", "y"], "b": ["y", "z"]}, (
 )
 
 # rechte_von benutzt chain.from_iterable oder chain
-assert verwendet("from_iterable") or verwendet("chain"), "Benutzen Sie in rechte_von itertools.chain.from_iterable."
+assert verwendet("from_iterable", in_funktion="rechte_von") or verwendet("chain", in_funktion="rechte_von"), (
+    "Benutzen Sie in rechte_von itertools.chain.from_iterable."
+)
 
 # aenderungen im Beispiel
 ergebnis = wert_von(lambda: aenderungen(["a", "b", "c"], ["a", "x"]))
@@ -176,7 +180,7 @@ assert ergebnis == [[], [], [(1, None, "n")], [(1, "v", None)]], (
 )
 
 # aenderungen benutzt zip_longest
-assert verwendet("zip_longest"), "Benutzen Sie in aenderungen itertools.zip_longest."
+assert verwendet("zip_longest", in_funktion="aenderungen"), "Benutzen Sie in aenderungen itertools.zip_longest."
 
 # Die Ausgabe des Programms
 erwartet = (
@@ -224,19 +228,33 @@ class Zaehltext(str):
 rechte = {"r1": [Zaehltext(f"x{stelle}") for stelle in range(2000)], "r2": [Zaehltext(f"x{stelle}") for stelle in range(0, 2000, 2)]}
 Zaehltext.vergleiche = 0
 ergebnis = wert_von(lambda: rechte_von(["r1", "r2"], rechte))
-assert ergebnis == [f"x{stelle}" for stelle in range(2000)] and Zaehltext.vergleiche <= 9000, (
+erwartet = [f"x{stelle}" for stelle in range(2000)]
+assert ergebnis == erwartet and Zaehltext.vergleiche <= 9000, (
     f"rechte_von vergleicht bei 3000 Rechten (2000 verschiedene) {Zaehltext.vergleiche}-mal zwei Rechte; bei O(n) "
     "wären es höchstens einige Tausend.\nTipp: Prüfen Sie „schon gesehen?“ mit einer Menge, nicht mit in auf der Ergebnisliste."
+    if ergebnis == erwartet
+    else "Bei r1 = x0 bis x1999 und r2 = jedes zweite davon ergibt rechte_von(['r1', 'r2'], …) "
+    + (f"{len(ergebnis)} Rechte, die ersten {ergebnis[:3]!r}" if isinstance(ergebnis, list) else repr(ergebnis))
+    + "; erwartet waren x0 bis x1999 in dieser Reihenfolge."
 )
 
 # Obere Grenze: 1000 Rollen mit zusammen 100 000 Rechten, davon 50 000 verschiedene
 rollenrechte = {f"rolle{nummer}": [f"recht{(nummer * 100 + stelle) % 50000}" for stelle in range(100)] for nummer in range(1000)}
 rollen = list(rollenrechte)
-ergebnis = wert_von(lambda: rechte_von(rollen, rollenrechte))
+zu_langsam = Zaehltext.vergleiche > 9000
+ergebnis = (
+    None  # nach einem gerissenen Laufzeittest nicht aufrufen: O(n²) bräche am Zeitlimit die ganze Prüfung ab
+    if zu_langsam
+    else wert_von(lambda: rechte_von(rollen, rollenrechte))
+)
 erwartet = list(dict.fromkeys(f"recht{zahl % 50000}" for zahl in range(100000)))
-assert ergebnis == erwartet, (
-    "Bei 1000 Rollen mit zusammen 100 000 Rechten stimmt das Ergebnis von rechte_von nicht."
-    if isinstance(ergebnis, list) else f"Bei 1000 Rollen mit zusammen 100 000 Rechten ergibt rechte_von {ergebnis!r}."
+assert not zu_langsam and ergebnis == erwartet, (
+    "Nicht geprüft: rechte_von braucht zu viele Vergleiche (siehe Laufzeittest) und würde bei 100 000 Rechten "
+    "das Zeitlimit überschreiten."
+    if zu_langsam
+    else "Bei 1000 Rollen mit zusammen 100 000 Rechten stimmt das Ergebnis von rechte_von nicht."
+    if isinstance(ergebnis, list)
+    else f"Bei 1000 Rollen mit zusammen 100 000 Rechten ergibt rechte_von {ergebnis!r}."
 )
 
 # Obere Grenze: zwei Exporte mit 100 000 Zeilen

@@ -112,6 +112,32 @@ assert ergebnis == 2, (
     f"{ergebnis!r}, erwartet war 2." + absturz(fehler)
 )
 
+# _knoten_zu: der Knoten am Ende des Weges, auch wenn dort kein Schlüssel endet
+trie = von_hand(REGELN)
+knoten_db = trie.wurzel.kinder["d"].kinder["b"]
+knoten_db_m = knoten_db.kinder["-"].kinder["m"]
+ergebnis, fehler = rufe(lambda: (trie._knoten_zu("db"), trie._knoten_zu("db-m")))
+assert isinstance(ergebnis, tuple) and ergebnis[0] is knoten_db and ergebnis[1] is knoten_db_m, (
+    f"_knoten_zu('db') und _knoten_zu('db-m') ergeben {ergebnis!r}; erwartet waren die Knoten nach den Zeichen "
+    "d, b bzw. d, b, -, m (der zweite trägt keinen Wert)." + absturz(fehler)
+    + "\nTipp: Gehen Sie von self.wurzel Zeichen für Zeichen über kinder nach unten und geben Sie den letzten Knoten zurück."
+)
+
+# _knoten_zu: ein Weg, den es nicht gibt, ergibt None
+trie = von_hand(REGELN)
+ergebnis, fehler = rufe(lambda: (trie._knoten_zu("dx"), trie._knoten_zu("web-01"), trie._knoten_zu("web")))
+assert fehler is None and ergebnis is not None and ergebnis[:2] == (None, None) and ergebnis[2] is not None, (
+    f"_knoten_zu('dx'), _knoten_zu('web-01') und _knoten_zu('web') ergeben {ergebnis!r}; erwartet waren None, None "
+    "und der Knoten von 'web'." + absturz(fehler)
+)
+
+# nachschlagen und mit_praefix benutzen die Hilfsmethode _knoten_zu
+benutzt = [name for name in ["nachschlagen", "mit_praefix"] if verwendet("_knoten_zu", in_funktion=name)]
+assert benutzt == ["nachschlagen", "mit_praefix"], (
+    f"_knoten_zu wird nur in {benutzt or 'keiner der beiden Methoden'} aufgerufen; erwartet war, dass nachschlagen und "
+    "mit_praefix den Weg mit self._knoten_zu(...) suchen."
+)
+
 # nachschlagen: das Beispiel
 trie = von_hand(REGELN)
 ergebnis, fehler = rufe(lambda: (trie.nachschlagen("db"), trie.nachschlagen("db-muc-prod"), trie.nachschlagen("web")))

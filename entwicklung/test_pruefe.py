@@ -209,6 +209,19 @@ class TestStarteProgramm:
     def test_eingaben_als_zeichenketten(self, lauf: Starte) -> None:
         assert lauf("print(type(input()).__name__)\n", "5").ausgabe == "str"
 
+    def test_print_in_datei(self, lauf: Starte, tmp_path: Path) -> None:
+        datei = tmp_path / "log.txt"
+        programm = f"with open({str(datei)!r}, 'w') as d:\n    print('a', 'b', sep=';', file=d)\nprint('x')\n"
+        assert lauf(programm).ausgabe == "x"
+        assert datei.read_text() == "a;b\n"
+
+    def test_print_auf_stdout_und_stderr_landet_in_ausgabe(self, lauf: Starte) -> None:
+        programm = "import sys\nprint('a', file=sys.stdout)\nprint('b', file=sys.stderr, flush=True)\n"
+        assert lauf(programm).ausgabe == "a\nb"
+
+    def test_builtins_ist_das_modul(self, lauf: Starte) -> None:
+        assert lauf("print(type(__builtins__).__name__, __builtins__.len('ab'))\n").ausgabe == "module 2"
+
 
 class TestVerwendet:
     def test_sprachmittel(self) -> None:
@@ -239,6 +252,30 @@ class TestVerwendet:
 
     def test_syntaxfehler(self) -> None:
         assert not pruefe.verwendet("for for", "for")
+
+    @pytest.mark.parametrize("code", ["x = [i for i in y]\n", "x = sum(i for i in y)\n", "x = {i: 1 for i in y}\n"])
+    def test_comprehension_zaehlt_als_for(self, code: str) -> None:
+        assert pruefe.verwendet(code, "for")
+
+    def test_f_string(self) -> None:
+        assert pruefe.verwendet("x = f'{n}'\n", "f-String")
+        assert not pruefe.verwendet("x = 'n'\n", "f-String")
+
+    def test_aufruf_unter_alias(self) -> None:
+        assert pruefe.verwendet("from tempfile import mkstemp as m\nm()\n", "mkstemp")
+        assert pruefe.verwendet("import itertools as it\nit.chain(a, b)\n", "chain")
+        assert not pruefe.verwendet("from tempfile import mkstemp as m\nm()\n", "m")
+
+    @pytest.mark.parametrize("dekorator", ["total_ordering", "functools.total_ordering", "total_ordering()"])
+    def test_dekorator(self, dekorator: str) -> None:
+        assert pruefe.verwendet(f"@{dekorator}\nclass K:\n    pass\n", "total_ordering")
+
+    def test_in_funktion(self) -> None:
+        code = "def f(x):\n    return x\n\nclass K:\n    def g(self):\n        for i in y:\n            pass\n"
+        assert pruefe.verwendet(code, "for", in_funktion="g")
+        assert not pruefe.verwendet(code, "for", in_funktion="f")
+        assert not pruefe.verwendet(code, "for", in_funktion="fehlt")
+        assert pruefe.verwendet(code, "return", in_funktion="f")
 
     def test_im_test_verfuegbar(self, pruefe_programm: PruefeProgramm) -> None:
         programm = "for i in range(2):\n    print(i)\n"
@@ -407,6 +444,25 @@ class TestPruefeLoesung:
         assert auswertung.abgebrochen
         assert "nicht fertig geworden" in (auswertung.programmfehler or "")
         assert multiprocessing.active_children() == []
+
+    @mit_kurzem_zeitlimit
+    def test_haengender_test_wird_nach_zwei_zeitlimits_abgebrochen(self, pruefe_programm: PruefeProgramm) -> None:
+        # Nach dem ersten Lebenszeichen wartet die Prüfung nicht mehr das Gesamtlimit ab, damit ein
+        # Speicherfresser in C (z. B. list über einen endlosen Iterator) nicht minutenlang wächst.
+        start = time.monotonic()
+        auswertung = pruefe_programm("x = 1\n", "# vorher\nassert x == 1\n# hängt\nassert 10 ** 10 ** 9\n")
+        assert time.monotonic() - start < 8 * pruefe.ZEITLIMIT_SEKUNDEN
+        assert auswertung.abgebrochen
+        assert "nicht gemeldet" in (auswertung.programmfehler or "")
+
+    def test_warnung_nur_einmal(self, pruefe_programm: PruefeProgramm, capfd: pytest.CaptureFixture[str]) -> None:
+        # filterwarnings wie in pandas.to_datetime: Danach vergäße simplefilter("once") die gezeigten Warnungen.
+        programm = (
+            "import warnings\n\ndef f():\n    warnings.filterwarnings('ignore', 'xyz')\n"
+            "    warnings.warn('Achtung')\n    return True\n"
+        )
+        assert pruefe_programm(programm, "assert f()\nassert f()\nassert f()\n").bestanden
+        assert capfd.readouterr().err.count("UserWarning: Achtung") == 1
 
     def test_os_exit_im_programm(self, pruefe_programm: PruefeProgramm) -> None:
         auswertung = pruefe_programm("import os\nos._exit(3)\n", "assert True\n")

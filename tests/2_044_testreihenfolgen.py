@@ -81,9 +81,31 @@ assert not verwendet("for") and not verwendet("while"), (
     "Lösen Sie die Aufgabe rekursiv: reihenfolgen ruft sich selbst mit n - 1 auf, ohne for oder while."
 )
 
-# reihenfolgen ruft sich selbst auf
+import ast
+
+
+def rekursive_funktionen():
+    """Gibt die Namen aller Funktionen im Programm zurück, die sich selbst aufrufen, auch innerer Funktionen."""
+    with open(__file__, encoding="utf-8-sig") as datei:
+        baum = ast.parse(datei.read())
+    namen = []
+    for funktion in ast.walk(baum):
+        if not isinstance(funktion, ast.FunctionDef):
+            continue
+        for knoten in ast.walk(funktion):
+            if isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name) and knoten.func.id == funktion.name:
+                namen.append(funktion.name)
+                break
+    return namen
+
+
+# reihenfolgen ruft sich selbst auf (oder eine rekursive Hilfsfunktion)
 aufrufe = selbstaufrufe(5)
-assert len(aufrufe) >= 3, (
+ueber_hilfsfunktion = False
+for name in rekursive_funktionen():
+    if name != "reihenfolgen" and verwendet(name, in_funktion="reihenfolgen"):
+        ueber_hilfsfunktion = True
+assert len(aufrufe) >= 3 or ueber_hilfsfunktion, (
     f"reihenfolgen(5) ruft sich {len(aufrufe)}-mal selbst auf, erwartet war mindestens 3-mal "
     "(reihenfolgen(4), reihenfolgen(3), …).\n"
     "Tipp: Lösen Sie die Aufgabe rekursiv: Geben Sie n * reihenfolgen(n - 1) zurück."
