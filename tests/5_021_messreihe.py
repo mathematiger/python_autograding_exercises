@@ -75,7 +75,7 @@ assert ergebnis == (3660, 120, [4.3, 3.8]), (
     "und den Werten [4.3, 3.8].\nTipp: range(*index.indices(len(self))) liefert die ausgewählten Stellen."
 )
 
-# Ein Slice ohne Schrittweite behält den Takt
+# Ein Slice ohne Schrittweite verschiebt den Start und behält den Takt
 ergebnis, fehler = versuche(lambda: beschreibe(reihe[2:]))
 assert ergebnis == (3720, 60, [4.0, 3.8, 4.2]), (
     f"reihe[2:] ergibt {ergebnis!r} {fehler or ''}, erwartet war (3720, 60, [4.0, 3.8, 4.2]) als Messreihe."
@@ -123,17 +123,28 @@ assert ergebnis == (WERTE, True, False, 2, WERTE[::-1], 1), (
 )
 
 # Messreihe ist eine Sequence
-assert isinstance(reihe, Sequence), "Messreihe soll von collections.abc.Sequence erben."
+assert isinstance(reihe, Sequence) and versuche(lambda: reihe[0])[0] == WERTE[0], (
+    "Messreihe soll von collections.abc.Sequence erben."
+    if not isinstance(reihe, Sequence)
+    else "Dieser Test zählt erst, wenn reihe[0] den ersten Wert liefert."
+)
 
 # Leere Messreihe
 leer = Messreihe(0, 1, [])
 leer_ende_erkannt = isinstance(versuche(lambda: leer[0])[1], IndexError)
-ergebnis, fehler = versuche(lambda: (len(leer), list(leer), 1 in leer, beschreibe(leer[:]))) if leer_ende_erkannt else (
+ergebnis, fehler = versuche(lambda: (len(leer), list(leer), 1 in leer)) if leer_ende_erkannt else (
     "übersprungen, weil leer[0] keinen IndexError auslöst (list(leer) liefe endlos)",
     None,
 )
-assert ergebnis == (0, [], False, (0, 1, [])), (
-    f"Für Messreihe(0, 1, []) ergeben len, list, 1 in, [:] {ergebnis!r} {fehler or ''}, erwartet war (0, [], False, (0, 1, []))."
+assert ergebnis == (0, [], False), (
+    f"Für Messreihe(0, 1, []) ergeben len, list, 1 in {ergebnis!r} {fehler or ''}, erwartet war (0, [], False)."
+)
+
+# Leere Messreihe: der Ausschnitt [:] ist wieder eine leere Messreihe mit Takt 1 (der Start ist hier beliebig)
+ergebnis, fehler = versuche(lambda: beschreibe(leer[:])[1:])
+assert ergebnis == (1, []), (
+    f"Für Messreihe(0, 1, [])[:] ergeben Takt und Werte {ergebnis!r} {fehler or ''}, erwartet war (1, []).\n"
+    "Tipp: Ein leerer Ausschnitt hat keinen ersten Wert; greifen Sie dann nicht auf ihn zu."
 )
 # Leere Messreihe: schon Index 0 liegt außerhalb
 ergebnis, fehler = versuche(lambda: leer[0])
@@ -152,8 +163,7 @@ original = Messreihe(0, 1, [1, 2, 3, 4])
 kopie = original[1:3]
 if isinstance(kopie, Messreihe):
     kopie._werte.append(99)
-# über die Indizes statt list(original): Liefert __getitem__ noch None, endete die Iteration nie
-ergebnis, fehler = versuche(lambda: [original[i] for i in range(len(original))])
+ergebnis, fehler = versuche(lambda: [original[i] for i in range(len(original))])  # nicht list(original): ohne IndexError endlos
 assert ergebnis == [1, 2, 3, 4], f"Nach einer Änderung an original[1:3] ist original {ergebnis!r} {fehler or ''}, erwartet war [1, 2, 3, 4]."
 
 # Viele zufällige Indizes und Slices, verglichen mit einer Liste

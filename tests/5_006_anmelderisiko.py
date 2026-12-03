@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_006_anmelderisiko.py - nicht von Hand ändern.
 # vorlage-hash: de90903b308c6c1e
-# text-hash: 847cb65fdd8e5a50
+# text-hash: cba70f6822e8a1b8
 # thema: datenanalyse
 # inhalt: pandas: apply gegen vektorisiert
 
@@ -129,7 +129,7 @@ anmeldungen = beispiel()
 risiko_mit_apply(anmeldungen)
 risiko_vektorisiert(anmeldungen)
 verdaechtige_konten(anmeldungen, 0)
-assert isinstance(risiko_vektorisiert(beispiel()), pd.Series) and anmeldungen.equals(beispiel()), (
+assert risiko_vektorisiert(beispiel()) is not None and anmeldungen.equals(beispiel()), (
     "Nach den Auswertungen hat sich das DataFrame anmeldungen verändert; es soll so bleiben, wie es war.\n"
     f"Spalten jetzt: {list(anmeldungen.columns)}"
 )
@@ -148,8 +148,8 @@ assert type(ergebnis) is list, (
     f"verdaechtige_konten(anmeldungen, 40) ergibt ein Objekt vom Typ {type(ergebnis).__name__}, erwartet war eine Liste."
 )
 
-# 200 zufällige Protokolle, verglichen mit einer Rechnung ohne pandas
 zufall = Zufall(5006)
+ZUFALLSFAELLE = []
 for _ in range(200):
     anzahl = zufall.randint(1, 8)
     konten = [zufall.choice(["kaya", "nowak", "admin", "lena"]) for _ in range(anzahl)]
@@ -162,15 +162,31 @@ for _ in range(200):
     for fehler, land, stunde in zip(fehlversuche, laender, stunden):
         punkte.append(10 * fehler + (0 if land == "DE" else 30) + (20 if stunde <= 5 else 0))
     erwartet_konten = sorted({konto for konto, wert in zip(konten, punkte) if wert >= schwelle})
-    df = tabelle(konten, fehlversuche, laender, stunden, index=index)
-    ergebnisse = (risiko_mit_apply(df), risiko_vektorisiert(df), verdaechtige_konten(df, schwelle))
-    assert stimmt(ergebnisse[0], punkte, index) and stimmt(ergebnisse[1], punkte, index) and als_liste(ergebnisse[2]) == erwartet_konten, (
+    beschreibung = (
         f"Bei konto = {konten}, fehlversuche = {fehlversuche}, land = {laender}, stunde = {stunden}, "
-        f"Index {index} und schwelle = {schwelle}:\n"
-        f"  risiko_mit_apply: {beschreibe(ergebnisse[0])}\n"
-        f"  risiko_vektorisiert: {beschreibe(ergebnisse[1])}\n"
-        f"  erwartet waren die Werte {punkte}\n"
-        f"  verdaechtige_konten: {ergebnisse[2]!r}, erwartet {erwartet_konten}"
+        f"Index {index} und schwelle = {schwelle}"
+    )
+    ZUFALLSFAELLE.append((tabelle(konten, fehlversuche, laender, stunden, index=index), schwelle, punkte, index, erwartet_konten, beschreibung))
+
+# 200 zufällige Protokolle: risiko_mit_apply, verglichen mit einer Rechnung ohne pandas
+for df, schwelle, punkte, index, erwartet_konten, beschreibung in ZUFALLSFAELLE:
+    ergebnis = risiko_mit_apply(df)
+    assert stimmt(ergebnis, punkte, index), (
+        f"{beschreibung}:\n  risiko_mit_apply ergibt {beschreibe(ergebnis)},\n  erwartet waren die Werte {punkte}"
+    )
+
+# 200 zufällige Protokolle: risiko_vektorisiert, verglichen mit einer Rechnung ohne pandas
+for df, schwelle, punkte, index, erwartet_konten, beschreibung in ZUFALLSFAELLE:
+    ergebnis = risiko_vektorisiert(df)
+    assert stimmt(ergebnis, punkte, index), (
+        f"{beschreibung}:\n  risiko_vektorisiert ergibt {beschreibe(ergebnis)},\n  erwartet waren die Werte {punkte}"
+    )
+
+# 200 zufällige Protokolle: verdaechtige_konten, verglichen mit einer Rechnung ohne pandas
+for df, schwelle, punkte, index, erwartet_konten, beschreibung in ZUFALLSFAELLE:
+    ergebnis = verdaechtige_konten(df, schwelle)
+    assert als_liste(ergebnis) == erwartet_konten, (
+        f"{beschreibung}:\n  verdaechtige_konten ergibt {ergebnis!r}, erwartet {erwartet_konten}"
     )
 
 # risiko_mit_apply ruft risiko_zeile für jede Zeile auf

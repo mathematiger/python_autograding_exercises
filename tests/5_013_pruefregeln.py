@@ -25,10 +25,6 @@ def pruefe_ok(self, wert):
     return "ok"
 
 
-# Die Ausgabe des Programms stimmt
-erwartete_ausgabe = "Kaputt fehlt: kennung, pruefe\n1 CpuLast\n{'cpu': 'warnung'}"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
-
 # Eine Wurzel wird nicht geprüft und hat ein leeres Verzeichnis
 wurzel = neue_wurzel()
 assert len(wurzel) == 0 and list(wurzel) == [], (
@@ -173,6 +169,10 @@ except TypeError:
 assert not hat_len and isinstance(CpuLast, Pruefmeta), (
     "len(CpuLast()) soll ein TypeError sein, weil __len__ zur Metaklasse gehört und nur für Klassen gilt."
 )
+
+# Die Ausgabe des Programms stimmt
+erwartete_ausgabe = "Kaputt fehlt: kennung, pruefe\n1 CpuLast\n{'cpu': 'warnung'}"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
 
 # Viele zufällige Regeln
 zufall = Zufall(5013)

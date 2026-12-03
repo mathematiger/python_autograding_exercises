@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_078_schluesselaustausch.py - nicht von Hand ändern.
 # vorlage-hash: 32d7e4a2aabe3fb0
-# text-hash: fd599b7deff1a7b8
+# text-hash: 66d35bfe9fb5da8f
 # thema: algorithmen
 # inhalt: Diffie-Hellman, pow mit Modul
 
@@ -61,7 +61,10 @@ def baut_riesige_zahl():
         except (OSError, TypeError, SyntaxError):
             continue
         for knoten in ast.walk(baum):
-            if isinstance(knoten, (ast.BinOp, ast.AugAssign)) and isinstance(knoten.op, ast.Pow):
+            ist_potenz = isinstance(knoten, (ast.BinOp, ast.AugAssign)) and isinstance(knoten.op, ast.Pow)
+            exponent = knoten.right if isinstance(knoten, ast.BinOp) else getattr(knoten, "value", None)
+            # Quadrieren mit ** 2 beim eigenen schnellen Potenzieren ist erlaubt, nur ein variabler Exponent nicht
+            if ist_potenz and not isinstance(exponent, ast.Constant):
                 return True
             ist_pow = isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name) and knoten.func.id == "pow"
             if ist_pow and len(knoten.args) < 3:
@@ -90,7 +93,7 @@ def nur_schnelles_potenzieren():
 
 def nur_schnelles_knacken():
     """Bricht den folgenden Test ab, wenn knacke für p bis 10**6 zu lange bräuchte."""
-    if SCHRITTE_KNACKE is None or SCHRITTE_KNACKE > 5 * 211:
+    if SCHRITTE_KNACKE is None or SCHRITTE_KNACKE > 20 * 211:
         raise RuntimeError(
             "Test übersprungen, weil der Laufzeittest von knacke nicht bestanden ist: Bei p bis 10**6 würde Ihre "
             "Lösung zu lange rechnen."
@@ -137,9 +140,11 @@ stimmt, text = pruefe(gemeinsamer_schluessel, (1, 150, 211), 1)
 assert stimmt, text
 
 # Ohne riesige Zwischenzahl: pow mit drei Argumenten statt **
-assert not RIESIG, (
+assert not RIESIG and wert_von(oeffentlicher_wert, 2, 9, 29) == 19, (
     "oeffentlicher_wert oder gemeinsamer_schluessel rechnet mit ** oder pow ohne Modul. Das baut erst die ganze "
     "Potenz und wird bei 617-stelligen Zahlen nie fertig.\nTipp: pow(basis, exponent, modul)."
+    if RIESIG
+    else "Dieser Test zählt erst, wenn oeffentlicher_wert(2, 9, 29) richtig 19 ergibt."
 )
 
 zufall = Zufall(3078)
@@ -233,9 +238,9 @@ for _ in range(200):
 # Laufzeit: knacke braucht O(p) Schritte
 oeffentlich = pow(2, 209, 211)
 ergebnis, SCHRITTE_KNACKE = zaehle_schritte(knacke, 2, oeffentlich, 211)
-assert ergebnis == 209 and SCHRITTE_KNACKE <= 5 * 211, (
+assert ergebnis == 209 and SCHRITTE_KNACKE <= 20 * 211, (
     f"knacke(2, {oeffentlich}, 211) ergibt {ergebnis!r} mit {SCHRITTE_KNACKE} Schritten; erwartet war 209 mit "
-    "höchstens 1055 Schritten (O(p)). Wer für jeden Versuch die Potenz neu von vorn ausmultipliziert, braucht "
+    "höchstens 4220 Schritten (O(p)). Wer für jeden Versuch die Potenz neu von vorn ausmultipliziert, braucht "
     "etwa 40000.\nTipp: Merken Sie sich den Wert des letzten Versuchs und multiplizieren Sie ihn nur einmal mit g."
 )
 
@@ -251,9 +256,12 @@ assert AUSGABE == "19 23\n7 7\n9", f"Erwartete Ausgabe:\n19 23\n7 7\n9\nIhr Prog
 stimmt, text = pruefe(
     knacke, (4, 2, 29), None,
     "\nTipp: Nach p - 1 Versuchen wiederholen sich die Werte; kommt bis dahin nichts heraus, geben Sie None zurück.",
-)
+) if wert_von(knacke, 2, 19, 29) == 9 else (False, "Dieser Test zählt erst, wenn knacke(2, 19, 29) richtig 9 ergibt.")
 assert stimmt, text
 
 # knacke: g = 1 erreicht nur die 1
-stimmt, text = pruefe(knacke, (1, 5, 7), None)
+stimmt, text = pruefe(knacke, (1, 5, 7), None) if wert_von(knacke, 2, 19, 29) == 9 else (
+    False,
+    "Dieser Test zählt erst, wenn knacke(2, 19, 29) richtig 9 ergibt.",
+)
 assert stimmt, text

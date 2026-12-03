@@ -79,11 +79,16 @@ Eine Abfrage hat die Form SELECT spalten FROM tabelle WHERE bedingung
 ORDER BY spalte. WHERE behält nur die passenden Zeilen, ORDER BY sortiert
 (mit DESC absteigend, mehrere Spalten mit Komma), AS gibt einer
 berechneten Spalte einen Namen, SUM, AVG und COUNT rechnen über die
-Zeilen einer Gruppe. Eine Abfrage in Klammern hinter FROM (eine
-Unterabfrage) liefert eine Tabelle, die man wie jede andere befragt:
+Zeilen einer Gruppe:
 
     SELECT test, dauer_ms / 1000 AS sekunden FROM laeufe
     WHERE build = 101 ORDER BY sekunden DESC, test
+
+Eine Abfrage in Klammern hinter FROM (eine Unterabfrage) liefert eine
+Tabelle, die man wie jede andere befragt, auch nach ihren neuen Spalten:
+
+    SELECT * FROM (SELECT test, dauer_ms / 1000 AS sekunden FROM laeufe)
+    WHERE sekunden > 1
 
 GROUP BY fasst die Zeilen einer Gruppe zu einer einzigen Zeile zusammen.
 Eine Fensterfunktion rechnet dagegen für jede Zeile einen Wert aus,

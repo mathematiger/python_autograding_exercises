@@ -110,11 +110,18 @@ assert ergebnis == erwartet, (
 
 # faellige aus dem Beispiel
 ergebnis = faellige(daten, fristen, STICHTAG)
-werte = (list(ergebnis.columns), ergebnis["id"].tolist(), ergebnis["kategorie"].tolist(), tage(ergebnis["loeschen_ab"]))
-erwartet = (["id", "kategorie", "loeschen_ab"], [4, 1], ["newsletter", "bewerbung"], ["2024-06-14", "2024-08-28"])
+werte = (ergebnis["id"].tolist(), ergebnis["kategorie"].tolist(), tage(ergebnis["loeschen_ab"]))
+erwartet = ([4, 1], ["newsletter", "bewerbung"], ["2024-06-14", "2024-08-28"])
 assert werte == erwartet, (
-    f"faellige(daten, fristen, 2025-01-01) ergibt Spalten, ids, kategorien und loeschen_ab {werte!r}, "
+    f"faellige(daten, fristen, 2025-01-01) ergibt ids, kategorien und loeschen_ab {werte!r}, "
     f"erwartet war {erwartet!r}."
+)
+
+# faellige hat genau die Spalten id, kategorie und loeschen_ab
+spalten = list(ergebnis.columns)
+assert spalten == ["id", "kategorie", "loeschen_ab"], (
+    f"faellige liefert die Spalten {spalten}, erwartet waren ['id', 'kategorie', 'loeschen_ab'].\n"
+    'Tipp: Wählen Sie am Ende die Spalten mit [["id", "kategorie", "loeschen_ab"]] aus.'
 )
 
 # ohne_frist aus dem Beispiel
@@ -129,11 +136,23 @@ ergebnis = bericht(daten, fristen, STICHTAG).values.tolist()
 erwartet = [["bewerbung", 2, 1], ["newsletter", 1, 1], ["rechnung", 1, 0]]
 assert ergebnis == erwartet, f"bericht(daten, fristen, 2025-01-01).values.tolist() ergibt {ergebnis!r}, erwartet war {erwartet!r}."
 
-# bericht hat genau die drei Spalten, und daten und fristen bleiben unverändert
+# bericht hat genau die drei Spalten kategorie, datensaetze und faellig
 spalten = list(bericht(daten, fristen, STICHTAG).columns)
-assert spalten == ["kategorie", "datensaetze", "faellig"] and daten.equals(daten_vorher) and fristen.equals(lade(FRISTEN)), (
-    f"bericht liefert die Spalten {spalten} (erwartet ['kategorie', 'datensaetze', 'faellig']); daten und fristen "
-    "sollen unverändert bleiben."
+assert spalten == ["kategorie", "datensaetze", "faellig"], (
+    f"bericht liefert die Spalten {spalten}, erwartet waren ['kategorie', 'datensaetze', 'faellig']."
+)
+
+# loeschtermine, faellige, ohne_frist und bericht lassen daten und fristen unverändert
+richtig = bericht(daten, fristen, STICHTAG).values.tolist() == [["bewerbung", 2, 1], ["newsletter", 1, 1], ["rechnung", 1, 0]]
+assert richtig and daten.equals(daten_vorher) and fristen.equals(lade(FRISTEN)), (
+    "daten und fristen sollen nach den Aufrufen unverändert sein; daten "
+    + ("ist unverändert" if daten.equals(daten_vorher) else "wurde verändert")
+    + ", fristen "
+    + ("ist unverändert." if fristen.equals(lade(FRISTEN)) else "wurde verändert.")
+    + "\nTipp: Arbeiten Sie mit merge, assign oder einer Kopie statt daten[...] = …"
+    if richtig
+    else "Dieser Test zählt erst, wenn bericht(daten, fristen, 2025-01-01) aus dem Beispiel richtig ist "
+    "([['bewerbung', 2, 1], ['newsletter', 1, 1], ['rechnung', 1, 0]])."
 )
 
 # Genau am Stichtag fällig; Frist 0 Tage (faellige)
@@ -174,15 +193,23 @@ assert ergebnis == [["akte", 1, 1], ["zeugnis", 1, 1], ["mail", 1, 0]], (
     "kommen nicht vor."
 )
 
-# Leere Rohdaten
-daten = bereinige(lade(als_csv([])))
+# Leere Rohdaten: bereinige
+ergebnis = len(bereinige(lade(als_csv([]))))
+assert ergebnis == 0, f"Bei leeren Rohdaten ergibt len(bereinige(…)) {ergebnis!r}, erwartet war 0."
+
+# Leere Daten: faellige
+leer = bereinige(lade(ROHDATEN)).iloc[:0]
 fristen = lade(FRISTEN)
-ergebnis = (len(daten), len(faellige(daten, fristen, STICHTAG)), ohne_frist(daten, fristen),
-            len(bericht(daten, fristen, STICHTAG)))
-assert ergebnis == (0, 0, [], 0), (
-    f"Bei leeren Rohdaten ergeben len(bereinige(…)), len(faellige(…)), ohne_frist(…) und len(bericht(…)) "
-    f"{ergebnis!r}, erwartet war (0, 0, [], 0)."
-)
+ergebnis = len(faellige(leer, fristen, STICHTAG))
+assert ergebnis == 0, f"Bei leeren Daten ergibt len(faellige(…)) {ergebnis!r}, erwartet war 0."
+
+# Leere Daten: ohne_frist
+ergebnis = ohne_frist(leer, fristen)
+assert ergebnis == [], f"Bei leeren Daten ergibt ohne_frist(…) {ergebnis!r}, erwartet war []."
+
+# Leere Daten: bericht
+ergebnis = len(bericht(leer, fristen, STICHTAG))
+assert ergebnis == 0, f"Bei leeren Daten ergibt len(bericht(…)) {ergebnis!r}, erwartet war 0."
 
 # Alle Kategorien ohne Frist
 daten = bereinige(lade(als_csv([(9, "fotos", "2020-01-01", "K"), (3, "Fotos", "2021-01-01", "K")])))

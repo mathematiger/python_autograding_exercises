@@ -18,8 +18,8 @@ mitlesen. Darum vereinbaren sie ihn mit dem Diffie-Hellman-Verfahren:
 Wer mitliest, kennt p, g und die beiden öffentlichen Werte. Um den
 Schlüssel auszurechnen, bräuchte er eine der geheimen Zahlen, also zu
 einem öffentlichen Wert den Exponenten. Dafür ist kein schnelles
-Verfahren bekannt; man probiert die Exponenten 0, 1, 2, … der Reihe nach
-aus. Schreiben Sie drei Funktionen:
+Verfahren bekannt; der einfachste Weg ist, die Exponenten 0, 1, 2, … der
+Reihe nach auszuprobieren. Schreiben Sie drei Funktionen:
 
 - `oeffentlicher_wert(g, geheim, p)` gibt g hoch geheim modulo p zurück.
 - `gemeinsamer_schluessel(fremder_wert, geheim, p)` gibt den
@@ -52,8 +52,10 @@ Universum Atome hat. Für den Lauscher ist es umgekehrt: Er probiert
 x = 0, 1, 2, … und multipliziert den Wert dafür jedes Mal einmal mit g
 (und nimmt % p), bis der öffentliche Wert herauskommt. Bei p bis 10**6
 ist das schnell erledigt, bei 617 Stellen bräuchten alle Rechner der
-Welt länger, als das Universum alt ist. Diese Lücke zwischen „leicht
-hin“ und „schwer zurück“ macht das Verfahren sicher. Nach p - 1
+Welt länger, als das Universum alt ist. Es gibt klügere Verfahren als
+Ausprobieren, aber auch sie bräuchten bei 2048 Bit Millionen Jahre.
+Diese Lücke zwischen „leicht hin“ und „schwer zurück“ macht das
+Verfahren sicher gegen Mitleser. Nach p - 1
 Versuchen kann man aufhören: g hoch (p - 1) modulo p ist bei einer
 Primzahl p immer 1, danach wiederholen sich die Werte nur.
 """

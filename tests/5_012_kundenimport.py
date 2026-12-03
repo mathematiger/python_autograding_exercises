@@ -29,6 +29,9 @@ def collect_aufrufe(funktion):
     return anzahl
 
 
+SPALTEN = ["kunden_nr", "name", "email", "ort"]
+
+
 def als_lazy(zeilen):
     """Baut aus Tupeln (kunden_nr, name, email, ort) einen LazyFrame mit festen Spaltentypen."""
     schema = {"kunden_nr": pl.Int64, "name": pl.String, "email": pl.String, "ort": pl.String}
@@ -91,7 +94,7 @@ assert isinstance(plan, pl.LazyFrame), (
 )
 
 # bereinigt aus dem Beispiel: Zeilen ohne E-Mail-Adresse fallen weg
-ergebnis = plan.collect().rows()
+ergebnis = plan.collect().select(SPALTEN).rows()
 assert all(zeile[2] is not None for zeile in ergebnis) and 1002 not in [zeile[0] for zeile in ergebnis], (
     f"bereinigt(lade(csv_text)).collect().rows() ergibt {ergebnis!r}; Bo Lang (1002) hat keine E-Mail-Adresse "
     "und soll fehlen.\nTipp: filter(pl.col('email').is_not_null())."
@@ -137,7 +140,7 @@ assert anzahl == 0 and isinstance(bereinigt(lade(BEISPIEL)), pl.LazyFrame), (
 
 # Die kleinste Kundennummer gewinnt, auch wenn sie weiter hinten steht
 zeilen = [(30, "C", "x@y.de", "Kiel"), (10, "A", " X@Y.DE", "Bonn"), (20, "B", "x@y.de ", "Jena")]
-ergebnis = bereinigt(als_lazy(zeilen)).collect().rows()
+ergebnis = bereinigt(als_lazy(zeilen)).collect().select(SPALTEN).rows()
 assert ergebnis == [(10, "A", "x@y.de", "Bonn")], (
     f"bereinigt bei {zeilen} ergibt {ergebnis!r}, erwartet war [(10, 'A', 'x@y.de', 'Bonn')].\n"
     "Tipp: unique(keep='first') behält die erste Zeile; sortieren Sie vorher nach kunden_nr."
@@ -145,7 +148,7 @@ assert ergebnis == [(10, "A", "x@y.de", "Bonn")], (
 
 # Dubletten zählen erst nach dem Bereinigen, und die Reihenfolge stimmt
 zeilen = [(5, "E", "e@x.de", "Ulm"), (2, "B", "B@x.de", "Ulm"), (9, "B2", "b@x.de", "Ulm"), (1, "A", None, "Ulm")]
-ergebnis = bereinigt(als_lazy(zeilen)).collect().rows()
+ergebnis = bereinigt(als_lazy(zeilen)).collect().select(SPALTEN).rows()
 assert ergebnis == [(2, "B", "b@x.de", "Ulm"), (5, "E", "e@x.de", "Ulm")], (
     f"bereinigt bei {zeilen} ergibt {ergebnis!r}, erwartet war [(2, 'B', 'b@x.de', 'Ulm'), (5, 'E', 'e@x.de', 'Ulm')].\n"
     "Tipp: Erst die Adressen bereinigen, dann nach Dubletten suchen; zum Schluss nach kunden_nr sortiert."
@@ -195,7 +198,7 @@ for _ in range(200):
     nummern = zufall.sample(range(1, 10**9), zufall.randint(0, 8))
     TABELLEN.append([(nummer, "N" + str(nummer % 7), zufall.choice(ADRESSEN), zufall.choice(ORTE)) for nummer in nummern])
 for zeilen in TABELLEN:
-    ergebnis = bereinigt(als_lazy(zeilen)).collect().rows()
+    ergebnis = bereinigt(als_lazy(zeilen)).collect().select(SPALTEN).rows()
     erwartet = bereinigt_von_hand(zeilen)
     assert ergebnis == erwartet, f"bereinigt bei {zeilen} ergibt {ergebnis!r}, erwartet war {erwartet!r}."
 
@@ -219,7 +222,7 @@ for nummer in range(100000):
     adresse = None if nummer % 10 == 0 else f"  Kunde{(nummer * 7) % 60000}@Example.ORG "
     zeilen.append((10**9 - nummer * 3, f"Name {nummer}", adresse, ORTE[nummer % 4]))
 kunden = als_lazy(zeilen)
-ergebnis = bereinigt(kunden).collect()
+ergebnis = bereinigt(kunden).collect().select(SPALTEN)
 erwartet = bereinigt_von_hand(zeilen)
 assert ergebnis.rows() == erwartet, (
     f"Bei 100 000 Kunden liefert bereinigt {ergebnis.height} Zeilen (erwartet {len(erwartet)}), die erste "

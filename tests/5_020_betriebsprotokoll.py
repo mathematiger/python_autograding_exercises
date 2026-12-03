@@ -104,10 +104,12 @@ assert ergebnis == "<ValueError>" and neu_starten.fehler == 1 and neu_starten.au
 )
 
 # Erfolgreiche Aufrufe zählen nicht als Fehler
-ergebnis_von(neu_starten, "esx02")
-assert (len(neu_starten.aufrufe), neu_starten.fehler) == (3, 1), (
-    f"Nach drei Aufrufen, einer davon mit Fehler, ist len(aufrufe) {len(neu_starten.aufrufe)} und fehler "
-    f"{neu_starten.fehler!r}, erwartet war 3 und 1."
+fehler_vorher = neu_starten.fehler
+ergebnis = ergebnis_von(neu_starten, "esx02")
+assert ergebnis == "esx02 neu gestartet nach 0 s" and neu_starten.fehler == fehler_vorher, (
+    f'neu_starten("esx02") ergibt {ergebnis!r}, und fehler ändert sich von {fehler_vorher!r} auf {neu_starten.fehler!r}; '
+    'erwartet war "esx02 neu gestartet nach 0 s" und ein unverändertes fehler.\n'
+    "Tipp: Erhöhen Sie fehler nur im except-Zweig."
 )
 
 
@@ -119,9 +121,11 @@ def ohne_argumente():
 
 # Jede dekorierte Funktion hat ihr eigenes Protokoll
 ohne_argumente()
-assert ohne_argumente.aufrufe == [((), {})] and len(neu_starten.aufrufe) == 3, (
-    f"ohne_argumente.aufrufe ist {ohne_argumente.aufrufe!r} und neu_starten hat {len(neu_starten.aufrufe)} Einträge; "
-    "erwartet war [((), {})] und 3.\nTipp: Legen Sie aufrufe in __init__ auf self an, nicht als Klassenattribut."
+assert ohne_argumente.aufrufe == [((), {})] and ohne_argumente.aufrufe is not neu_starten.aufrufe, (
+    f"Nach ohne_argumente() ist ohne_argumente.aufrufe {ohne_argumente.aufrufe!r}"
+    + (", und es ist dieselbe Liste wie neu_starten.aufrufe" if ohne_argumente.aufrufe is neu_starten.aufrufe else "")
+    + "; erwartet war eine eigene Liste [((), {})].\n"
+    "Tipp: Legen Sie aufrufe in __init__ auf self an, nicht als Klassenattribut."
 )
 
 # Das dekorierte Objekt ist eine Instanz von Protokolliert und aufrufbar

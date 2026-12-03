@@ -62,7 +62,8 @@ if schreiben kann:
 Es ist aber langsam: pandas baut für jede Zeile eine eigene kleine Series
 und ruft die Python-Funktion auf; bei 100 000 Zeilen läuft der Körper
 100 000-mal in Python. Vektorisiert heißt, ganze Spalten auf einmal zu
-verrechnen, wie bei numpy (Aufgabe 3_013): df["a"] + df["b"] addiert
+verrechnen, wie bei numpy (Aufgabe 3_013) und bei neuen Spalten in pandas
+(Aufgabe 3_044): df["a"] + df["b"] addiert
 Zeile für Zeile, aber in C. Das ist oft hundertmal schneller.
 
 Die Bedingungen der Regel werden dabei zu Masken (Aufgabe 3_014):

@@ -157,6 +157,15 @@ assert arten == ["AttributeError"] * 4 and (s.ip, s.mtu, s.gesperrt, s.protokoll
     "Tipp: Speichern Sie gesperrt in sperren() mit object.__setattr__; prüfen Sie es zuerst in __setattr__ und __delattr__."
 )
 
+# Die Sperre kommt vor allen anderen Prüfungen: auch bei ungültiger MTU oder Tippfehler ein AttributeError
+s = Schnittstelle("eth0")
+s.sperren()
+arten = [ausnahme_bei(lambda: setattr(s, "mtu", 99999)), ausnahme_bei(lambda: setattr(s, "mtu", "groß"))]
+assert arten == ["AttributeError"] * 2, (
+    f"Nach sperren() lösen s.mtu = 99999 und s.mtu = 'groß' {arten} aus, erwartet war jedes Mal AttributeError.\n"
+    "Tipp: Prüfen Sie gesperrt in __setattr__ als Allererstes, noch vor der MTU."
+)
+
 # Zwei Schnittstellen haben getrennte Protokolle
 a = Schnittstelle("eth0")
 b = Schnittstelle("eth1")

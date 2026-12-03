@@ -228,6 +228,12 @@ assert isinstance(fehler, TypeError) and "telefon" not in Feld.typen, (
     "Tipp: Reichen Sie **kwargs an super().__init_subclass__ weiter; object.__init_subclass__ lehnt unbekannte Schlüsselwörter ab."
 )
 
+# Vorbereitung: Hat eine Lösung oben einen abgelehnten Feldtyp trotzdem eingetragen, soll das hier nicht
+# zu Folgefehlern führen; darum stehen die gültigen Feldtypen wieder in Feld.typen.
+for kuerzel, klassenname in [("text", "Textfeld"), ("zahl", "Zahlfeld"), ("email", "Emailfeld"), ("datum", "Datumsfeld"), ("ampel", "Ampel")]:
+    if klassenname in globals():
+        Feld.typen[kuerzel] = globals()[klassenname]
+
 # pruefe_formular aus dem Beispiel
 ergebnis = pruefe_formular([("name", "text"), ("alter", "zahl"), ("kontakt", "email")], {"name": "Ada", "alter": "zwölf"})
 erwartet = [("alter", "Bitte geben Sie eine ganze Zahl ein."), ("kontakt", "Bitte füllen Sie dieses Feld aus.")]

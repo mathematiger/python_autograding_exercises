@@ -218,8 +218,13 @@ assert ergebnis == erwartet, (
 )
 
 # Leere Liste von Kanälen: None
-ergebnis = lauf([], "x", "abc")
-assert ergebnis == (None, []), f"benachrichtige([], 'x', 'abc') ergibt (Ergebnis, Aufrufe) {ergebnis!r}, erwartet war (None, [])."
+ergebnis, normalfall = lauf([], "x", "abc"), lauf([("a", 5, False), ("b", 5, True)], "x", "abc")
+assert normalfall == ("b", [("a", "x", "abc"), ("b", "x", "abc")]) and ergebnis == (None, []), (
+    f"benachrichtige([], 'x', 'abc') ergibt (Ergebnis, Aufrufe) {ergebnis!r}, erwartet war (None, [])."
+    if normalfall == ("b", [("a", "x", "abc"), ("b", "x", "abc")])
+    else "Dieser Test zählt erst, wenn benachrichtige im Normalfall richtig arbeitet: Bei den Kanälen a (False) und "
+    f"b (True) ergibt es (Ergebnis, Aufrufe) {normalfall!r}, erwartet war ('b', [('a', 'x', 'abc'), ('b', 'x', 'abc')])."
+)
 
 # Kürzen genau an der Grenze
 text = "abcdefghij"

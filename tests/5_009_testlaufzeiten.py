@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_009_testlaufzeiten.py - nicht von Hand ändern.
 # vorlage-hash: 54cc71dacde15288
-# text-hash: 203cf0b73e0a7464
+# text-hash: 018cde1f3089fc74
 # thema: datenanalyse
 # inhalt: DuckDB: Fensterfunktionen
 
@@ -102,7 +102,8 @@ ergebnis = als_liste(langsamste_tests(tabelle(gleich), 7, 3))
 erwartet = [("druck", "a", 50, 1), ("druck", "b", 50, 2), ("druck", "c", 50, 3)]
 assert ergebnis == erwartet, (
     f"Bei drei gleich langen Tests a, b, c ergibt langsamste_tests(…, 7, 3)\n{ergebnis!r}\nerwartet war\n{erwartet!r}\n"
-    "Tipp: RANK() würde allen dreien Platz 1 geben; verlangt sind die Plätze 1, 2, 3 (ROW_NUMBER)."
+    "Tipp: RANK() würde allen dreien Platz 1 geben; verlangt sind die Plätze 1, 2, 3 (ROW_NUMBER). Bei gleicher "
+    "Dauer entscheidet der Testname: ORDER BY dauer_ms DESC, test."
 )
 
 # Unbekannter Build ergibt eine leere Liste

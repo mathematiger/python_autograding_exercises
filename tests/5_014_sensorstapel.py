@@ -13,10 +13,6 @@ def fehler_bei(aufruf):
     return None
 
 
-# Die Ausgabe des Programms stimmt
-erwartete_ausgabe = "Stapel[float]([21.5, 22.0])\nabgelehnt\n22.0 1"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
-
 # Stapel[float] ist eine Unterklasse von Stapel mit elementtyp float
 variante = Stapel[float]
 assert isinstance(variante, type) and issubclass(variante, Stapel) and variante.elementtyp is float, (
@@ -136,6 +132,14 @@ assert isinstance(Stapel[int], type) and isinstance(fehler, TypeError), (
     "Tipp: Merken Sie sich in der erzeugten Klasse, dass sie schon parametrisiert ist."
 )
 
+# Auch Stapel[object] ist schon parametrisiert
+fehler = fehler_bei(lambda: Stapel[object][int])
+assert isinstance(Stapel[object], type) and isinstance(fehler, TypeError), (
+    f"Stapel[object][int] soll einen TypeError auslösen, weil Stapel[object] schon parametrisiert ist; bekommen: {fehler!r}.\n"
+    "Tipp: elementtyp ist bei Stapel und Stapel[object] gleich; erkennen Sie die parametrisierte Klasse an einem "
+    "eigenen Kennzeichen wie _parametrisiert."
+)
+
 # Eigene Klassen als Typ und Unterklassen von Stapel
 class Meldung:
     """Eine Statusmeldung eines Sensors."""
@@ -157,6 +161,10 @@ a = Stapel[int]()
 b = Stapel[int]()
 a.lege_ab(1)
 assert (len(a), len(b)) == (1, 0), f"Nach a.lege_ab(1) haben a und b die Längen {(len(a), len(b))}, erwartet war (1, 0)."
+
+# Die Ausgabe des Programms stimmt
+erwartete_ausgabe = "Stapel[float]([21.5, 22.0])\nabgelehnt\n22.0 1"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
 
 # Viele zufällige Abläufe gegen eine Liste
 zufall = Zufall(5014)
