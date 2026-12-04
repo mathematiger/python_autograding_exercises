@@ -119,7 +119,7 @@ assert isinstance(paar, list) and isinstance(paar[0], Routingtabelle) and paar[0
 # copy.deepcopy: dieselbe Tabelle zweimal im Ganzen wird einmal kopiert
 tabelle = beispiel()
 paar = kopie_von(copy.deepcopy, [tabelle, tabelle])
-assert isinstance(paar, list) and paar[0] is paar[1] and paar[0] is not tabelle, (
+assert isinstance(paar, list) and isinstance(paar[0], Routingtabelle) and paar[0] is paar[1] and paar[0] is not tabelle, (
     f"copy.deepcopy([tabelle, tabelle]) ergibt {paar!r}; erwartet waren zweimal dieselbe neue Tabelle."
 )
 

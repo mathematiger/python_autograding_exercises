@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_040_datenknoten.py - nicht von Hand ändern.
 # vorlage-hash: 45c7847eb2d83de8
-# text-hash: e741c234fafd6111
+# text-hash: 9fed2ea227b80581
 # thema: nebenlaeufigkeit
 # inhalt: asyncio.gather
 
@@ -75,7 +75,7 @@ assert ergebnis == [["Ada"], ["Cem"], ["Dana"]], (
 )
 
 # frage_alle: alle Abfragen laufen gleichzeitig
-assert gleichzeitig(), (
+assert len(PROTOKOLL) > 0 and gleichzeitig(), (
     f"Das Protokoll ist {PROTOKOLL}; alle Abfragen sollten beginnen, bevor die erste fertig ist.\n"
     "Tipp: Mit einem await je Knoten in einer Schleife wartet jede Abfrage auf die vorige; übergeben Sie alle an gather."
 )
@@ -115,7 +115,7 @@ assert ergebnis == (["Ada", "Dana"], ["mitte"]), (
 )
 
 # frage_robust: alle gleichzeitig, auch mit Ausfall
-assert gleichzeitig(), f"Das Protokoll ist {PROTOKOLL}; alle Abfragen sollten beginnen, bevor die erste fertig ist."
+assert len(PROTOKOLL) > 0 and gleichzeitig(), f"Das Protokoll ist {PROTOKOLL}; alle Abfragen sollten beginnen, bevor die erste fertig ist."
 
 # frage_robust: alle ausgefallen
 stelle_ein(BEISPIEL_DATEN, BEISPIEL_DAUER, set(DREI))

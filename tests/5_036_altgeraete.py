@@ -61,13 +61,15 @@ def bestand_als_dict(menge):
     """Macht aus einer Menge von Altgeräten ein Dictionary (hersteller, seriennummer) → zustand."""
     if not isinstance(menge, (set, frozenset)):
         return menge
-    return {(geraet.kennung.hersteller, geraet.kennung.seriennummer): geraet.zustand for geraet in menge}
+    ergebnis = {(geraet.kennung.hersteller, geraet.kennung.seriennummer): geraet.zustand for geraet in menge}
+    # Enthält die Menge dasselbe Gerät doppelt, bleibt sie Menge, damit der Vergleich scheitert
+    return ergebnis if len(ergebnis) == len(menge) else menge
 
 
 # Geraetekennung: zwei Kennungen mit denselben Werten sind gleich und haben denselben Hashwert
 k1 = wert_von(lambda: Geraetekennung("Lenovo", "PF-1234"))
 k2 = wert_von(lambda: Geraetekennung(hersteller="Lenovo", seriennummer="PF-1234"))
-assert wert_von(lambda: k1 == k2 and hash(k1) == hash(k2)) is True, (
+assert isinstance(k1, Geraetekennung) and wert_von(lambda: k1 == k2 and hash(k1) == hash(k2)) is True, (
     f"Geraetekennung(\"Lenovo\", \"PF-1234\") ergibt {k1!r}; zwei solche Kennungen sollten gleich und hashbar sein.\n"
     "Tipp: @dataclass(frozen=True) über der Klasse und die Felder hersteller: str und seriennummer: str."
 )
@@ -92,7 +94,7 @@ assert wert_von(lambda: (a.kennung, a.zustand)) == (Geraetekennung("Lenovo", "PF
 
 # Altgeraet: gleiche Kennung heißt gleich, auch bei anderem Zustand
 c = wert_von(lambda: Altgeraet("Lenovo", "PF-1234", "Display defekt"))
-assert wert_von(lambda: a == c) is True, (
+assert isinstance(a, Altgeraet) and isinstance(c, Altgeraet) and wert_von(lambda: a == c) is True, (
     f"Altgeraet(\"Lenovo\", \"PF-1234\", \"ungeprüft\") == Altgeraet(\"Lenovo\", \"PF-1234\", \"Display defekt\") ergibt "
     f"{wert_von(lambda: a == c)!r}, erwartet war True.\nTipp: Vergleichen Sie in __eq__ nur die Kennungen."
 )
@@ -104,7 +106,7 @@ assert wert_von(lambda: a != b) is True and wert_von(lambda: a == Altgeraet("Len
 )
 
 # Altgeraet: gleiche Altgeräte haben denselben Hashwert (der Vertrag)
-assert wert_von(lambda: hash(a) == hash(c)) is True, (
+assert isinstance(a, Altgeraet) and isinstance(c, Altgeraet) and wert_von(lambda: hash(a) == hash(c)) is True, (
     f"hash(a) == hash(c) ergibt {wert_von(lambda: hash(a) == hash(c))!r} für zwei gleiche Altgeräte, erwartet war True.\n"
     "Tipp: Eine Klasse mit __eq__ ohne __hash__ ist unhashbar; berechnen Sie den Hash nur aus der Kennung."
 )
@@ -244,8 +246,9 @@ assert schritte_gross <= 6 * max(schritte_klein, 1) + 50, (
 # Obere Grenze: 100 000 Meldungen
 tripel = [(zufall.choice(hersteller), f"SN-{zufall.randint(1, 30000)}", zufall.choice(zustaende)) for _ in range(100000)]
 meldungen = meldungen_aus(tripel)
-ergebnis = wert_von(lambda: bestand(meldungen))
-assert bestand_als_dict(ergebnis) == erste_zustaende(tripel), "Bei 100 000 Meldungen stimmt bestand nicht."
-# Obere Grenze: aktueller_zustand bei 100 000 Meldungen
 ergebnis = wert_von(lambda: aktueller_zustand(meldungen))
 assert als_paare(ergebnis) == list(vergleich_zustand(tripel).items()), "Bei 100 000 Meldungen stimmt aktueller_zustand nicht."
+
+# Obere Grenze: bestand bei 100 000 Meldungen
+ergebnis = wert_von(lambda: bestand(meldungen))
+assert bestand_als_dict(ergebnis) == erste_zustaende(tripel), "Bei 100 000 Meldungen stimmt bestand nicht."

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_037_ansichten.py - nicht von Hand ändern.
 # vorlage-hash: 65800f59f49f0b86
-# text-hash: c4426a1c32304c7d
+# text-hash: 7140badd844b70ff
 # thema: texte_zahlen
 # inhalt: pickle mit __getstate__/__setstate__
 
@@ -61,8 +61,9 @@ assert beschreibung(kopie)[:3] == ("Tickets", ["nummer", "betreff"], {}), (
 # Eine Ansicht mit lambda-Rückruf lässt sich speichern
 ansicht = beispiel()
 kopie = hin_und_zurueck(ansicht)
-assert isinstance(kopie, Ansicht), (
-    f"pickle.dumps(ansicht) mit einem lambda als Rückruf ergibt {kopie}.\n"
+assert isinstance(kopie, Ansicht) and hasattr(kopie, "titel"), (
+    f"pickle.dumps(ansicht) mit einem lambda als Rückruf und wieder laden ergibt {kopie!r}"
+    f"{'' if not isinstance(kopie, Ansicht) else ' ohne Attribut titel'}, erwartet war eine Ansicht mit ihren Daten.\n"
     "Tipp: __getstate__ gibt ein Dictionary ohne beobachter zurück, dann speichert pickle das lambda nicht mit."
 )
 
@@ -91,10 +92,11 @@ assert gemeldet == [{"status": "offen", "standort": "Köln"}], (
 
 # Das Speichern lässt die Rückrufe am Original stehen
 ansicht = beispiel()
-hin_und_zurueck(ansicht)
-assert len(getattr(ansicht, "beobachter", [])) == 1 and hasattr(ansicht, "beobachter"), (
+geladen = hin_und_zurueck(ansicht)
+assert isinstance(geladen, Ansicht) and hasattr(geladen, "titel") and len(getattr(ansicht, "beobachter", [])) == 1 and hasattr(ansicht, "beobachter"), (
     f"Nach pickle.dumps(ansicht) hat das Original beobachter {getattr(ansicht, 'beobachter', '(fehlt)')!r},\n"
     "erwartet war weiter ein Rückruf.\nTipp: Löschen Sie nichts aus self.__dict__; geben Sie ein neues Dictionary zurück."
+    + ("" if isinstance(geladen, Ansicht) and hasattr(geladen, "titel") else "\nDas Speichern und Laden selbst klappt noch nicht.")
 )
 
 # __getstate__ liefert genau version, titel, spalten und filter
@@ -104,7 +106,9 @@ assert isinstance(zustand, dict) and sorted(zustand) == ["filter", "spalten", "t
 )
 
 # __getstate__ trägt die Version 2 ein
-assert zustand.get("version") == 2, f"__getstate__()['version'] ist {zustand.get('version')!r}, erwartet war 2."
+assert isinstance(zustand, dict) and zustand.get("version") == 2, (
+    f"__getstate__()['version'] ist {zustand.get('version') if isinstance(zustand, dict) else zustand!r}, erwartet war 2."
+)
 
 # __getstate__ gibt neue Listen und Dictionaries zurück, nicht die des Objekts
 ansicht = beispiel()

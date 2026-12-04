@@ -64,7 +64,7 @@ assert isinstance(Projektplan.__dict__.get("projektdauer"), functools.cached_pro
     f"Projektplan.projektdauer ist ein {art}, erwartet war eine functools.cached_property."
 )
 
-# Zweimal endzeitpunkte rechnet nur einmal
+# Dreimal endzeitpunkte rechnet nur einmal
 plan = neuer_plan(BEISPIEL)
 wert_von(lambda: [plan.endzeitpunkte, plan.endzeitpunkte, plan.endzeitpunkte])
 assert len(berechnungen) == 1, f"Dreimal plan.endzeitpunkte ruft berechne_endzeitpunkte {len(berechnungen)}-mal auf, erwartet war einmal."

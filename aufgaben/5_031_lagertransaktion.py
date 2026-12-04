@@ -66,7 +66,7 @@ nach dem yield steht, läuft beim Verlassen:
 
 Der Fehlerpfad ist der wichtige Teil: Löst der with-Block eine
 Ausnahme aus, wirft contextmanager sie genau an der Stelle des yield in
-den Generator hinein. Ohne try läuft der Code nach dem yield dann gar
+den Generator hinein (mit generator.throw, Aufgabe 5_028). Ohne try läuft der Code nach dem yield dann gar
 nicht, und die Sperre bliebe stehen. Mit try/finally wird immer
 aufgeräumt. Mit except kann man je nach Art der Ausnahme verschieden
 reagieren, und else läuft nur, wenn keine Ausnahme kam:

@@ -10,7 +10,10 @@ gleichzeitig, wartet man nur so lange wie auf den langsamsten.
 Die Abfrage eines Knotens ist die vorgegebene Koroutine abfrage, hier
 nachgebildet: Sie trägt Beginn und Ende in PROTOKOLL ein, wartet
 DAUER[knoten] Runden der Ereignisschleife und gibt die Namen der Kunden
-aus ort zurück, die auf diesem Knoten liegen. Ein Knoten in AUSGEFALLEN
+aus ort zurück, die auf diesem Knoten liegen. (Eine Runde ist ein
+await asyncio.sleep(0): Es wartet nicht wirklich, sondern lässt die
+Ereignisschleife einmal alle anderen bereiten Koroutinen ein Stück
+weiterlaufen.) Ein Knoten in AUSGEFALLEN
 antwortet nicht; dann löst abfrage einen ConnectionError aus.
 
 Schreiben Sie drei Funktionen:

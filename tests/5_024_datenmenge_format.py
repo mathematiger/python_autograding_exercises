@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_024_datenmenge_format.py - nicht von Hand ändern.
 # vorlage-hash: 4afb3c719c9c2ae4
-# text-hash: 41f7f71df8757380
+# text-hash: 20e5e76cb995cd9a
 # thema: klassen
 # inhalt: __format__ mit eigener Spec
 
@@ -149,13 +149,22 @@ for spec in ["mb", "kb", "KB", "Auto", "b"]:
         f"bekommen: {fehler!r} (Ergebnis {formatiert(1536000, spec)!r})."
     )
 
-# Kaputte Breite oder Stellen lösen ValueError aus
-for spec in [">10MB", "MB10", "1.2.3MB", ".MB", "M B", "x", "+5MB", "-3kB", " 5MB", "5.B "]:
+# Fremde Zeichen in der spec lösen ValueError aus
+for spec in [">10MB", "MB10", "1.2.3MB", ".MB", "M B", "x", "5.B "]:
     fehler = ausnahme_bei(1536000, spec)
     assert isinstance(fehler, ValueError) and spec in str(fehler), (
         f"format(Datenmenge(1536000), {spec!r}) soll einen ValueError auslösen, dessen Meldung {spec!r} enthält; "
         f"bekommen: {fehler!r} (Ergebnis {formatiert(1536000, spec)!r}).\n"
         "Tipp: Vor der Einheit sind nur Ziffern erlaubt, dann höchstens ein Punkt mit mindestens einer Ziffer dahinter."
+    )
+
+# Vorzeichen und Leerzeichen vor der Breite lösen ValueError aus
+for spec in ["+5MB", "-3kB", " 5MB"]:
+    fehler = ausnahme_bei(1536000, spec)
+    assert isinstance(fehler, ValueError) and spec in str(fehler), (
+        f"format(Datenmenge(1536000), {spec!r}) soll einen ValueError auslösen, dessen Meldung {spec!r} enthält; "
+        f"bekommen: {fehler!r} (Ergebnis {formatiert(1536000, spec)!r}).\n"
+        "Tipp: int() nimmt auch '+5', '-3' und ' 5' an; prüfen Sie vorher, ob der Text nur aus Ziffern besteht."
     )
 
 # __format__ gibt einen Text zurück, gibt nichts aus

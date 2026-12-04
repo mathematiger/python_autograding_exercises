@@ -125,8 +125,8 @@ assert isinstance(ergebnis, tuple) and ergebnis[0] == ["presse"] and ergebnis[1]
 )
 
 # freigegeben enthält den Namen des freigegebenen Modells
-assert ergebnis[2] == ["presse"], (
-    f"Nach der Freigabe ist cache.freigegeben {ergebnis[2]!r}, erwartet war ['presse'].\n"
+assert isinstance(ergebnis, tuple) and ergebnis[2] == ["presse"], (
+    f"Nach der Freigabe ist cache.freigegeben {ergebnis[2] if isinstance(ergebnis, tuple) else ergebnis!r}, erwartet war ['presse'].\n"
     "Tipp: weakref.finalize(modell, self.freigegeben.append, name) direkt nach dem Laden."
 )
 
@@ -167,8 +167,8 @@ assert isinstance(ergebnis, tuple) and ergebnis[0] == [False, True], (
 )
 
 # vorhersage ohne behalten hält das Modell nicht fest
-assert ergebnis[1:] == (["abc", "abc"], [], ["abc", "abc"]), (
-    f"Ohne behalten ergibt (Ladevorgänge, geladen(), freigegeben) {ergebnis[1:]!r}, erwartet war (['abc', 'abc'], [], ['abc', 'abc']).\n"
+assert isinstance(ergebnis, tuple) and ergebnis[1:] == (["abc", "abc"], [], ["abc", "abc"]), (
+    f"Ohne behalten ergibt (Ladevorgänge, geladen(), freigegeben) {ergebnis[1:] if isinstance(ergebnis, tuple) else ergebnis!r}, erwartet war (['abc', 'abc'], [], ['abc', 'abc']).\n"
     "Tipp: Mit behalten=0 hält der Cache kein Modell stark fest."
 )
 

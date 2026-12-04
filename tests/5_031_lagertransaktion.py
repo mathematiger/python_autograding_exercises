@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_031_lagertransaktion.py - nicht von Hand ändern.
 # vorlage-hash: 7b2beaf565748666
-# text-hash: 3a47a67e74f3406c
+# text-hash: b62a8a6418fe17d4
 # thema: fehler
 # inhalt: contextmanager mit Fehlerpfad
 
@@ -85,10 +85,12 @@ assert (protokoll, fehler) == (["BEGIN", "ROLLBACK"], None), (
 
 # Nach Abbruch ist der alte Inhalt wieder da, auch gelöschte und neue Artikel
 lager = {"A-1": 5, "B-2": 0}
-lauf(lager, aendern_und(Abbruch("zu wenig")))
-assert lager == {"A-1": 5, "B-2": 0}, (
+gelaufen = []
+lauf(lager, lambda tab: [gelaufen.append(True), aendern_und(Abbruch("zu wenig"))(tab)])
+assert gelaufen and lager == {"A-1": 5, "B-2": 0}, (
     f"Nach Abbruch ist das Lager {lager!r}, erwartet war wieder {{'A-1': 5, 'B-2': 0}}.\n"
     "Tipp: Sichern Sie vor dem yield eine Kopie, dict(tabelle), und setzen Sie mit clear() und update() zurück."
+    + ("" if gelaufen else "\nDer with-Block lief gar nicht; prüfen Sie zuerst, ob transaktion mit yield die Tabelle liefert.")
 )
 
 # transaktion mit einem anderen Fehler: zurückrollen und die Ausnahme weiterlaufen lassen
@@ -112,10 +114,12 @@ assert protokoll == ["BEGIN", "ROLLBACK"] and isinstance(fehler, KeyError) and l
 # Zurückgesetzt wird dasselbe Dictionary-Objekt
 lager = {"A-1": 5, "B-2": 0}
 referenz = lager
-lauf(lager, aendern_und(Abbruch("x")))
-assert referenz is lager and referenz == {"A-1": 5, "B-2": 0}, (
+gelaufen = []
+lauf(lager, lambda tab: [gelaufen.append(True), aendern_und(Abbruch("x"))(tab)])
+assert gelaufen and referenz is lager and referenz == {"A-1": 5, "B-2": 0}, (
     f"Nach dem Zurückrollen sieht eine vorher gemerkte Referenz {referenz!r}, erwartet war {{'A-1': 5, 'B-2': 0}}.\n"
     "Tipp: tabelle = sicherung ändert nur die lokale Variable; ändern Sie das Dictionary selbst mit clear() und update()."
+    + ("" if gelaufen else "\nDer with-Block lief gar nicht; prüfen Sie zuerst, ob transaktion mit yield die Tabelle liefert.")
 )
 
 # Ein Fehler vor jeder Änderung: ROLLBACK, alles bleibt
@@ -127,8 +131,12 @@ assert protokoll == ["BEGIN", "ROLLBACK"] and isinstance(fehler, RuntimeError) a
 
 # Ein leeres Lager bleibt nach Abbruch leer
 lager = {}
-lauf(lager, lambda tab: [tab.update({"X": 3}), wirf(Abbruch("x"))])
-assert lager == {}, f"Ein leeres Lager ist nach Abbruch {lager!r}, erwartet war {{}}."
+gelaufen = []
+lauf(lager, lambda tab: [gelaufen.append(True), tab.update({"X": 3}), wirf(Abbruch("x"))])
+assert gelaufen and lager == {}, (
+    f"Ein leeres Lager ist nach Abbruch {lager!r}, erwartet war {{}}."
+    + ("" if gelaufen else "\nDer with-Block lief gar nicht; prüfen Sie zuerst, ob transaktion mit yield die Tabelle liefert.")
+)
 
 # transaktion ist mit contextlib.contextmanager geschrieben: auch als Dekorator wiederverwendbar
 lager = {"A-1": 0}

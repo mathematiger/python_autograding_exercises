@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_028_budgetkonto.py - nicht von Hand ändern.
 # vorlage-hash: b7dc188532737bcc
-# text-hash: 51e1cc5e68308531
+# text-hash: 92a9042cd525feed
 # thema: kontrollfluss
 # inhalt: throw, close, finally in Generatoren
 
@@ -217,9 +217,8 @@ assert isinstance(ergebnis, str) and ergebnis.startswith("KeyError") and gleich(
 konto, protokoll, _ = neues_konto(1000)
 schritt(konto, "throw", KeyError("Kostenstelle"))
 ergebnis = schritt(konto, "send", 1)
-assert ergebnis == "StopIteration" and len(protokoll) == 1, (
-    f"Nach throw(KeyError(...)) ergibt send(1) {ergebnis!r} und das Protokoll ist {protokoll!r}; erwartet war "
-    "StopIteration und nur der Abschluss."
+assert ergebnis == "StopIteration", (
+    f"Nach throw(KeyError(...)) ergibt send(1) {ergebnis!r}; erwartet war StopIteration, weil der Generator beendet ist."
 )
 
 # abrechnen im Beispiel

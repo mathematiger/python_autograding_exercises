@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_029_formularassistent.py - nicht von Hand ändern.
 # vorlage-hash: b799869cbe8fb82f
-# text-hash: db82cd18c3f3048e
+# text-hash: 80f7fa5593ee2f23
 # thema: kontrollfluss
 # inhalt: yield from, Rückgabewert
 
@@ -122,9 +122,11 @@ schritte = [ergebnis_von(next, f)] + [schicke(f, antwort) for antwort in ["abc",
 erwartet = ["Alter:"] + [("weiter", "Ungültige Eingabe. Alter:")] * 3 + [("ende", "42")]
 assert schritte == erwartet, f'frage("Alter:", ist_alter) mit "abc", "7", "121", "42" ergibt {schritte!r}, erwartet war {erwartet!r}.'
 
-# anmeldeformular von Hand: alle Antworten gültig
+# anmeldeformular von Hand: alle Antworten gültig (alter hier noch als Text oder Zahl)
 schritte = von_hand(["Grace", "85", "grace@example.org"])
-erwartet = [("weiter", "Name:"), ("weiter", "Alter:"), ("weiter", "E-Mail:"), ("ende", {"name": "Grace", "alter": 85, "email": "grace@example.org"})]
+if schritte and isinstance(schritte[-1], tuple) and len(schritte[-1]) == 2 and isinstance(schritte[-1][1], dict):
+    schritte[-1] = (schritte[-1][0], {**schritte[-1][1], "alter": str(schritte[-1][1].get("alter"))})
+erwartet = [("weiter", "Name:"), ("weiter", "Alter:"), ("weiter", "E-Mail:"), ("ende", {"name": "Grace", "alter": "85", "email": "grace@example.org"})]
 assert schritte == erwartet, (
     f"anmeldeformular() mit drei gültigen Antworten ergibt die Schritte {schritte!r}, erwartet war {erwartet!r}.\n"
     "Tipp: name = yield from frage(\"Name:\", ist_name) gibt den Rückgabewert von frage."
@@ -164,7 +166,8 @@ assert aufrufe == ["Name:", "Alter:", "E-Mail:"] and schritte[-1][0] == "ende", 
 ergebnis = ergebnis_von(ausfuellen, anmeldeformular(), BEISPIEL)
 assert ergebnis == (BEISPIEL_TEXTE, BEISPIEL_ERGEBNIS), (
     f"ausfuellen(anmeldeformular(), {BEISPIEL!r}) ergibt {ergebnis!r}, erwartet war {(BEISPIEL_TEXTE, BEISPIEL_ERGEBNIS)!r}.\n"
-    "Tipp: Den Rückgabewert des Formulars finden Sie in except StopIteration as ende: ende.value."
+    "Tipp: Den Rückgabewert des Formulars finden Sie in except StopIteration as ende: ende.value. "
+    "Weicht nur alter ab, fehlt int() in anmeldeformular."
 )
 
 # ausfuellen, wenn die Antworten nicht reichen

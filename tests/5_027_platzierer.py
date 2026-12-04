@@ -69,11 +69,28 @@ def vergleich(kapazitaeten, anfragen):
     return entscheidungen
 
 
+# gestartet startet einen beliebigen Generator genau einmal
+gestarteter = gestartet(testgenerator)(5)
+ergebnis = (list(schritte), sende(gestarteter, 3))
+assert ergebnis == (["gestartet"], 8), (
+    f"gestartet(testgenerator)(5): Schritte direkt danach {ergebnis[0]!r}, dann send(3) ergibt {ergebnis[1]!r}; "
+    "erwartet waren ['gestartet'] und 8.\nTipp: Rufen Sie in der Hülle genau einmal next(generator) auf."
+)
+
+# gestartet behält Name und Docstring
+ergebnis = (gestartet(testgenerator).__name__, gestartet(testgenerator).__doc__)
+assert ergebnis == ("testgenerator", testgenerator.__doc__), (
+    f"gestartet(testgenerator) hat den Namen {ergebnis[0]!r} und den Docstring {ergebnis[1]!r}; "
+    "erwartet waren 'testgenerator' und dessen Docstring.\nTipp: Schreiben Sie @functools.wraps(generatorfunktion) über die Hülle."
+)
+
 # platzierer liefert einen Generator
-p = platzierer({"host1": 64})
+p = platzierer({"host1": 64}) if callable(platzierer) else None
 assert isinstance(p, types.GeneratorType), (
     f"platzierer({{'host1': 64}}) ergibt ein Objekt vom Typ {type(p).__name__}, erwartet war ein Generator.\n"
-    "Tipp: platzierer ist eine Generatorfunktion mit yield, gestartet gibt den Generator zurück."
+    + ("Tipp: platzierer ist gar keine Funktion mehr, sondern das, was gestartet zurückgibt; "
+       "gestartet muss die Hülle zurückgeben." if not callable(platzierer) else
+       "Tipp: platzierer ist eine Generatorfunktion mit yield, gestartet gibt den Generator zurück.")
 )
 
 # Der Generator ist schon gestartet: send klappt sofort
@@ -150,25 +167,10 @@ ergebnis = verteile_oder_fehler({"a": 8}, [])
 assert ergebnis == [], f"verteile({{'a': 8}}, []) ergibt {ergebnis!r}, erwartet war []."
 
 # verteile benutzt platzierer
-aufrufe = platzierer_aufrufe_in_verteile({"a": 8}, [1])
+aufrufe = platzierer_aufrufe_in_verteile({"a": 8}, [1, 2])
 assert aufrufe == [{"a": 8}], (
-    f"verteile({{'a': 8}}, [1]) ruft platzierer mit {aufrufe!r} auf, erwartet war genau ein Aufruf mit {{'a': 8}}.\n"
+    f"verteile({{'a': 8}}, [1, 2]) ruft platzierer mit {aufrufe!r} auf, erwartet war genau ein Aufruf mit {{'a': 8}}.\n"
     "Tipp: Erzeugen Sie mit platzierer(kapazitaeten) einen Platzierer und schicken Sie ihm jede Anfrage mit send."
-)
-
-# gestartet startet einen beliebigen Generator genau einmal
-gestarteter = gestartet(testgenerator)(5)
-ergebnis = (list(schritte), sende(gestarteter, 3))
-assert ergebnis == (["gestartet"], 8), (
-    f"gestartet(testgenerator)(5): Schritte direkt danach {ergebnis[0]!r}, dann send(3) ergibt {ergebnis[1]!r}; "
-    "erwartet waren ['gestartet'] und 8.\nTipp: Rufen Sie in der Hülle genau einmal next(generator) auf."
-)
-
-# gestartet behält Name und Docstring
-ergebnis = (gestartet(testgenerator).__name__, gestartet(testgenerator).__doc__)
-assert ergebnis == ("testgenerator", testgenerator.__doc__), (
-    f"gestartet(testgenerator) hat den Namen {ergebnis[0]!r} und den Docstring {ergebnis[1]!r}; "
-    "erwartet waren 'testgenerator' und dessen Docstring.\nTipp: Schreiben Sie @functools.wraps(generatorfunktion) über die Hülle."
 )
 
 # platzierer ist mit gestartet dekoriert und behält seinen Namen

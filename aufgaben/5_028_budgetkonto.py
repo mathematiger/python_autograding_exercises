@@ -56,8 +56,8 @@ außen:
   dessen Wert zurück. Fängt er sie nicht, endet der Generator, und die
   Ausnahme kommt beim Aufrufer von throw heraus.
 - generator.close() wirft am wartenden yield die besondere Ausnahme
-  GeneratorExit hinein. Der Generator soll dann enden; close() gibt
-  nichts zurück. Ein Generator, der danach noch einmal yield erreicht,
+  GeneratorExit hinein. Der Generator soll dann enden; lässt er
+  GeneratorExit weiterlaufen, gibt close() None zurück. Ein Generator, der danach noch einmal yield erreicht,
   löst einen RuntimeError aus. GeneratorExit erbt nicht von Exception,
   damit ein except Exception sie nicht versehentlich verschluckt und der
   Generator weiterläuft.

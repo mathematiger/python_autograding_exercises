@@ -9,13 +9,13 @@ auslösen; weitere Aufrufe werden nur gezählt, bis jemand den Alarm
 quittiert. Ein Ausfall von web01 darf dabei die Alarme von db01 nicht
 bremsen. Schreiben Sie:
 
-- `drosseln(maximal)`, eine Dekorator-Fabrik für Methoden. Die
+- `drosseln(maximal)`, eine Dekorator-Fabrik für Methoden (Aufgabe 4_023). Die
   dekorierte Methode läuft für jedes Objekt höchstens maximal-mal und
   gibt dann ihr Ergebnis zurück. Jeder weitere Aufruf führt sie nicht
   aus, gibt None zurück und zählt als unterdrückt. Jedes Objekt und
   jede Methode hat eigene Zähler. Ein Aufruf, der mit einer Ausnahme
   endet, zählt als ausgeführt; die Ausnahme fliegt weiter. Name und
-  Docstring der Methode bleiben erhalten (functools.wraps).
+  Docstring der Methode bleiben erhalten (functools.wraps, Aufgabe 4_022).
 - `unterdrueckt(objekt, name)` gibt zurück, wie viele Aufrufe der
   Methode name bei diesem Objekt seit dem letzten Freigeben unterdrückt
   wurden (0, wenn sie nie aufgerufen wurde).

@@ -59,7 +59,7 @@ Klassen mit allen Verweisen dazwischen:
 
 Bei einem Objekt einer eigenen Klasse speichert pickle nur den Namen der
 Klasse und den Zustand, normalerweise self.__dict__. Beim Laden legt es
-das Objekt mit cls.__new__(cls) an, ohne __init__ aufzurufen, und
+das Objekt mit cls.__new__(cls) an (Aufgabe 5_008), ohne __init__ aufzurufen, und
 schreibt den Zustand wieder hinein. Funktionen speichert pickle nur als
 Verweis über ihren Namen im Modul; ein lambda oder eine Funktion, die
 in einer anderen Funktion steht, hat keinen solchen Namen und führt zu

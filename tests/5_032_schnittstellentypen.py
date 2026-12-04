@@ -60,11 +60,17 @@ assert callable(getattr(beschreibe, "register", None)) and hasattr(beschreibe, "
     "beschreibe hat kein register; erwartet war eine Funktion mit @functools.singledispatch darüber."
 )
 
-# Die einfachen Typen: Text, ganze Zahl, Kommazahl
-ergebnis = [ergebnis_von("abc"), ergebnis_von(3), ergebnis_von(2.5)]
-assert ergebnis == ["string", "integer", "number"], (
-    f'beschreibe("abc"), beschreibe(3) und beschreibe(2.5) ergeben {ergebnis!r}, erwartet war ["string", "integer", "number"].'
-)
+# Ein Text ist "string"
+ergebnis = ergebnis_von("abc")
+assert ergebnis == "string", f'beschreibe("abc") ergibt {ergebnis!r}, erwartet war "string".'
+
+# Eine ganze Zahl ist "integer"
+ergebnis = ergebnis_von(3)
+assert ergebnis == "integer", f"beschreibe(3) ergibt {ergebnis!r}, erwartet war 'integer'."
+
+# Eine Kommazahl ist "number"
+ergebnis = ergebnis_von(2.5)
+assert ergebnis == "number", f"beschreibe(2.5) ergibt {ergebnis!r}, erwartet war 'number'."
 
 # None ist "null"
 ergebnis = ergebnis_von(None)

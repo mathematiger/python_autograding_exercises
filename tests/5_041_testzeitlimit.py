@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_041_testzeitlimit.py - nicht von Hand ändern.
 # vorlage-hash: f409477c8794e727
-# text-hash: 0232e3817bbf61e9
+# text-hash: 256558e206ae7407
 # thema: nebenlaeufigkeit
 # inhalt: create_task, wait_for, Abbruch
 
@@ -135,7 +135,7 @@ assert isinstance(ergebnis, dict) and list(ergebnis) == DREI, (
 )
 
 # alle: alle Sammlungen laufen gleichzeitig
-assert gleichzeitig(), (
+assert len(PROTOKOLL) > 0 and gleichzeitig(), (
     f"Das Protokoll ist {PROTOKOLL}; alle Sammlungen sollten beginnen, bevor die erste fertig ist.\n"
     "Tipp: Legen Sie zuerst alle Tasks mit create_task an und warten Sie erst danach mit await auf sie."
 )
@@ -149,7 +149,13 @@ assert "aufgeraeumt schnittstellen" in PROTOKOLL, (
 stelle_ein(haengt={"h1", "h2", "h3", "h4"})
 ergebnis = ausfuehren(alle, ["h1", "ok", "h2", "h3", "h4"], 0.05)
 erwartet = erwartet_fuer(["h1", "ok", "h2", "h3", "h4"], {"h1", "h2", "h3", "h4"}, set())
-assert ergebnis == erwartet and gleichzeitig(), f"alle ergibt {ergebnis!r}, erwartet war {erwartet}; Protokoll: {PROTOKOLL}"
+assert ergebnis == erwartet, f"alle ergibt {ergebnis!r}, erwartet war {erwartet}; Protokoll: {PROTOKOLL}"
+
+# alle: auch mehrere hängende Sammlungen laufen gleichzeitig
+assert len(PROTOKOLL) > 0 and gleichzeitig(), (
+    f"Mit vier hängenden Sammlungen ist das Protokoll {PROTOKOLL}; die Sammlungen laufen nacheinander statt gleichzeitig.\n"
+    "Tipp: Warten Sie erst auf die Tasks, wenn alle mit create_task angelegt sind."
+)
 
 # alle: keine Sammlungen
 stelle_ein()
@@ -173,6 +179,7 @@ for _ in range(200):
     erwartet = erwartet_fuer(namen, set(), kaputt)
     assert ergebnis == erwartet and gleichzeitig(), (
         f"Mit KAPUTT = {kaputt} ergibt alle({namen}, 5) {ergebnis!r}, erwartet war {erwartet}; Protokoll: {PROTOKOLL}"
+        + ("\nDas Ergebnis stimmt, aber die Sammlungen laufen nacheinander statt gleichzeitig." if ergebnis == erwartet else "")
     )
 
 # Einige zufällige Läufe mit hängenden Sammlungen

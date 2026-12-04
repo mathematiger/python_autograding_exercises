@@ -48,8 +48,10 @@ auf sie wartet, lässt sie gleichzeitig laufen:
     tasks = [asyncio.create_task(warte(name)) for name in namen]
     ergebnisse = [await task for task in tasks]
 
-Würde man stattdessen in der Schleife await warte(name) schreiben,
-liefen sie wieder nacheinander wie in Aufgabe 5_039.
+(await darf auch in einer Comprehension stehen, wenn diese in einer
+async-Funktion steht.) Würde man stattdessen in der Schleife
+await warte(name) schreiben, liefen sie wieder nacheinander wie in
+Aufgabe 5_039.
 
 Eine Task kann man abbrechen: task.cancel() wirft beim nächsten await in
 der Koroutine einen asyncio.CancelledError. Er läuft wie jede Ausnahme

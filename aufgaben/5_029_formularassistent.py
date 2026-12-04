@@ -60,8 +60,10 @@ Rückgabewert.
     except StopIteration as ende:
         ende.value            →  42
 
-Mit yield from teilgenerator gibt ein Generator die Arbeit an einen
-anderen ab: Bis der Teilgenerator endet, kommt alles, was er liefert,
+Mit yield from haben Sie in Aufgabe 4_083 Werte eines Teilgenerators
+weitergereicht; dort reichte es, es wie eine for-Schleife mit yield zu
+lesen. Mit send und return leistet es mehr: Ein Generator gibt mit yield
+from teilgenerator die Arbeit an einen anderen ab: Bis der Teilgenerator endet, kommt alles, was er liefert,
 direkt beim Aufrufer an, und alles, was der Aufrufer mit send schickt
 (oder mit throw hineinwirft, Aufgaben 5_027 und 5_028), geht direkt an
 den Teilgenerator. Der Ausdruck yield from … hat am Ende den

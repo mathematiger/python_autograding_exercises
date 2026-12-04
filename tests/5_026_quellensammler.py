@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_026_quellensammler.py - nicht von Hand ändern.
 # vorlage-hash: f04c6b4cfb13b6d4
-# text-hash: 654a4e2b673205bd
+# text-hash: c05769d3fed06f6b
 # thema: fehler
 # inhalt: contextlib.ExitStack
 
@@ -156,8 +156,12 @@ for runde in range(300):
 # Obere Grenze: 200 Quellen mit zusammen 100 000 Werten
 daten = [(f"Q{nummer}", [zufall.randint(0, 10**6) for _ in range(500)]) for nummer in range(200)]
 ergebnis, fehler, protokoll = lauf(daten)
-assert ergebnis == erwartetes_ergebnis(daten) and protokoll == erwartetes_protokoll(daten), (
-    f"sammle mit 200 Quellen zu je 500 Werten: erwartet 100000 sortierte Werte und {len(erwartetes_protokoll(daten))} "
+erwartet_protokoll = erwartetes_protokoll(daten)
+abweichung = next((stelle for stelle, (soll, ist) in enumerate(zip(erwartet_protokoll, protokoll)) if soll != ist), None)
+assert ergebnis == erwartetes_ergebnis(daten) and protokoll == erwartet_protokoll, (
+    f"sammle mit 200 Quellen zu je 500 Werten: erwartet 100000 sortierte Werte und {len(erwartet_protokoll)} "
     f"Protokolleinträge, bekommen {'kein Ergebnis' if ergebnis is None else f'{len(ergebnis)} Werte'}"
     + (f" (Ausnahme {fehler!r})" if fehler else "") + f" und {len(protokoll)} Protokolleinträge."
+    + ("" if abweichung is None else f"\nErster abweichender Protokolleintrag an Stelle {abweichung}: "
+       f"erwartet {erwartet_protokoll[abweichung]!r}, bekommen {protokoll[abweichung]!r}.")
 )

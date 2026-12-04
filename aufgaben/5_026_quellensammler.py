@@ -32,8 +32,8 @@ Vervollständigen Sie die Funktion `sammle(quellen, protokoll)`:
 
 Grenzen: 0 ≤ len(quellen) ≤ 200, jede Quelle ist eine Datenquelle. Eine
 Quelle liefert 0 bis 1000 ganze Zahlen von 0 bis 10**6, zusammen
-höchstens 100 000. Jede Quelle darf nicht erreichbar sein (werte ist
-dann None).
+höchstens 100 000. Jede Quelle kann unerreichbar sein (werte ist dann
+None).
 
 Hintergrund: Wie with die Methoden __enter__ und __exit__ eines
 Kontextmanagers aufruft, steht in Aufgabe 5_025. Mit with öffnet man

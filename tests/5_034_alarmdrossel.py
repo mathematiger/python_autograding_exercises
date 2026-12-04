@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_034_alarmdrossel.py - nicht von Hand ändern.
 # vorlage-hash: 2b315ffb4203a294
-# text-hash: b0d08f5ddb13f086
+# text-hash: 19935a2b1300a4ff
 # thema: funktionen
 # inhalt: Methoden-Dekorator, Zustand je Objekt
 
@@ -83,6 +83,12 @@ def baue_unhashbar():
 Kanal = baue_klasse()
 Messpunkt = baue_unhashbar()
 
+# Eine Klasse mit @drosseln(...) über den Methoden lässt sich anlegen
+assert not isinstance(Kanal, str), (
+    f"Die Testklasse mit @drosseln(2) über einer Methode lässt sich nicht anlegen: {Kanal}\n"
+    "Tipp: drosseln(maximal) gibt einen Dekorator zurück, und der Dekorator gibt die Hülle zurück."
+)
+
 # Die Methode läuft und gibt ihr Ergebnis zurück
 web = Kanal("web01")
 ergebnis = wert_von(lambda: web.sms("CPU 98 %"))
@@ -112,8 +118,8 @@ assert ergebnis == [1, 2, None], (
 )
 
 # Jede Methode hat eigene Zähler und ihr eigenes maximal
-kanal = Kanal("mail")
-ergebnis = [wert_von(lambda: kanal.sms("a")), wert_von(lambda: kanal.anruf(4711)), wert_von(lambda: kanal.anruf(4711)), wert_von(lambda: kanal.sms("b"))]
+mail = Kanal("mail")
+ergebnis = [wert_von(lambda: mail.sms("a")), wert_von(lambda: mail.anruf(4711)), wert_von(lambda: mail.anruf(4711)), wert_von(lambda: mail.sms("b"))]
 assert ergebnis == [1, "verbunden", None, 3], (
     f"sms, anruf, anruf, sms ergeben {ergebnis!r}, erwartet war [1, 'verbunden', None, 3] (anruf darf einmal, sms zweimal).\n"
     "Tipp: Führen Sie die Zähler je Methode, etwa unter methode.__name__."

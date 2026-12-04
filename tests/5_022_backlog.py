@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_022_backlog.py - nicht von Hand ändern.
 # vorlage-hash: ef075abd9f1cbb32
-# text-hash: 21e460892cf3fe96
+# text-hash: 5a123ff686e18580
 # thema: datenstrukturen
 # inhalt: Eigenes Mapping mit MutableMapping
 
@@ -99,13 +99,21 @@ for wert in [4, -1, 100, "5", None]:
         f"Inhalt danach {inhalt(p)!r}.\nTipp: Prüfen Sie zuerst, ob wert eine ganze Zahl aus SKALA ist."
     )
 
-# True, False und 3.0 sind keine gültigen Schätzungen, obwohl sie wie 1, 0 und 3 vergleichen
+# 3.0 ist keine gültige Schätzung, obwohl 3.0 == 3 gilt
 p = neu()
-for wert in [True, False, 3.0]:
+ergebnis, fehler = versuche(lambda: p.__setitem__("web-1", 3.0))
+assert isinstance(fehler, ValueError) and len(inhalt(p)) == 0, (
+    f'p["web-1"] = 3.0 soll einen ValueError auslösen, bekommen {fehler!r}, Inhalt danach {inhalt(p)!r}.\n'
+    "Tipp: 3.0 == 3, also findet 3.0 in SKALA einen Treffer; prüfen Sie zusätzlich mit isinstance(wert, int)."
+)
+
+# True und False sind keine gültigen Schätzungen, obwohl sie wie 1 und 0 vergleichen
+p = neu()
+for wert in [True, False]:
     ergebnis, fehler = versuche(lambda: p.__setitem__("web-1", wert))
     assert isinstance(fehler, ValueError) and len(inhalt(p)) == 0, (
         f'p["web-1"] = {wert!r} soll einen ValueError auslösen, bekommen {fehler!r}, Inhalt danach {inhalt(p)!r}.\n'
-        "Tipp: True == 1 und 3.0 == 3; prüfen Sie den Typ mit isinstance(wert, bool) und isinstance(wert, int)."
+        "Tipp: bool ist eine Unterklasse von int, isinstance(True, int) ist also wahr; schließen Sie bool vorher aus."
     )
 
 # Alle Werte der Skala sind gültig, auch 0

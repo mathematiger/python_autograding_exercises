@@ -94,11 +94,12 @@ assert getattr(abwehr, "abgefangen", "(fehlt)") is ausnahme, (
 # Beim nächsten Block beginnt abgefangen wieder mit None
 abwehr = Abwehr([], PermissionError)
 block(abwehr, PermissionError("Dienst gesperrt"))
-with abwehr as wert:
-    zwischendurch = wert.abgefangen
-assert zwischendurch is None and abwehr.abgefangen is None, (
+with abwehr:
+    zwischendurch = getattr(abwehr, "abgefangen", "(fehlt)")
+assert zwischendurch is None and getattr(abwehr, "abgefangen", "(fehlt)") is None, (
     "Nach einem unterdrückten PermissionError und einem weiteren Block ohne Ausnahme soll abgefangen "
-    f"None sein (schon innerhalb des Blocks); bekommen: im Block {zwischendurch!r}, danach {abwehr.abgefangen!r}.\n"
+    f"None sein (schon innerhalb des Blocks); bekommen: im Block {zwischendurch!r}, "
+    f"danach {getattr(abwehr, 'abgefangen', '(fehlt)')!r}.\n"
     "Tipp: Setzen Sie abgefangen in __enter__ auf None."
 )
 
@@ -155,11 +156,12 @@ for runde in range(40):
         if abfangen:
             erwartet.append((art.__name__, str(ausnahme)))
         erwartet_heraus = None if abfangen else ausnahme
-        assert heraus is erwartet_heraus and bericht == erwartet and abwehr.abgefangen is (ausnahme if abfangen else None), (
+        abgefangen = getattr(abwehr, "abgefangen", "(fehlt)")
+        assert heraus is erwartet_heraus and bericht == erwartet and abgefangen is (ausnahme if abfangen else None), (
             f"Abwehr(bericht, {', '.join(a.__name__ for a in arten)}), dann Blöcke mit {', '.join(verlauf)}:\n"
             f"  beim letzten Block erwartet herauskommend {erwartet_heraus!r}, bekommen {heraus!r}\n"
             f"  bericht erwartet {erwartet}\n  bericht bekommen {bericht}\n"
-            f"  abgefangen erwartet {ausnahme if abfangen else None!r}, bekommen {abwehr.abgefangen!r}"
+            f"  abgefangen erwartet {ausnahme if abfangen else None!r}, bekommen {abgefangen!r}"
         )
 
 # Obere Grenze: 10 Arten und 10 000 Blöcke mit demselben Objekt

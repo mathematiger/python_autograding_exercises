@@ -52,7 +52,8 @@ normalisieren den Schlüssel nicht:
     d                         →  {'A': 1, 'b': 2}
 
 Die abstrakte Basisklasse collections.abc.MutableMapping ist der saubere
-Weg. Sie verlangt genau fünf Methoden, __getitem__, __setitem__,
+Weg (abstrakte Basisklassen: Aufgabe 4_011; dieselbe Idee mit Sequence:
+Aufgabe 5_021, dort auch, warum bool als int zählt). Sie verlangt genau fünf Methoden, __getitem__, __setitem__,
 __delitem__, __iter__ und __len__, und baut alle anderen daraus in Python:
 get, __contains__, keys, items, values, __eq__, pop, popitem, clear, update
 und setdefault. Weil diese Mixin-Methoden immer über Ihre fünf Methoden

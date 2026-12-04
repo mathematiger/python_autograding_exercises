@@ -15,7 +15,8 @@ Aufbau der Formatangabe spec: `[breite][.stellen]einheit` oder leer.
   Einheit gewählt, deren Faktor höchstens so groß ist wie die Byte-Zahl
   (unter 1000 Byte also B).
 - stellen (ganze Zahl) ist die Zahl der Nachkommastellen. Fehlt sie, gilt 0
-  für B und 1 für alle anderen Einheiten.
+  für B und 1 für alle anderen Einheiten; bei auto zählt die gewählte
+  Einheit (Datenmenge(42) mit auto ergibt "42 B").
 - Die Zahl ist format(self.byte / faktor, f".{stellen}f"), dahinter ein
   Leerzeichen und die Einheit, z. B. "1.5 MB".
 - breite (ganze Zahl) richtet den ganzen Text samt Einheit rechtsbündig auf
@@ -39,7 +40,8 @@ ungültig). Ungültig ist auch alles andere, etwa ">10MB", "MB10", "1.2.3MB",
 ".MB", "M B" oder "x". Bei auto hängt die Einheit von der ungerundeten
 Byte-Zahl ab: 999 999 Byte werden zu "1000.0 kB".
 
-Hintergrund: f"{wert:spec}" und format(wert, spec) rufen beide
+Hintergrund: Formatangaben wie ".2f" und ">6" kennen Sie aus Aufgabe 4_066.
+f"{wert:spec}" und format(wert, spec) rufen beide
 `type(wert).__format__(wert, spec)` auf, und spec ist einfach der Text hinter
 dem Doppelpunkt. f"{wert}" ohne Doppelpunkt ruft `__format__` mit dem leeren
 Text auf. Was der Text bedeutet, legt jede Klasse selbst fest: Für Zahlen
