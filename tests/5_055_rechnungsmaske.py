@@ -261,7 +261,7 @@ for _ in range(300):
     ergebnis, fehler = wert_von(rechnungssumme, positionen, prozent)
     assert ergebnis == summe_von_hand(positionen, prozent), meldung_summe(positionen, prozent, ergebnis, fehler)
 
-# Obere Grenze: 10 000 Positionen mit je 0,10 €
+# Obere Grenze: 10 000 Positionen, darunter eine sehr große
 positionen = [(1, Decimal("0.10"))] * 9999 + [(1000, Decimal("1000000"))]
 ergebnis, fehler = wert_von(rechnungssumme, positionen, 19)
 assert ergebnis == summe_von_hand(positionen, 19), (

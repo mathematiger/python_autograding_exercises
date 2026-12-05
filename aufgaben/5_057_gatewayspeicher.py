@@ -61,11 +61,13 @@ braucht dagegen Speicher für alle Werte, und wer min(werte) und danach
 max(werte) aufruft, bekommt beim zweiten Mal gar nichts mehr, weil der
 Generator schon verbraucht ist (Aufgabe 3_021).
 
-Zum Bündeln hilft itertools.islice (Aufgabe 4_040): Holt man sich
+Blöcke kennen Sie schon aus bloecke in Aufgabe 4_038, dort aus einer
+Datei. Zum Bündeln hilft itertools.islice (Aufgabe 4_040): Holt man sich
 vorher mit it = iter(werte) einen Iterator, liefert list(islice(it, n))
 die nächsten n Werte, und zwar bei jedem Aufruf die nächsten; eine
 leere Liste heißt, dass der Strom zu Ende ist. (Ab Python 3.12 gibt es
-dafür itertools.batched.) Zum Gruppieren nach der Minute passt
+dafür itertools.batched; es liefert aber Tupel statt Listen.) Zum
+Gruppieren nach der Minute passt
 itertools.groupby (Aufgabe 4_044): Weil die Messungen nach der Zeit
 sortiert sind, liegen alle einer Minute hintereinander, und groupby
 liefert jede Gruppe als Iterator, ohne sie zu sammeln. Vorsicht bei

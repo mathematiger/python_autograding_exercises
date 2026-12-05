@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_057_gatewayspeicher.py - nicht von Hand ändern.
 # vorlage-hash: 7c668715e96b28a7
-# text-hash: 5372b830fb75cf61
+# text-hash: 9028806acd138e6b
 # thema: kontrollfluss
 # inhalt: Generator-Pipelines und Speicher
 
@@ -263,6 +263,6 @@ def pipeline():
 ergebnis, fehler, spitze = speicherspitze(pipeline)
 assert ergebnis == (67, 3334) and spitze < GRENZE, (
     f"Die Pipeline über 100000 Messungen ergibt {ergebnis!r} (Blöcke, Minuten) und belegt in der Spitze {spitze} "
-    f"Byte; erwartet war (67, 3334) mit weniger als {GRENZE} Byte.\nTipp: minutenmittel darf die Messungen nicht "
-    "sammeln, auch nicht je Minute in einem Dictionary aller Minuten." + absturz(fehler)
+    f"Byte; erwartet war (67, 3334) mit weniger als {GRENZE} Byte.\nTipp: Weder bloecke noch minutenmittel "
+    "darf die Messungen sammeln, auch nicht je Minute in einem Dictionary aller Minuten." + absturz(fehler)
 )

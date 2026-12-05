@@ -239,7 +239,9 @@ for _ in range(2000):
         erwartet[nummer][name] = wert
     bekommen = [{feld: getattr(ap, feld) for feld in grenzen} for ap in geraete]
     if (fehler is None) != gueltig or (fehler is not None and not isinstance(fehler, ValueError)) or bekommen != erwartet:
-        fehlerfall = (schritte, gueltig, beschreibe(fehler), erwartet[nummer], bekommen[nummer])
+        # Gemeldet wird der erste Accesspoint, dessen Werte abweichen (bei Werten im Deskriptor nicht der zuletzt geänderte).
+        abweichend = next((stelle for stelle in range(4) if bekommen[stelle] != erwartet[stelle]), nummer)
+        fehlerfall = (schritte, gueltig, beschreibe(fehler), f"ap{abweichend}: {erwartet[abweichend]}", f"ap{abweichend}: {bekommen[abweichend]}")
         break
 assert fehlerfall is None, (
     f"Nach den letzten Zuweisungen {'; '.join(fehlerfall[0])} (ap0 bis ap3 sind vier Accesspoints):\n"

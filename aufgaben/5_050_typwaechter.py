@@ -107,8 +107,10 @@ aber fast immer ein Versehen, darum schließt passt das aus. Ähnlich
 unterscheidet functools.singledispatch aus Aufgabe 5_032 nach dem Typ,
 nur wählt es eine Fassung aus, statt abzulehnen; ohne eigene Fassung
 für bool landet True dort allerdings bei der Fassung für int. Bibliotheken wie
-pydantic oder typeguard prüfen auf diese Art auch verschachtelte
-Annotationen wie list[float]; hier bleiben Sie bei einfachen Klassen.
+typeguard prüfen auf diese Art auch verschachtelte Annotationen wie
+list[float] (pydantic wandelt dagegen standardmäßig um, aus "0.1" wird
+0.1, und lehnt nur im strikten Modus ab); hier bleiben Sie bei
+einfachen Klassen.
 """
 
 import functools

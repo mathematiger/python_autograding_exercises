@@ -68,7 +68,7 @@ assert ergebnis == (7, 0), f"lies_kopf für Version 7 ohne Datensätze ergibt {e
 ergebnis, fehler = wert_von(lies_kopf, datei([(1, 1, 1)] * 2, version=258))
 assert ergebnis == (258, 2), (
     f"lies_kopf für Version 258 (Bytes 02 01) mit 2 Datensätzen ergibt {ergebnis!r} ({ausnahme(fehler)}), erwartet war "
-    "(258, 2).\nTipp: Das Format beginnt mit \"<\" (Little-Endian); \">\" liest 02 00 als 512."
+    "(258, 2).\nTipp: Das Format beginnt mit \"<\" (Little-Endian); \">\" (Big-Endian) ergäbe hier (513, 512)."
 )
 
 # lies_kopf: die größten Werte im Kopf (2 Bytes ohne Vorzeichen)

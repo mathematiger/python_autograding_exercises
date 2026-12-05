@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_061_wartungstour.py - nicht von Hand ändern.
 # vorlage-hash: 42acc41ec729c1b8
-# text-hash: b66c1f86dbeccbdf
+# text-hash: 9fc785d530e2c8a1
 # thema: algorithmen
 # inhalt: Bitmasken-DP, beste Reihenfolge
 
@@ -203,11 +203,11 @@ assert ergebnis == 0, (
 )
 
 # kuerzeste_tour: Fahrzeiten 0 (Kunden im selben Gebäude) zählen wie jede andere Dauer
-null = [[0, 0, 5], [5, 0, 0], [0, 5, 0]]
+null = [[0, 0, 0, 9], [9, 0, 9, 0], [9, 0, 0, 9], [0, 9, 9, 0]]
 ergebnis, fehler = rufe(lambda: kuerzeste_tour(null))
 assert ergebnis == 0, (
-    f"kuerzeste_tour({null}) ergibt {ergebnis!r}, erwartet war 0 (0 → 1 → 2 → 0, jede Fahrt 0 Minuten)."
-    + ("\nTipp: Eine Dauer von 0 ist ein gültiger Wert; prüfen Sie mit is None statt mit if not." if ergebnis == 15 else "")
+    f"kuerzeste_tour({null}) ergibt {ergebnis!r}, erwartet war 0 (0 → 2 → 1 → 3 → 0, jede Fahrt 0 Minuten)."
+    + ("\nTipp: Eine Dauer von 0 ist ein gültiger Wert; prüfen Sie mit is None statt mit if not." if ergebnis not in (0, None) else "")
     + absturz(fehler)
 )
 

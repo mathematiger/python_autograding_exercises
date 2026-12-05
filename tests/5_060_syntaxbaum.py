@@ -188,8 +188,9 @@ _, schritte_klein = zaehle_schritte(viele_knoten, 1001)
 ergebnis, schritte_gross = zaehle_schritte(viele_knoten, 4001)
 assert ergebnis == (12, 4001, 4001, True) and schritte_gross <= 5 * schritte_klein + 100, (
     f"Für 1001 Knoten brauchen die vier Funktionen {schritte_klein} Schritte, für 4001 {schritte_gross} und ergeben "
-    f"{ergebnis!r}; erwartet war (12, 4001, 4001, True) und etwa das Vierfache an Schritten (O(n)).\nTipp: Bauen Sie "
-    "keine Listen mit + zusammen und suchen Sie nicht mit in in Listen."
+    f"{ergebnis!r}; erwartet war (12, 4001, 4001, True) und etwa das Vierfache an Schritten (O(n)).\nTipp: Legen Sie "
+    "jeden Knoten nur einmal auf den Stapel. (Listen mit + zusammenbauen oder mit in in Listen suchen zählt hier als ein "
+    "Schritt, kostet aber O(n) und fällt erst an der oberen Grenze auf.)"
 )
 
 # Obere Grenze: eine Kette mit 200000 Ebenen

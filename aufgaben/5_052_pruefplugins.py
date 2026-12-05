@@ -57,7 +57,8 @@ Hintergrund: Ein Modul ist in Python ein ganz gewöhnliches Objekt. Die
 Anweisung `import math` (Aufgabe 3_045) tut zwei Dinge: Sie holt das
 Modulobjekt und bindet es an den Namen math. Seine Funktionen und
 Konstanten sind Attribute, darum gehen getattr, hasattr und
-setattr wie bei jedem anderen Objekt, und man kann Module in Listen und
+setattr (Aufgabe 4_030) wie bei jedem anderen Objekt, ob etwas
+aufrufbar ist, sagt callable (Aufgabe 5_013), und man kann Module in Listen und
 Dictionaries ablegen oder einer Funktion übergeben:
 
     import math

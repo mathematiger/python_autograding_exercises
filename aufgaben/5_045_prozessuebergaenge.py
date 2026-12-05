@@ -55,7 +55,7 @@ eigenes Attribut geschrieben; gemeinsam benutzt wurde nichts. Hier
 schreiben alle Threads in dasselbe Dictionary, und das geht schief.
 Python kann einen Thread zwischen zwei beliebigen Schritten anhalten
 und einen anderen weiterlaufen lassen, bei jedem Warten auf das Netz,
-eine Datei oder wie hier bei pruefe_schritt sogar sicher. So geht ein
+eine Datei oder wie hier bei pruefe_schritt fast sicher. So geht ein
 Übergang verloren:
 
     Thread A: bisher = zaehler.get(paar, 0)     # liest 3
@@ -98,7 +98,11 @@ auf, die sie ebenfalls nimmt, hängt das Programm. Dafür gibt es
 threading.RLock. Gesperrt wird so kurz wie möglich, aber so lange wie
 nötig: Lesen und Schreiben müssen im selben Abschnitt stehen, sonst
 hilft die Sperre nichts. Auch das Lesen für stand() gehört darunter,
-damit niemand eine halb fertige Kopie sieht.
+damit niemand eine halb fertige Kopie sieht. In dieser Aufgabe steht
+auch pruefe_schritt unter der Sperre, damit zaehle genau wie
+AlterZaehler arbeitet und die Sperre auch beim ValueError frei wird;
+in echtem Code zöge man eine langsame Prüfung, die nichts Gemeinsames
+liest, vor die Sperre.
 """
 
 import threading

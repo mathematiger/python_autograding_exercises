@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_044_planungspoker.py - nicht von Hand ändern.
 # vorlage-hash: bf21c4e72122dd33
-# text-hash: 45898586d06043db
+# text-hash: 662612aecd11641e
 # thema: nebenlaeufigkeit
 # inhalt: threading: start, join, Ergebnisse
 
@@ -93,8 +93,8 @@ assert isinstance(ergebnis, dict) and list(ergebnis) == VIER, (
 )
 
 # runde: alle Personen werden gleichzeitig gefragt
-assert gleichzeitig(), (
-    f"Das Protokoll ist {PROTOKOLL}; alle sollten gefragt werden, bevor die erste Antwort kommt.\n"
+assert len(PROTOKOLL) == 8 and gleichzeitig(), (
+    f"Das Protokoll ist {PROTOKOLL}; alle vier sollten gefragt werden, bevor die erste Antwort kommt.\n"
     "Tipp: Erst alle Threads mit start() starten, dann in einer zweiten Schleife join()."
 )
 

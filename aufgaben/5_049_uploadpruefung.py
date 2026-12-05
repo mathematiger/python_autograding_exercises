@@ -34,7 +34,8 @@ inspect.signature:
 - `pruefe_upload(regeln, angaben)` ruft jede Regel der Liste regeln
   einmal mit ihrer Auswahl als benannten Argumenten auf und gibt die
   Liste der Namen der Regeln zurück, die False geliefert haben, in der
-  Reihenfolge von regeln.
+  Reihenfolge von regeln. Fehlt eine Pflichtangabe, derselbe ValueError
+  wie bei auswahl.
 
     ANGABEN = {"dateiname": "bericht.pdf", "groesse": 2_400_000,
                "inhalt": b"%PDF-1.7 ...", "benutzer": "lena"}

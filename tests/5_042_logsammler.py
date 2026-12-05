@@ -194,8 +194,13 @@ quellen = {"web1": [f"INFO {stelle}" for stelle in range(30)]}
 ergebnis = ausfuehren(sammle, quellen, 3, 10)
 helfer = {id(task) for task, _ in BEARBEITET}
 assert ergebnis == {"INFO": 30} and len(helfer) == 3, (
-    f"sammle mit 30 Zeilen und 3 Verbrauchern ergibt {ergebnis!r}; ausgewertet haben {len(helfer)} verschiedene "
-    "Tasks, erwartet waren 3.\nTipp: Starten Sie verbraucherzahl Verbraucher mit asyncio.create_task."
+    f"sammle mit 30 Zeilen und 3 Verbrauchern ergibt {ergebnis!r} (erwartet war {{'INFO': 30}}); ausgewertet haben "
+    f"{len(helfer)} verschiedene Tasks, erwartet waren 3.\nTipp: "
+    + (
+        "Starten Sie verbraucherzahl Verbraucher mit asyncio.create_task."
+        if len(helfer) != 3
+        else "Jeder Verbraucher braucht sein eigenes None als Endmarke, sonst wartet einer für immer."
+    )
 )
 
 # sammle: keine Server

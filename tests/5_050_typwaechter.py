@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_050_typwaechter.py - nicht von Hand ändern.
 # vorlage-hash: c9c35dc4f4dbfbcf
-# text-hash: 328a13e8a5f226ac
+# text-hash: 9435bb459440603c
 # thema: funktionen
 # inhalt: Argumente nach Annotationen prüfen
 
@@ -177,9 +177,11 @@ assert ergebnis == ("ok", 0.5) and len(AUFRUFE) == 1, (
     "Tipp: Ist parameter.annotation inspect.Parameter.empty, überspringen Sie den Parameter."
 )
 
+import re
+
 # Mehrere falsche Argumente: gemeldet wird das erste in der Reihenfolge der Signatur
 ergebnis = wert_von(lambda: gelernt(name=1, k="drei", gewicht=0.5))
-assert ergebnis[0] == "TypeError" and not fehlende_teile(ergebnis[1], ["k", "int", "str"]) and vergleichbar("name") not in vergleichbar(ergebnis[1]), (
+assert ergebnis[0] == "TypeError" and not fehlende_teile(ergebnis[1], ["k", "int", "str"]) and not re.search(r"\bname\b", str(ergebnis[1])), (
     f"lerne(name=1, k='drei', gewicht=0.5) ergibt {ergebnis}; erwartet war ein TypeError zu k (erwartet int, bekommen str), "
     "nicht zu name, weil k in der Signatur vor name steht.\n"
     "Tipp: Gehen Sie gebunden.arguments durch; es steht in der Reihenfolge der Signatur, nicht der des Aufrufs."

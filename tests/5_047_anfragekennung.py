@@ -147,7 +147,7 @@ assert ergebnis == "Kunde Kaya", f"bearbeite('A1', 'Kaya', 0.01) ergibt {ergebni
 ergebnis, protokoll = frisch(lambda: asyncio.run(bearbeite_alle([("A1", "Kaya", 0.2), ("B2", "Berg", 0.1)])))
 assert ergebnis == ["Kunde Kaya", "Kunde Berg"], (
     f"bearbeite_alle([('A1', 'Kaya', 0.2), ('B2', 'Berg', 0.1)]) ergibt {ergebnis!r}, erwartet war ['Kunde Kaya', 'Kunde Berg'].\n"
-    "Tipp: return list(await asyncio.gather(*koroutinen))."
+    "Tipp: return await asyncio.gather(*koroutinen) (gather liefert schon eine Liste)."
 )
 
 # bearbeite_alle: die Anfragen laufen gleichzeitig

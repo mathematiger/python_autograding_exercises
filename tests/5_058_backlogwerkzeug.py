@@ -5,6 +5,7 @@
 # inhalt: Kosten eingebauter Operationen
 
 import ast
+import collections
 import inspect
 
 
@@ -62,6 +63,11 @@ def ist_erweiterte_zuweisung(knoten):
     return not (isinstance(knoten.value, ast.Constant) and isinstance(knoten.value.value, (int, float)))
 
 
+def als_liste(wert):
+    """Macht aus einer deque eine Liste, damit die Inhaltstests nur den Inhalt prüfen (die Form prüft ein eigener Test)."""
+    return list(wert) if isinstance(wert, collections.deque) else wert
+
+
 def kennungen(anzahl, praefix="A"):
     """Erzeugt anzahl verschiedene Kennungen."""
     return [f"{praefix}-{nummer}" for nummer in range(anzahl)]
@@ -96,6 +102,7 @@ assert ergebnis == backlog[1000:] and erledigt.lesezugriffe <= 2 * 1000, (
     "erledigt; erwartet waren höchstens 2000. x in erledigt geht bei jeder Kennung die ganze Liste durch: "
     "O(n · m).\nTipp: Machen Sie aus erledigt einmal vorab eine Menge." + absturz(fehler)
 )
+erledigt_zu_oft_gelesen = erledigt.lesezugriffe > 2 * 1000
 
 # offene_aufgaben: auch backlog wird nur einmal durchlaufen
 backlog = Zaehlliste(kennungen(3000))
@@ -107,7 +114,7 @@ assert ergebnis is not None and len(ergebnis) == 2999 and backlog.lesezugriffe <
 
 # einplanen: das Beispiel
 eingaenge = [("A-1", False), ("A-2", True), ("A-3", False), ("A-4", True)]
-ergebnis, fehler = rufe(lambda: einplanen(eingaenge))
+ergebnis, fehler = rufe(lambda: als_liste(einplanen(eingaenge)))
 assert ergebnis == ["A-4", "A-2", "A-1", "A-3"], (
     f"einplanen({eingaenge}) ergibt {ergebnis!r}, erwartet war ['A-4', 'A-2', 'A-1', 'A-3']: A-4 kam als letzte "
     "dringende Aufgabe und steht ganz vorn." + absturz(fehler)
@@ -121,14 +128,14 @@ assert type(ergebnis) is list and ergebnis == ["B-1", "B-2"], (
 )
 
 # einplanen: nur normale oder nur dringende Aufgaben
-ergebnis, fehler = rufe(lambda: (einplanen([("C-1", False), ("C-2", False)]), einplanen([("C-1", True), ("C-2", True), ("C-3", True)])))
+ergebnis, fehler = rufe(lambda: (als_liste(einplanen([("C-1", False), ("C-2", False)])), als_liste(einplanen([("C-1", True), ("C-2", True), ("C-3", True)]))))
 assert ergebnis == (["C-1", "C-2"], ["C-3", "C-2", "C-1"]), (
     f"einplanen nur mit normalen und nur mit dringenden Aufgaben ergibt {ergebnis!r}, erwartet war "
     "(['C-1', 'C-2'], ['C-3', 'C-2', 'C-1'])." + absturz(fehler)
 )
 
 # einplanen: keine Eingänge
-ergebnis, fehler = rufe(lambda: einplanen([]))
+ergebnis, fehler = rufe(lambda: als_liste(einplanen([])))
 assert ergebnis == [], f"einplanen([]) ergibt {ergebnis!r}, erwartet war []." + absturz(fehler)
 
 # einplanen: mit deque statt insert
@@ -178,7 +185,7 @@ for _ in range(100):
     erledigt = [zufall.choice(alle + ["X-1"]) for _ in range(zufall.randint(0, 20))] if alle else []
     eingaenge = [(kennung, zufall.random() < 0.4) for kennung in backlog]
     aufgaben = [(kennung, zufall.choice(["Login", "Export", "Suche", "PDF-Druck"]), zufall.randint(0, 100)) for kennung in backlog]
-    ergebnis, fehler = rufe(lambda: (offene_aufgaben(backlog, erledigt), einplanen(eingaenge), bericht(aufgaben)))
+    ergebnis, fehler = rufe(lambda: (offene_aufgaben(backlog, erledigt), als_liste(einplanen(eingaenge)), bericht(aufgaben)))
     erwartet = (vergleich_offen(backlog, erledigt), vergleich_plan(eingaenge), vergleich_bericht(aufgaben))
     assert ergebnis == erwartet, (
         f"Mit backlog {backlog}, erledigt {erledigt} und eingaenge {eingaenge} ergeben die drei Funktionen\n"
@@ -188,7 +195,7 @@ for _ in range(100):
 # Laufzeit: einplanen braucht O(n) Schritte
 _, schritte_klein = zaehle_schritte(einplanen, [(kennung, True) for kennung in kennungen(1000)])
 ergebnis, schritte_gross = zaehle_schritte(einplanen, [(kennung, True) for kennung in kennungen(4000)])
-assert ergebnis == kennungen(4000)[::-1] and schritte_gross <= 5 * schritte_klein + 50, (
+assert als_liste(ergebnis) == kennungen(4000)[::-1] and schritte_gross <= 5 * schritte_klein + 50, (
     f"einplanen braucht für 1000 Aufgaben {schritte_klein} Schritte, für 4000 {schritte_gross}; bei O(n) wäre es etwa "
     "das Vierfache."
 )
@@ -196,7 +203,11 @@ assert ergebnis == kennungen(4000)[::-1] and schritte_gross <= 5 * schritte_klei
 # Obere Grenze: 200000 Kennungen in offene_aufgaben
 backlog = kennungen(200_000)
 erledigt = kennungen(200_000)[::2]
-ergebnis, fehler = rufe(lambda: offene_aufgaben(backlog, erledigt))
+if erledigt_zu_oft_gelesen:
+    # Mit x in liste dauerte der Aufruf Minuten und bräche die Prüfung ab; der Zähltest oben meldet die Ursache.
+    ergebnis, fehler = "(nicht ausgeführt, siehe den Test zu erledigt)", None
+else:
+    ergebnis, fehler = rufe(lambda: offene_aufgaben(backlog, erledigt))
 assert ergebnis == backlog[1::2], f"offene_aufgaben mit 200000 Kennungen ergibt {str(ergebnis)[:80]}…, erwartet waren die 100000 ungeraden." + absturz(fehler)
 
 # Obere Grenze: ein Bericht mit 200000 Zeilen
@@ -211,7 +222,7 @@ if benutzt_insert:
     # dann gilt der Test ohne Aufruf als nicht bestanden.
     ergebnis, fehler = "(nicht ausgeführt)", None
 else:
-    ergebnis, fehler = rufe(lambda: einplanen(eingaenge))
+    ergebnis, fehler = rufe(lambda: als_liste(einplanen(eingaenge)))
 assert ergebnis == kennungen(200_000)[::-1], (
     (
         "einplanen wurde mit 200000 dringenden Aufgaben nicht ausgeführt, weil es insert aufruft "

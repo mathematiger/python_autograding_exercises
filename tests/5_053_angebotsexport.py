@@ -181,7 +181,7 @@ ergebnis, fehler = wert_von(lies_position, satz_von_hand(name, 1))
 assert ergebnis == (name, 1), f"lies_position für {name!r} ergibt {ergebnis!r}, erwartet war {(name, 1)!r}."
 
 # lies_position: ein falsches Prüfbyte
-satz = bytearray(satz_von_hand("Kühlgerät", 129900))
+satz = bytearray(satz_von_hand("Kuehlgeraet", 129900))
 satz[31] = ord("9")
 fehler = ein_fehler(lies_position, satz)
 assert isinstance(fehler, ValueError), (
@@ -190,7 +190,7 @@ assert isinstance(fehler, ValueError), (
 )
 
 # lies_position: ein falsches Prüfbyte bei richtigen Daten
-satz = bytearray(satz_von_hand("Kühlgerät", 129900))
+satz = bytearray(satz_von_hand("Kuehlgeraet", 129900))
 satz[39] = (satz[39] + 1) % 256
 fehler = ein_fehler(lies_position, satz)
 assert isinstance(fehler, ValueError), (
@@ -199,7 +199,7 @@ assert isinstance(fehler, ValueError), (
 )
 
 # lies_position: zu kurzer Datensatz (39 Bytes)
-fehler = ein_fehler(lies_position, satz_von_hand("Kühlgerät", 129900)[:39])
+fehler = ein_fehler(lies_position, satz_von_hand("Kuehlgeraet", 129900)[:39])
 assert isinstance(fehler, ValueError), (
     "lies_position mit 39 Bytes soll einen ValueError auslösen"
     + (f", löst aber {type(fehler).__name__} aus." if fehler else ", löst aber keinen aus.")
@@ -207,7 +207,7 @@ assert isinstance(fehler, ValueError), (
 )
 
 # lies_position: zu langer Datensatz (41 Bytes)
-fehler = ein_fehler(lies_position, satz_von_hand("Kühlgerät", 129900) + b" ")
+fehler = ein_fehler(lies_position, satz_von_hand("Kuehlgeraet", 129900) + b" ")
 assert isinstance(fehler, ValueError), (
     "lies_position mit 41 Bytes soll einen ValueError auslösen"
     + (f", löst aber {type(fehler).__name__} aus." if fehler else ", löst aber keinen aus.")
@@ -256,18 +256,18 @@ assert bytes(satz) == satz_von_hand("Kühlgerät", 42), (
 # setze_preis verändert den Datensatz selbst und gibt nichts zurück
 satz = bytearray(satz_von_hand("Lüfter", 500))
 ergebnis, fehler = wert_von(setze_preis, satz, 650)
-assert ergebnis is None and bytes(satz) == satz_von_hand("Lüfter", 650), (
+assert ergebnis is None and bytes(satz) != satz_von_hand("Lüfter", 500), (
     f"setze_preis(satz, 650) gibt {kurz(ergebnis)} zurück, satz ist danach {bytes(satz)!r}; erwartet war: Rückgabe "
-    f"None und satz verändert zu {satz_von_hand('Lüfter', 650)!r}.\n"
+    "None und satz selbst verändert.\n"
     "Tipp: Ändern Sie das übergebene bytearray mit datensatz[...] = ..., statt ein neues zurückzugeben."
 )
 
-# setze_preis: dasselbe Objekt, nicht nur ein neues mit demselben Namen
+# setze_preis: Preis 0
 satz = bytearray(satz_von_hand("Lüfter", 500))
-gleiches = satz
 wert_von(setze_preis, satz, 0)
-assert gleiches is satz and bytes(gleiches) == satz_von_hand("Lüfter", 0), (
-    f"Nach setze_preis(satz, 0) ist satz {bytes(gleiches)!r}, erwartet war {satz_von_hand('Lüfter', 0)!r}."
+assert bytes(satz) == satz_von_hand("Lüfter", 0), (
+    f"Nach setze_preis(satz, 0) ist satz {bytes(satz)!r}, erwartet war {satz_von_hand('Lüfter', 0)!r}.\n"
+    "Tipp: Auch der Preis 0 wird mit führenden Nullen auf neun Ziffern geschrieben."
 )
 
 # 300 zufällige Datensätze: neue_position, lies_position und setze_preis

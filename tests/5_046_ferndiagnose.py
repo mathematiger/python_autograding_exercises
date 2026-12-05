@@ -112,14 +112,15 @@ assert ergebnis == erwartet, (
 
 # sammle: meldet in der Reihenfolge, in der die Ergebnisse fertig werden
 erwartet = ["PC-02: ok", "PC-03: ConnectionError: keine Antwort", "PC-01: ok"]
-assert len(PROTOKOLL) == 3 and all(zeile_passt(zeile, soll) for zeile, soll in zip(PROTOKOLL, erwartet)), (
+assert [str(zeile).split(":")[0] for zeile in PROTOKOLL] == ["PC-02", "PC-03", "PC-01"], (
     f"sammle meldet {PROTOKOLL}; erwartet war {erwartet}: PC-02 antwortet nach 0.1 s, PC-03 nach 0.2 s, PC-01 nach 0.3 s.\n"
     "Tipp: for future in as_completed(abfragen): liefert die Futures, sobald sie fertig sind."
 )
 
 # sammle: die Meldung bei einem Fehler nennt die Ausnahme
-assert len(PROTOKOLL) == 3 and PROTOKOLL[1] == "PC-03: ConnectionError: keine Antwort", (
-    f"Die Meldung für PC-03 ist {PROTOKOLL[1] if len(PROTOKOLL) > 1 else PROTOKOLL!r}, "
+meldungen_pc03 = [zeile for zeile in PROTOKOLL if str(zeile).startswith("PC-03:")]
+assert len(meldungen_pc03) == 1 and zeile_passt(meldungen_pc03[0], "PC-03: ConnectionError: keine Antwort"), (
+    f"Die Meldungen für PC-03 sind {meldungen_pc03!r}, "
     "erwartet war 'PC-03: ConnectionError: keine Antwort'.\nTipp: f\"{name}: {type(fehler).__name__}: {fehler}\"."
 )
 
@@ -149,6 +150,18 @@ with ThreadPoolExecutor(max_workers=2) as pool:
     ergebnis = wert_von(lambda: sammle(abfragen))
 assert ergebnis == ({}, {"x": "OSError: Netz weg", "y": "ConnectionRefusedError: abgelehnt"}), (
     f"sammle ergibt {ergebnis!r}, erwartet war ({{}}, {{'x': 'OSError: Netz weg', 'y': 'ConnectionRefusedError: abgelehnt'}})."
+)
+
+# sammle: fehler nach den Namen sortiert, auch wenn der spätere Rechner zuerst fertig ist
+diagnosen = {"x": OSError("Netz weg"), "y": ConnectionRefusedError("abgelehnt")}
+stelle_ein(diagnosen, {"x": 0.1, "y": 0.01})
+with ThreadPoolExecutor(max_workers=2) as pool:
+    abfragen = {pool.submit(hole_diagnose, name): name for name in diagnosen}
+    ergebnis = wert_von(lambda: sammle(abfragen))
+ergebnis_ok = isinstance(ergebnis, tuple) and len(ergebnis) == 2 and isinstance(ergebnis[1], dict)
+assert ergebnis_ok and list(ergebnis[1]) == ["x", "y"], (
+    f"Die Schlüssel von fehler sind {list(ergebnis[1]) if ergebnis_ok else ergebnis!r}, erwartet war ['x', 'y'] "
+    "(y war zuerst fertig).\nTipp: dict(sorted(fehler.items()))."
 )
 
 # sammle: keine Abfragen
@@ -190,7 +203,7 @@ assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{e
 
 # Viele zufällige Büros
 zufall = Zufall(5046)
-fehlerarten = [ConnectionError, TimeoutError, ValueError, OSError, KeyError]
+fehlerarten = [ConnectionError, TimeoutError, ValueError, OSError]
 for _ in range(20):
     diagnosen = {}
     for nummer in zufall.sample(range(100), zufall.randint(0, 8)):

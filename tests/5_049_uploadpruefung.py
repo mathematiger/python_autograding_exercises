@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_049_uploadpruefung.py - nicht von Hand ändern.
 # vorlage-hash: 307b3e562fd9dfe5
-# text-hash: 84b0dcc1429a152c
+# text-hash: b9a562c15c56904f
 # thema: funktionen
 # inhalt: inspect.signature und bind
 
@@ -127,7 +127,8 @@ ergebnis = wert_von(lambda: auswahl(mit_standard_none, {"dateiname": None}))
 assert ergebnis == {"dateiname": None}, (
     f"auswahl für def regel(dateiname, quelle=None) mit {{'dateiname': None}} ergibt {ergebnis!r}, "
     "erwartet war {'dateiname': None}: Die Angabe ist da, nur ihr Wert ist None.\n"
-    "Tipp: Prüfen Sie mit name in angaben, nicht mit angaben.get(name)."
+    "Tipp: Prüfen Sie mit name in angaben, nicht mit angaben.get(name). Und quelle=None hat einen Standardwert "
+    "(None), ist also keine Pflichtangabe: vergleichen Sie default mit inspect.Parameter.empty."
 )
 
 # auswahl: eine Regel mit ** bekommt alle Angaben

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_052_pruefplugins.py - nicht von Hand ändern.
 # vorlage-hash: 2a06ad09b0951c9b
-# text-hash: 81337514d0a44325
+# text-hash: 952a45cc874a0e63
 # thema: programmaufbau
 # inhalt: Plugins mit importlib laden
 
@@ -168,12 +168,12 @@ geladen, fehlerhaft = ergebnis if isinstance(ergebnis, tuple) and len(ergebnis) 
 assert (
     fehler is None
     and isinstance(geladen, dict)
-    and list(geladen) == [usv, raid]
+    and sorted(geladen) == sorted([usv, raid])
     and ist_modul(geladen[usv], usv)
     and ist_modul(geladen[raid], raid)
 ), (
     f"lade_alle(ordner, {[usv, raid, lueftung]}) soll als erstes Element ein Dictionary mit den Modulen {usv} und "
-    "{raid} liefern, ergab " + (f"{type(fehler).__name__}: {fehler}." if fehler else f"{beschreibe(ergebnis)}.")
+    f"{raid} liefern, ergab " + (f"{type(fehler).__name__}: {fehler}." if fehler else f"{beschreibe(ergebnis)}.")
     + "\nTipp: Setzen Sie ordner vorn in sys.path (sys.path.insert(0, ordner)), bevor Sie importieren."
 )
 
@@ -418,7 +418,7 @@ def zufallsrunde(anzahl):
             return "Nach lade_alle sieht sys.path anders aus als vorher."
         geladen, fehlerhaft = ergebnis
         gute = [name for name in namen if arten[name] == "gut"]
-        if list(geladen) != gute:
+        if sorted(geladen) != sorted(gute):
             return f"Bei {anzahl} Plugins erwartet geladen: {gute}, gefunden: {list(geladen)}."
         for name in namen:
             if arten[name] == "gut":

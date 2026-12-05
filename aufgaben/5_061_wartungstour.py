@@ -72,7 +72,12 @@ Vorgänger: O(2**n · n²) Schritte, für n = 15 etwa 7 · 10**6 statt 10**12.
 
 Die Mengen speichert man als Bitmaske, eine ganze Zahl, deren Bits
 sagen, wer dazugehört: Standort k ist das Bit 1 << (k - 1), die Menge
-{1, 3} ist 0b0101 = 5. Mit den Bitoperatoren rechnet man darauf wie
+{1, 3} ist 0b0101 = 5 (Binärdarstellung wie in Aufgabe 2_040; 0b
+leitet eine Zahl in Binärschreibweise ein). Die Bitoperatoren &, | und ^
+verknüpfen zwei Zahlen Bit für Bit mit und, oder und entweder-oder:
+0b0101 | 0b0010 ist 0b0111, 0b0101 & 0b0100 ist 0b0100, 0b0101 ^ 0b0100
+ist 0b0001. 1 << m schiebt die 1 um m Stellen nach links, ist also
+2**m. Mit diesen Operatoren rechnet man auf Bitmasken wie
 mit Mengen, nur viel schneller, und ganze Zahlen taugen als Schlüssel
 eines Dictionarys oder als Listenindex:
 

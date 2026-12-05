@@ -42,7 +42,8 @@ bis 30 Einträge.
 Hintergrund: In Aufgabe 4_053 hat ein ThreadPoolExecutor Threads für
 Sie gestartet und die Ergebnisse eingesammelt. Darunter liegt das Modul
 threading. Ein Thread ist ein eigener Ablauf im selben Programm: Er
-teilt sich alle Variablen mit dem Hauptprogramm, läuft aber
+teilt sich alle Objekte und globalen Variablen mit dem Hauptprogramm
+(lokale Variablen hat jeder Funktionsaufruf für sich), läuft aber
 gleichzeitig weiter, während das Hauptprogramm etwas anderes tut. Am
 einfachsten gibt man ihm eine Funktion mit, die er ausführen soll:
 

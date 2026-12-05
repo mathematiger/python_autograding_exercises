@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_045_prozessuebergaenge.py - nicht von Hand ändern.
 # vorlage-hash: c58154c50d7e1d81
-# text-hash: c87cdc158e4bdbac
+# text-hash: 5bec77473a68cec9
 # thema: nebenlaeufigkeit
 # inhalt: threading: Race Condition, Lock
 
@@ -265,7 +265,7 @@ assert mitschrift.aufrufe == [("a", "b"), ("c", "d"), ("d", "e")], (
 
 # zaehle_faelle: ein Fall mit nur einem Schritt hat keinen Übergang
 mitschrift = Mitschrift()
-wert_von(lambda: zaehle_faelle(mitschrift, [["eingang"], []]))
+wert_von(lambda: zaehle_faelle(mitschrift, [["eingang"]]))
 assert mitschrift.aufrufe == [], f"zaehle_faelle mit [['eingang']] ruft zaehle so auf: {mitschrift.aufrufe}; erwartet war gar nicht."
 
 # parallel_auswerten: das Beispiel
@@ -317,7 +317,7 @@ def zaehle_faelle(zaehler, faelle):
 
 wert_von(lambda: parallel_auswerten(copy.deepcopy(STANDORTE)))
 zaehle_faelle = echte_zaehle_faelle
-assert all(gleichzeitig), (
+assert gleichzeitig and all(gleichzeitig), (
     "Bei drei Standorten liefen die Threads nacheinander statt gleichzeitig: Ein Thread war schon fertig, bevor "
     "der nächste startete.\nTipp: Starten Sie zuerst alle Threads und rufen Sie join erst in einer zweiten Schleife auf."
 )

@@ -146,6 +146,13 @@ assert ergebnis == {"Vertrieb": 12.0, "IT": 0.25}, (
     "Tipp: Behalten Sie die Prüfung mit ist_gueltig bei." + absturz(fehler)
 )
 
+# stunden_je_abteilung: eine Buchung mit 0 Stunden zählt nicht
+ergebnis, fehler = rufe(lambda: stunden_je_abteilung([(101, 0.0)], MITARBEITER))
+assert ergebnis == {}, (
+    f"stunden_je_abteilung([(101, 0.0)], mitarbeiter) ergibt {ergebnis!r}, erwartet war {{}}: 0 Stunden sind ungültig.\n"
+    "Tipp: Behalten Sie die Prüfung mit ist_gueltig bei." + absturz(fehler)
+)
+
 # stunden_je_abteilung: unbekannte Nummern und ein leeres Verzeichnis
 ergebnis, fehler = rufe(lambda: (stunden_je_abteilung([(5, 1.0), (6, 2.0)], []), stunden_je_abteilung([], MITARBEITER)))
 assert ergebnis == ({"unbekannt": 3.0}, {}), (
@@ -154,14 +161,22 @@ assert ergebnis == ({"unbekannt": 3.0}, {}), (
 )
 
 # stunden_je_abteilung: ruft finde_mitarbeiter nicht mehr auf
-ergebnis, fehler = rufe(lambda: aufrufe(stunden_je_abteilung, BUCHUNGEN, MITARBEITER))
+def aufgerufene_namen(funktion, *argumente):
+    """Profiliert funktion selbst (unabhängig von Ihrem aufrufe) und liefert die Namen aller aufgerufenen Funktionen."""
+    profil = cProfile.Profile()
+    profil.runcall(funktion, *argumente)
+    return sorted({name for (_, _, name) in pstats.Stats(profil).stats if not name.startswith("<")})
+
+
+ergebnis, fehler = rufe(lambda: aufgerufene_namen(stunden_je_abteilung, BUCHUNGEN, MITARBEITER))
 assert ergebnis is not None and "finde_mitarbeiter" not in ergebnis, (
-    f"Ihr Profil von stunden_je_abteilung zeigt {ergebnis!r}: finde_mitarbeiter wird noch aufgerufen und geht jedes "
+    f"Im Profil von stunden_je_abteilung stehen {ergebnis!r}: finde_mitarbeiter wird noch aufgerufen und geht jedes "
     "Mal das ganze Verzeichnis durch.\nTipp: Bauen Sie einmal vorab ein Dictionary personalnummer → abteilung."
     + absturz(fehler)
 )
 
 zufall = Zufall(5059)
+zu_langsam = True
 
 # Viele zufällige Daten im Vergleich mit der langsamen Fassung
 for _ in range(100):
@@ -188,10 +203,15 @@ assert ergebnis == vergleich_summen(*daten(2000)) and schritte_gross <= 5 * schr
     f"stunden_je_abteilung braucht für 500 Buchungen und Beschäftigte {schritte_klein} Schritte, für 2000 "
     f"{schritte_gross}; bei O(n + m) wäre es etwa das Vierfache."
 )
+zu_langsam = schritte_gross > 5 * schritte_klein + 50
 
 # Obere Grenze: je 100000 Buchungen und Beschäftigte
 buchungen, mitarbeiter = daten(100_000)
-ergebnis, fehler = rufe(lambda: stunden_je_abteilung(buchungen, mitarbeiter))
+if zu_langsam:
+    # Mit O(n · m) dauerte der Aufruf Minuten und bräche die Prüfung ab; der Laufzeittest oben meldet die Ursache.
+    ergebnis, fehler = "(nicht ausgeführt, siehe den Laufzeittest)", None
+else:
+    ergebnis, fehler = rufe(lambda: stunden_je_abteilung(buchungen, mitarbeiter))
 assert ergebnis == {f"A{rest}": 160_000.0 for rest in range(5)}, (
     f"stunden_je_abteilung mit je 100000 Einträgen ergibt {str(ergebnis)[:120]}, erwartet waren 160000.0 Stunden "
     "in jeder der Abteilungen A0 bis A4." + absturz(fehler)
