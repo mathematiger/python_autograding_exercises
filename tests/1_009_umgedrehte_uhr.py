@@ -24,10 +24,13 @@ assert vergleichbar("Um 180° gedreht: 3 Uhr und 15 Minuten") in vergleichbar(au
 
 # Auf dem Zifferblatt steht 12, nicht 0: 6:40 wird zu 12 Uhr und 10 Minuten
 ausgabe_zwoelf = starte("6:40")
+if vergleichbar("Um 180° gedreht: 0 Uhr") in vergleichbar(ausgabe_zwoelf):
+    hinweis = "\nTipp: (6 + 6) % 12 ergibt 0, auf der Uhr steht aber 12. Siehe den Trick mit - 1 und + 1 im Hintergrund."
+else:
+    hinweis = ""
 assert vergleichbar("Um 180° gedreht: 12 Uhr und 10 Minuten") in vergleichbar(ausgabe_zwoelf), (
     'Bei Eingabe 6:40 erwartet die Zeile: "Um 180° gedreht: 12 Uhr und 10 Minuten"\n'
-    f"Ihr Programm:\n{ausgabe_zwoelf}\n"
-    "Tipp: (6 + 6) % 12 ergibt 0, auf der Uhr steht aber 12. Siehe den Trick mit - 1 und + 1 im Hintergrund."
+    f"Ihr Programm:\n{ausgabe_zwoelf}{hinweis}"
 )
 
 # Volle Stunde: 12:00 wird zu 6 Uhr und 30 Minuten
@@ -45,10 +48,13 @@ assert vergleichbar("Um 90° gedreht: 5 Uhr und 35 Minuten") in vergleichbar(AUS
 )
 
 # Zusatz: Bei 14:20 liest man nach 270° Drehung 11 Uhr und 5 Minuten ab
+if vergleichbar("Um 270° gedreht") in vergleichbar(AUSGABE):
+    hinweis = "Tipp: 270° sind drei Viertelrunden. Haben Sie vielleicht 90° und 270° vertauscht?"
+else:
+    hinweis = "Tipp: Geben Sie auch die Zeile für 270° aus."
 assert vergleichbar("Um 270° gedreht: 11 Uhr und 5 Minuten") in vergleichbar(AUSGABE), (
     'Zusatz: Bei Eingabe 14:20 erwartet die Zeile: "Um 270° gedreht: 11 Uhr und 5 Minuten"\n'
-    f"Ihr Programm:\n{AUSGABE}\n"
-    "Tipp: 270° sind drei Viertelrunden. Haben Sie vielleicht 90° und 270° vertauscht?"
+    f"Ihr Programm:\n{AUSGABE}\n{hinweis}"
 )
 
 # Zusatz: Bei 9:00 zeigt die um 90° gedrehte Uhr 12 Uhr und 15 Minuten

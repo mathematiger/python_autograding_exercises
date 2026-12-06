@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_063_sensorsimulation.py - nicht von Hand ändern.
 # vorlage-hash: 7a17bd9a19c6c6e6
-# text-hash: ac3ee645eccedd7f
+# text-hash: 7747e03c8b0e6a1b
 # thema: programmaufbau
 # inhalt: Ereignisgesteuerte Simulation
 
@@ -199,15 +199,22 @@ assert ergebnis is not None and ergebnis[0] == [
 ergebnis, fehler = rufe(lambda: wecker_lauf(10, ("w", [4, 6, 1]), ("x", [11])))
 assert ergebnis == ([(0, "w"), (0, "x"), (4, "w"), (10, "w")], 10), (
     f"Mit endzeit 10 und Geräten mit den Wartezeiten [4, 6, 1] und [11] ergeben Protokoll und jetzt {ergebnis!r}, "
-    "erwartet war ([(0, 'w'), (0, 'x'), (4, 'w'), (10, 'w')], 10): Das Ereignis zur Zeit 10 läuft noch, die zu den "
-    "Zeiten 11 nicht." + absturz(fehler)
+    "erwartet war ([(0, 'w'), (0, 'x'), (4, 'w'), (10, 'w')], 10): Das Ereignis zur Zeit 10 läuft noch, die zur "
+    "Zeit 11 nicht." + absturz(fehler)
 )
 
-# Simulation: endzeit 0 und eine Simulation ohne Geräte
-ergebnis, fehler = rufe(lambda: (wecker_lauf(0, ("w", [1])), wecker_lauf(25)))
-assert ergebnis == (([(0, "w")], 0), ([], 25)), (
-    f"wecker_lauf mit endzeit 0 und einem Gerät sowie mit endzeit 25 ohne Geräte ergibt {ergebnis!r}, erwartet war "
-    "(([(0, 'w')], 0), ([], 25)): Auch ohne Ereignisse steht jetzt am Ende auf endzeit." + absturz(fehler)
+# Simulation: endzeit 0 mit einem Gerät
+ergebnis, fehler = rufe(lambda: wecker_lauf(0, ("w", [1])))
+assert ergebnis == ([(0, "w")], 0), (
+    f"wecker_lauf mit endzeit 0 und einem Gerät ergibt {ergebnis!r}, erwartet war ([(0, 'w')], 0): Das Ereignis "
+    "zur Zeit 0 liegt nicht nach endzeit und läuft deshalb noch." + absturz(fehler)
+)
+
+# Simulation ohne Geräte
+ergebnis, fehler = rufe(lambda: wecker_lauf(25))
+assert ergebnis == ([], 25), (
+    f"wecker_lauf mit endzeit 25 ohne Geräte ergibt {ergebnis!r}, erwartet war ([], 25): Auch ohne Ereignisse "
+    "steht jetzt am Ende auf endzeit." + absturz(fehler)
 )
 
 # Simulation: bei gleicher Zeit in der Reihenfolge des Einplanens
@@ -304,7 +311,10 @@ ergebnis, fehler = rufe(nur_gateway)
 assert ergebnis == ([(10, [(1, "a"), (2, "b")])], []), (
     f"Ein Gateway mit takt 10 und zwei Nachrichten im Puffer ergibt bis endzeit 35 uploads und puffer {ergebnis!r}, "
     "erwartet war ([(10, [(1, 'a'), (2, 'b')])], []): Zu den Zeiten 20 und 30 ist der Puffer leer, dann wird nichts "
-    "hochgeladen." + absturz(fehler)
+    "hochgeladen."
+    + ("\nTipp: Nach dem Hochladen einen neuen leeren Puffer beginnen (self.puffer = []), nicht den hochgeladenen "
+       "leeren." if ergebnis and ergebnis[0] and not ergebnis[0][0][1] else "")
+    + absturz(fehler)
 )
 
 # Das Beispiel: Uploads des Gateways

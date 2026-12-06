@@ -52,7 +52,7 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(81)), (
 
 # Genau 80 Grad sind noch in Ordnung
 ausgabe = starte("80")
-if WARNUNG in ausgabe:
+if WARNUNG in ausgabe and WARNUNG not in starte("60"):
     hinweis = "\nTipp: Bei genau 80 Grad soll keine Warnung kommen; vergleichen Sie mit > statt >=."
 else:
     hinweis = ""

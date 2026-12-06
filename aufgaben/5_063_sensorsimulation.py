@@ -98,11 +98,12 @@ Aufgabe 4_012):
     Auftrag(1, 7, "b") < Auftrag(1, 8, "a")      # True, nach nummer
 
 Die laufende nummer (Tie-Breaker) braucht man aus zwei Gründen. Erstens
-haben oft mehrere Ereignisse dieselbe Zeit; ohne nummer würde Python
-dann die Generatoren vergleichen und mit TypeError abbrechen, denn
-Generatoren lassen sich nicht ordnen. Zweitens wird die Reihenfolge so
-festgelegt: Bei gleicher Zeit kommt dran, was früher eingeplant wurde.
-Damit geht jeder Lauf gleich aus, und ein Fehler lässt sich nachstellen.
+haben oft mehrere Ereignisse dieselbe Zeit; in einem Tupel (zeit, ablauf)
+oder ohne compare=False würde Python dann die Generatoren vergleichen
+und mit TypeError abbrechen, denn Generatoren lassen sich nicht ordnen.
+Zweitens wird die Reihenfolge so festgelegt: Bei gleicher Zeit kommt
+dran, was früher eingeplant wurde. Damit geht jeder Lauf gleich aus, und
+ein Fehler lässt sich nachstellen.
 itertools.count() liefert die Zahlen 0, 1, 2 … mit next (Aufgabe 4_040).
 
 Die Geräte selbst sind Generatoren (Aufgabe 4_034). Ein Generator hält
@@ -135,8 +136,8 @@ Geräte mit welchen Einstellungen). Ein neues Gerät braucht keine
 Änderung an der Simulation.
 
 Echte Simulationsbibliotheken wie SimPy sind genauso gebaut. Dort
-bekommt ein Prozess oft über send (Aufgabe 5_027) etwas zurück, etwa
-jetzt = yield wartezeit; hier liest er die Zeit einfach aus sim.jetzt.
+liefert ein Prozess mit yield statt einer Zahl ein Ereignis-Objekt
+(yield env.timeout(5)) und liest die Zeit wie hier aus env.now.
 """
 
 import heapq

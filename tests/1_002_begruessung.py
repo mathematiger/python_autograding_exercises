@@ -33,7 +33,10 @@ buchstaben = "abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ
 for _ in range(40):
     name_test = "".join(zufall.choices(buchstaben, k=zufall.randint(1, 30)))
     ausgabe = starte(name_test)
+    if name_test in ausgabe:
+        hinweis = "Tipp: Der Name steht schon drin; prüfen Sie die Leerzeichen und das \"!\"."
+    else:
+        hinweis = 'Tipp: Fügen Sie die Variable name zwischen "Hallo " und "!" ein.'
     assert ausgabe == f"Hallo {name_test}!", (
-        f'Bei Eingabe "{name_test}" erwartet: "Hallo {name_test}!" – Ihr Programm: "{ausgabe}"\n'
-        'Tipp: Fügen Sie die Variable name zwischen "Hallo " und "!" ein.'
+        f'Bei Eingabe "{name_test}" erwartet: "Hallo {name_test}!" – Ihr Programm: "{ausgabe}"\n{hinweis}'
     )

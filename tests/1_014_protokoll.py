@@ -112,7 +112,7 @@ assert ausgabe == erwartet, (
 # 40 zufällige Protokolle aus Wörtern, zwischen denen der Name ein paarmal steht
 zufall = Zufall(1014)
 namen = ["Meier", "Kaya", "Nowak", "Lena", "Schulz", "admin@pc7"]
-woerter = ["drucker", "defekt", "bitte", "um", "rückruf", "an", "meier@firma.de", "vpn", "geht", "nicht",
+woerter = ["drucker", "defekt", "bitte", "um", "rückmeldung", "an", "meier@firma.de", "vpn", "geht", "nicht",
            "seit", "montag", "monitor", "flackert", "lena@schule.de", "neu", "gestartet"]
 for _ in range(40):
     name_test = zufall.choice(namen)

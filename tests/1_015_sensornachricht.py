@@ -24,7 +24,7 @@ def passt(ausgabe, erwartet):
 
 # Das Beispiel aus der Aufgabe: Name und Temperatur (die Abweichung zählt hier noch nicht)
 assert vergleichbar("Sensor K12 misst 23.1 °C") in vergleichbar(AUSGABE), (
-    'Bei den Eingaben " k12:0231" und "21" erwartet am Anfang: "Sensor K12 misst 23.1 °C"\n'
+    'Bei den Eingaben " k12:0231" und "21" erwartet in der Ausgabe: "Sensor K12 misst 23.1 °C"\n'
     f"Ihr Programm gibt aus:\n{AUSGABE}\n"
     "Tipp: Entfernen Sie zuerst mit strip() die Leerzeichen. Dann ist nachricht[:3].upper() der Name "
     "und int(nachricht[4:]) / 10 die Temperatur in Grad."
@@ -99,10 +99,15 @@ try:
 except Exception as fehler:
     # Ohne strip() bricht int(...) ab, weil vor den Ziffern noch Zeichen stehen; dann soll der Tipp erscheinen
     ausgabe = f"(Abbruch: {fehler})"
+if ausgabe.startswith("(Abbruch") or "E05" not in ausgabe:
+    hinweis = (
+        "\nTipp: strip() entfernt die Leerzeichen am Rand; danach stehen Name und Ziffern an den gewohnten Stellen. "
+        "Speichern Sie das Ergebnis wieder in nachricht, strip() allein ändert den Text nicht."
+    )
+else:
+    hinweis = ""
 assert passt(ausgabe, erwartet), (
-    f'Bei den Eingaben "   E05:0172   " und "21" erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}\n'
-    "Tipp: strip() entfernt die Leerzeichen am Rand; danach stehen Name und Ziffern an den gewohnten Stellen. "
-    "Speichern Sie das Ergebnis wieder in nachricht, strip() allein ändert den Text nicht."
+    f'Bei den Eingaben "   E05:0172   " und "21" erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}{hinweis}'
 )
 
 # Ränder: 0.0 °C und 50.0 °C, Sollwert 15 und 30, genau auf dem Sollwert

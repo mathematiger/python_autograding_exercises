@@ -186,7 +186,7 @@ ergebnis, fehler = rufe(tauschen)
 assert ergebnis == [None, 40, None, 30, None, 5, None, 50], (
     f"Fenster 2 mit max für 10, 40, 30, 20, 5, dann strategie = min und weiter mit 70, 60, 50: erfasse ergibt "
     f"{ergebnis!r}, erwartet war [None, 40, None, 30, None, 5, None, 50] (das Fenster 5, 70 wird mit min verdichtet)."
-    + ("\nTipp: Rufen Sie self.strategie erst beim Verdichten auf, nicht schon in __init__." if ergebnis and ergebnis[5] == 70 else "")
+    + ("\nTipp: Lesen Sie self.strategie erst beim Verdichten, statt die Strategie vorher in einer Variablen festzuhalten." if ergebnis and ergebnis[5] == 70 else "")
     + absturz(fehler)
 )
 
@@ -249,6 +249,29 @@ ergebnis, fehler = rufe(lambda: (kennzahl.anmelden(mitschrift), kennzahl.anmelde
 assert mitschrift.aufrufe == [("ram", 7)], (
     f"Ein zweimal angemeldeter Beobachter wird bei einem verdichteten Wert mit {mitschrift.aufrufe!r} aufgerufen, "
     "erwartet war genau einmal [('ram', 7)]." + absturz(fehler)
+)
+
+
+class Zaehler:
+    """Zählt, wie oft seine Methode melde als Beobachter aufgerufen wird."""
+
+    def __init__(self):
+        """Beginnt mit null Aufrufen."""
+        self.anzahl = 0
+
+    def melde(self, name, wert):
+        """Zählt einen Aufruf mit."""
+        self.anzahl += 1
+
+
+# Beobachter: eine Methode zweimal anmelden (gleich nach ==, aber nicht dasselbe Objekt) benachrichtigt nur einmal
+kennzahl = Kennzahl("ram", max, 1)
+zaehler = Zaehler()
+ergebnis, fehler = rufe(lambda: (kennzahl.anmelden(zaehler.melde), kennzahl.anmelden(zaehler.melde), kennzahl.erfasse(7)))
+assert zaehler.anzahl == 1, (
+    f"Zweimal kennzahl.anmelden(zaehler.melde), dann ein verdichteter Wert: melde wird {zaehler.anzahl}-mal aufgerufen, "
+    "erwartet war genau einmal.\nTipp: zaehler.melde ergibt bei jedem Zugriff ein neues Objekt; die beiden sind "
+    "gleich (==), aber nicht dasselbe (is). Prüfen Sie mit in, nicht mit is." + absturz(fehler)
 )
 
 # Beobachter: abmelden beendet die Benachrichtigung

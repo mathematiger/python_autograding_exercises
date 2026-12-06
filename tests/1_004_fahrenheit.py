@@ -20,7 +20,10 @@ assert vergleichbar(ausgabe_null) == vergleichbar("Das sind 32.0 Grad Fahrenheit
 # Auch Kommazahlen funktionieren: 36.5 Grad sind 97.7 Grad Fahrenheit
 try:
     ausgabe_fieber = starte("36.5")
-    hinweis = "Tipp: Prüfen Sie die Formel: Fahrenheit = Celsius * 9 / 5 + 32."
+    if "97.7" in ausgabe_fieber:
+        hinweis = "Tipp: Die Zahl stimmt; prüfen Sie den Text um sie herum."
+    else:
+        hinweis = "Tipp: Prüfen Sie die Formel: Fahrenheit = Celsius * 9 / 5 + 32."
 except Exception as fehler:
     # Ein Abbruch, etwa durch int("36.5"), soll den passenden Tipp bekommen statt nur der Fehlermeldung
     ausgabe_fieber = f"(Abbruch: {fehler})"

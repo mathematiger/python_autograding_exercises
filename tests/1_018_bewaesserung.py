@@ -19,6 +19,8 @@ def hinweis_zu(ausgabe, prozent):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
     if "Ventil: offen" in ausgabe and "Ventil: zu" in ausgabe:
         return "\nTipp: Es darf nur eine der beiden Zeilen erscheinen; die zweite gehört unter else."
+    if prozent < 30 and "Ventil: zu" in ausgabe and "Ventil: offen" in starte("45"):
+        return "\nTipp: Die beiden Zeilen sind vertauscht: Unter if (zu trocken) gehört offen, unter else zu."
     # Nur bei <= statt <: 30 ist offen, aber 29 weiterhin offen und 31 zu (vertauschte Zweige wären bei 29 zu)
     if prozent == 30 and "Ventil: offen" in ausgabe and "Ventil: offen" in starte("29") and "Ventil: zu" in starte("31"):
         return "\nTipp: Bei genau 30 Prozent bleibt das Ventil zu; vergleichen Sie mit < statt <=."

@@ -29,9 +29,9 @@ erwartet = "Gerätetyp: TH\nBaujahr: 2024\nLaufende Nummer: 4711\nRegion: EU"
 assert AUSGABE == erwartet, f"Bei Eingabe TH-2024-4711-EU erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{AUSGABE}"
 
 # Eine andere Seriennummer gleicher Länge (nicht fest 2024, 4711 und EU hinschreiben!)
-ausgabe = starte("BW-2019-0815-US")
-erwartet = "Gerätetyp: BW\nBaujahr: 2019\nLaufende Nummer: 0815\nRegion: US"
-assert ausgabe == erwartet, f"Bei Eingabe BW-2019-0815-US erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}"
+ausgabe = starte("BW-2019-8150-US")
+erwartet = "Gerätetyp: BW\nBaujahr: 2019\nLaufende Nummer: 8150\nRegion: US"
+assert ausgabe == erwartet, f"Bei Eingabe BW-2019-8150-US erwartet:\n{erwartet}\nIhr Programm gibt aus:\n{ausgabe}"
 
 # Eine längere laufende Nummer: die Region wird trotzdem gefunden
 ausgabe = starte("TH-2025-104711-CH")

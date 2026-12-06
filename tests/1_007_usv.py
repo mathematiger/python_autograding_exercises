@@ -100,7 +100,7 @@ for _ in range(50):
     )
     ausgabe = starte(str(energie_test), str(leistung_test))
     hinweis = ""
-    if ausgabe.splitlines()[:1] == erwartet.splitlines()[:1]:
+    if vergleichbar("\n".join(ausgabe.splitlines()[:1])) == vergleichbar(erwartet.splitlines()[0]):
         hinweis = (
             "\nTipp: Die Minuten stimmen, die Stunden nicht. Teilen Sie die ungerundeten minuten durch 60, "
             "nicht die schon gerundete Zahl."

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/1_010_testbericht.py - nicht von Hand ändern.
 # vorlage-hash: 37c3bb1f24203c10
-# text-hash: 4660429e15288a17
+# text-hash: 6ce0b6e3ee0c88ba
 # thema: texte_zahlen
 # inhalt: f-Strings mit Nachkommastellen
 
@@ -96,3 +96,9 @@ for _ in range(50):
     assert vergleichbar(ausgabe) == vergleichbar(erwartet), (
         f'Bei Eingabe {bestanden_test} und {gesamt_test} erwartet: "{erwartet}"\nIhr Programm: "{ausgabe}"'
     )
+
+# Der Bericht entsteht mit einem f-String, wie der Aufgabentext verlangt
+assert verwendet("f-String"), (
+    'Die Aufgabe verlangt einen f-String, zum Beispiel f"Testlauf: {bestanden} von …".\n'
+    "Ihr Programm setzt den Text anders zusammen (etwa mit + und str(...) oder format)."
+)
