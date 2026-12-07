@@ -67,8 +67,10 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(300, 75)), meldun
 
 # Die Dateien vertauscht
 ausgabe = starte("40", "120")
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(40, 120)), (
-    meldung(40, 120, ausgabe) + "\nTipp: dauer_a gehört zu datei_a, dauer_b zu datei_b."
+assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(40, 120)), meldung(40, 120, ausgabe) + (
+    "\nTipp: dauer_a gehört zu datei_a, dauer_b zu datei_b."
+    if vergleichbar("Datei A: 28 Minuten") in vergleichbar(ausgabe)
+    else ""
 )
 
 # Keine geänderten Zeilen: nur die Einarbeitung

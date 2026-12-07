@@ -48,5 +48,5 @@ print(f"Vollständigkeit: {vollstaendig:.1f} %")
 # Das geht auch, ist aber umständlicher. Ganz ohne Schleife zählt nummern.count("NULL") dasselbe; in dieser
 # Aufgabe ist aber die for-Schleife verlangt.
 # Typische Fehler: wert == NULL ohne Anführungszeichen (NameError), "null" klein geschrieben (dann wird
-# nichts gezählt), fehlend = fehlend + 1 nicht unter das if einrücken (dann zählt jeder Wert) oder
+# nichts gezählt), fehlend = fehlend + 1 ohne if direkt in die Schleife schreiben (dann zählt jeder Wert) oder
 # fehlend = 0 in die Schleife schreiben (dann fängt der Zähler bei jedem Wert neu an).

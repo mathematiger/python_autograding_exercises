@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/1_022_loeschen.py - nicht von Hand ändern.
 # vorlage-hash: 3a3a0773b3d1a963
-# text-hash: bed91ced548c942a
+# text-hash: 060cb03599e3b877
 # thema: kontrollfluss
 # inhalt: for über range(n)
 
@@ -33,7 +33,13 @@ def hinweis_zu(ausgabe, anzahl):
 anzahl_zeilen = vergleichbar(AUSGABE).count(vergleichbar("überschrieben"))
 assert anzahl_zeilen == 3, (
     f"Bei Eingabe 3 erwartet: 3 Zeilen „Durchgang … von 3: überschrieben“ – Ihr Programm gibt {anzahl_zeilen} aus:\n{AUSGABE}\n"
-    "Tipp: Die Zeile mit print gehört eingerückt in die Schleife; range(durchgaenge) liefert so viele Zahlen, wie eingegeben wurden."
+    + (
+        "Tipp: Das sind zu viele Zeilen; range(durchgaenge) liefert schon genau so viele Zahlen, wie eingegeben "
+        "wurden. Für die Zählung ab 1 schreiben Sie nummer + 1 in die Zeile, nicht in range."
+        if anzahl_zeilen > 3
+        else "Tipp: Die Zeile mit print gehört eingerückt in die Schleife; range(durchgaenge) liefert so viele Zahlen, "
+        "wie eingegeben wurden."
+    )
 )
 
 # Bei Eingabe 3 lautet die erste Zeile „Durchgang 1 von 3: überschrieben“

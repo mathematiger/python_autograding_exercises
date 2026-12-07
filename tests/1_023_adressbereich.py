@@ -22,6 +22,8 @@ def hinweis_zu(ausgabe, erste, letzte):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
     if "192.168.10. " in ausgabe:
         return "\nTipp: print mit Kommas setzt ein Leerzeichen vor die Zahl; setzen Sie die Adresse mit einem f-String zusammen."
+    if "192.168.10." not in ausgabe:
+        return "\nTipp: Es erscheint keine Adresse; das print gehört eingerückt in die for-Schleife."
     if f"192.168.10.{letzte}\n" not in ausgabe + "\n":
         return f"\nTipp: Die letzte Adresse 192.168.10.{letzte} fehlt; range(a, b) hört vor b auf, schreiben Sie letzte + 1."
     if f"192.168.10.{erste}\n" not in ausgabe:

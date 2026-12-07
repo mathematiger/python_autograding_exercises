@@ -25,12 +25,17 @@ def hinweis_zu(ausgabe, hoehe):
         return "\nTipp: Es gibt keine HE 0; die unterste ist HE 1. Achten Sie auf das Ende von range."
     if f"und {hoehe + 1}" in ausgabe:
         return f"\nTipp: Das Rack hat nur {hoehe} HE; der oberste Server belegt HE {hoehe - 1} und {hoehe}."
-    if len(zeilen) > 1 and zeilen[0] == "Server in HE 1 und 2" and hoehe > 3:
+    if len(zeilen) > 1 and vergleichbar(zeilen[0]) == vergleichbar("Server in HE 1 und 2") and hoehe > 3:
         return "\nTipp: Der Belegungsplan wird von oben nach unten gelesen; zählen Sie mit einer negativen Schrittweite rückwärts."
     if zeilen[0].startswith("Server in HE") and vergleichbar(zeilen[0]) != vergleichbar(f"Server in HE {hoehe - 1} und {hoehe}"):
         return "\nTipp: Der oberste Server belegt immer die beiden obersten HE, also hoehe - 1 und hoehe."
+    if "Server in HE" not in ausgabe:
+        return "\nTipp: Es erscheint keine Zeile „Server in HE …“; das print gehört eingerückt in die for-Schleife."
     if ausgabe.count("Server in HE") != hoehe // 2:
-        return f"\nTipp: Es sind {hoehe // 2} Server; die Schrittweite muss -2 sein, weil jeder Server zwei HE belegt."
+        return (
+            f"\nTipp: Erwartet werden {hoehe // 2} Zeilen „Server in HE …“; die Schrittweite muss -2 sein,"
+            " weil jeder Server zwei HE belegt."
+        )
     return ""
 
 

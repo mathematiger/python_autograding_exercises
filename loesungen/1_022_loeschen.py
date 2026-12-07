@@ -31,8 +31,10 @@ nächste davon:
         print("Hallo", nummer)
 
 gibt „Hallo 0“, „Hallo 1“ und „Hallo 2“ aus. Weil range bei 0 anfängt,
-schreibt man nummer + 1, wenn ab 1 gezählt werden soll. Was nicht mehr
-eingerückt ist, läuft erst nach der Schleife, und zwar nur einmal.
+schreibt man nummer + 1, wenn ab 1 gezählt werden soll; im f-String
+(Aufgabe 1_010) darf eine solche Rechnung direkt in den geschweiften
+Klammern stehen: f"Nummer {nummer + 1}". Was nicht mehr eingerückt ist,
+läuft erst nach der Schleife, und zwar nur einmal.
 """
 
 durchgaenge = int(input("Anzahl der Überschreibdurchgänge: "))

@@ -29,6 +29,8 @@ def hinweis_zu(ausgabe, zeiten):
     schnelle = [sekunden for sekunden in zeiten if sekunden <= 90]
     if "Person 0:" in ausgabe or f"Person {anzahl + 1}:" in ausgabe:
         return "\nTipp: Die Personen werden ab 1 gezählt, bis einschließlich anzahl: range(1, anzahl + 1)."
+    if anzahl > 0 and "Person 1:" not in ausgabe:
+        return "\nTipp: Es erscheint keine Zeile „Person 1: …“; geben Sie in der Schleife für jede Person eine Zeile aus."
     if 90 in zeiten and ": 90 Sekunden, zu langsam" in ausgabe:
         return "\nTipp: Genau 90 Sekunden sind noch in der Zeit; vergleichen Sie mit <= statt mit <."
     if f"0 von {anzahl} Personen waren in der Zeit." in zeilen and schnelle:

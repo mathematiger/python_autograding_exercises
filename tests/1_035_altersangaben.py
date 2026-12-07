@@ -57,6 +57,16 @@ def meldung(werte, ausgabe):
     )
 
 
+def meldung_gleich_stop(ausgabe):
+    """Meldung zum Fall „gleich stop“; ohne funktionierendes Beispiel zuerst der Hinweis auf die Schleife."""
+    if vergleichbar("Gültig: 3, ungültig: 2") not in vergleichbar(AUSGABE):
+        return (
+            "Dieser Fall zählt erst, wenn das Beispiel (34, 130, 51, -2, 27, stop) richtig gezählt wird.\n"
+            "Tipp: Ergänzen Sie zuerst die while-Schleife."
+        )
+    return meldung([], ausgabe) + "\nTipp: Ist die erste Eingabe schon stop, läuft die Schleife gar nicht."
+
+
 BEISPIEL = [34, 130, 51, -2, 27]
 
 # Im Beispiel: drei gültige und zwei ungültige Werte gezählt
@@ -92,9 +102,9 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([18, 19, 45, 62])
 
 # Gleich stop: nichts gezählt, kein Durchschnitt
 ausgabe = lauf([])
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([])), (
-    meldung([], ausgabe) + "\nTipp: Ist die erste Eingabe schon stop, läuft die Schleife gar nicht."
-)
+assert vergleichbar("Gültig: 3, ungültig: 2") in vergleichbar(AUSGABE) and vergleichbar(ausgabe) == vergleichbar(
+    erwartete_ausgabe([])
+), meldung_gleich_stop(ausgabe)
 
 # Nur ungültige Werte: kein Durchschnitt
 ausgabe = lauf([-5, 500])

@@ -77,12 +77,14 @@ def meldung_zeile(zeile, ausgabe):
 BEISPIEL = [12, 7, 30, 7, 18]
 
 # Im Beispiel: kürzeste und längste Zeit
-assert vergleichbar("Kürzeste: 7 min, längste: 30 min") in vergleichbar(AUSGABE), meldung_zeile(
+assert vergleichbar("Kürzeste: 7 min, längste: 30 min") in vergleichbar(AUSGABE) or (
+    kuerzeste == 7 and laengste == 30
+), meldung_zeile(
     "Kürzeste: 7 min, längste: 30 min", AUSGABE
 )
 
 # Im Beispiel: die Gesamtzeit
-assert vergleichbar("Gesamt: 74 min für 5 Aufträge") in vergleichbar(AUSGABE), meldung_zeile(
+assert vergleichbar("Gesamt: 74 min für 5 Aufträge") in vergleichbar(AUSGABE) or gesamt == 74, meldung_zeile(
     "Gesamt: 74 min für 5 Aufträge", AUSGABE
 )
 

@@ -37,6 +37,11 @@ def pruefe_fall(anzahl, monate, budget, tipp=""):
         ausgabe = f"(Abbruch: {abbruch})"
         if "`empfehlung` gibt es nicht" in str(abbruch):
             tipp = "\nTipp: Mit else am Ende bekommt empfehlung in jedem Fall einen Wert."
+    if anzahl < 5 and budget == "nein" and vergleichbar("Leasing") in vergleichbar(ausgabe):
+        tipp = (
+            "\nTipp: and bindet stärker als or. Ohne Klammern um den or-Teil gilt „kein Budget frei“ allein schon"
+            " als Grund für Leasing, auch bei weniger als 5 Geräten."
+        )
     if vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(anzahl, monate, budget)):
         return None
     return meldung(anzahl, monate, budget, ausgabe, tipp)

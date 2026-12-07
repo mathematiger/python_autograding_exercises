@@ -21,7 +21,7 @@ def hinweis_zu(ausgabe, prozent):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
     if ausgabe.count("Klasse:") > 1:
         return "\nTipp: Es darf nur eine Klasse erscheinen. Verbinden Sie die Fälle mit elif und else statt mit mehreren if."
-    if prozent > 20 and "Klasse: B" in ausgabe:
+    if prozent >= 20 and "Klasse: B" in ausgabe:
         return "\nTipp: Die strengste Bedingung (anteil >= 20) muss zuerst kommen, sonst passt schon anteil >= 5."
     return ""
 
@@ -46,9 +46,9 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(3)), (
 # An der Grenze zu A: 20 ist schon A, 19 noch B
 for prozent, grenze in [(20, 20), (19, 20)]:
     ausgabe = starte(str(prozent))
-    hinweis = hinweis_zu(ausgabe, prozent) or (
-        f"\nTipp: „ab {grenze} Prozent“ heißt anteil >= {grenze}, also einschließlich {grenze}."
-    )
+    hinweis = hinweis_zu(ausgabe, prozent)
+    if not hinweis and ausgabe.count("Klasse:") == 1:
+        hinweis = f"\nTipp: „ab {grenze} Prozent“ heißt anteil >= {grenze}, also einschließlich {grenze}."
     assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(prozent)), (
         f"Bei Eingabe {prozent} erwartet:\n{erwartete_ausgabe(prozent)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis}"
     )
@@ -56,9 +56,9 @@ for prozent, grenze in [(20, 20), (19, 20)]:
 # An der Grenze zu B: 5 ist schon B, 4 noch C
 for prozent, grenze in [(5, 5), (4, 5)]:
     ausgabe = starte(str(prozent))
-    hinweis = hinweis_zu(ausgabe, prozent) or (
-        f"\nTipp: „ab {grenze} Prozent“ heißt anteil >= {grenze}, also einschließlich {grenze}."
-    )
+    hinweis = hinweis_zu(ausgabe, prozent)
+    if not hinweis and ausgabe.count("Klasse:") == 1:
+        hinweis = f"\nTipp: „ab {grenze} Prozent“ heißt anteil >= {grenze}, also einschließlich {grenze}."
     assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe(prozent)), (
         f"Bei Eingabe {prozent} erwartet:\n{erwartete_ausgabe(prozent)}\nIhr Programm gibt aus:\n{ausgabe}{hinweis}"
     )

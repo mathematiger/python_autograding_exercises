@@ -30,8 +30,9 @@ Sie dabei mit int(...) in eine Zahl um (Aufgabe 1_004). Mit for über eine
 Liste (Aufgabe 1_028) bekommt man jedes Element, aber nicht seine
 Stelle; die Ticketnummer erhält man mit for stelle in range(len(liste))
 (Aufgaben 1_022 und 1_027): Element Nummer stelle + 1 ist liste[stelle],
-denn die Liste zählt ab 0. Den Durchschnitt liefern sum und len
-(Aufgabe 1_031): Summe geteilt durch Anzahl.
+denn die Liste zählt ab 0. Bei werte = [5, 2] bekommt stelle nacheinander
+0 und 1; werte[1] ist 2 und gehört zu Ticket 2. Den Durchschnitt liefern
+sum (Aufgabe 1_031) und len (Aufgabe 1_027): Summe geteilt durch Anzahl.
 """
 
 eingabe = input("Bewertungen von 1 bis 5, durch Kommas getrennt: ")

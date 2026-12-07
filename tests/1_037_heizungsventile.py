@@ -27,6 +27,11 @@ def hinweis_zu(ausgabe, a, b):
             "sonst steht bei jedem Aufruf derselbe Raum da."
         )
     ventil_zeilen = [zeile for zeile in ausgabe.splitlines() if vergleichbar("Ventil") in vergleichbar(zeile)]
+    if not ventil_zeilen:
+        return (
+            "\nTipp: Es erscheint keine Zeile „Ventil im Raum …“. Geben Sie sie im Rumpf der Funktion mit print aus; "
+            "return liefert sie nur zurück, ohne sie anzuzeigen."
+        )
     if vergleichbar(b) not in vergleichbar(ausgabe) or len(ventil_zeilen) < 2:
         return "\nTipp: Rufen Sie an der zweiten markierten Stelle ventil_schliessen(raum_b) auf."
     return ""

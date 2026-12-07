@@ -17,13 +17,13 @@ def hinweis_zu(ausgabe, werte, schwelle):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
     gleich_dabei = [wert for wert in werte if wert >= schwelle]
     zu_hoch = [wert for wert in werte if wert > schwelle]
-    if ausgabe.startswith("(Abbruch"):
-        return ""
     if "NoneType" in ausgabe:
         return (
             "\nTipp: append verändert die Liste selbst und gibt None zurück. "
             "Schreiben Sie alarme.append(zahl) ohne alarme = davor."
         )
+    if ausgabe.startswith("(Abbruch"):
+        return ""
     if gleich_dabei != zu_hoch and ausgabe.startswith(f"Alarme über {schwelle} %: {gleich_dabei}\n"):
         return "\nTipp: Ein Wert genau gleich dem Schwellwert löst keinen Alarm aus. Benutzen Sie > statt >=."
     if len(zu_hoch) > 1 and ausgabe.startswith(f"Alarme über {schwelle} %: [{zu_hoch[-1]}]\n"):
@@ -60,9 +60,12 @@ BEISPIEL = [45, 91, 78, 85, 80, 97, 60]
 assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe(BEISPIEL, 80)), meldung(BEISPIEL, 80, AUSGABE)
 
 # Im Beispiel: In der Liste stehen Zahlen, keine Texte
-assert "'" not in AUSGABE, (
+assert "[" in AUSGABE and "'" not in AUSGABE, (
     f"In der Alarmliste stehen Texte mit Anführungszeichen statt Zahlen; Ihr Programm gibt aus:\n{AUSGABE}\n"
     "Tipp: Hängen Sie die Zahl zahl an, nicht den Text wert."
+    if "[" in AUSGABE
+    else f"Im Beispiel erscheint noch keine Alarmliste; Ihr Programm gibt aus:\n{AUSGABE}\n"
+    "Beheben Sie zuerst den Fehler aus der Meldung zum Beispiel oben."
 )
 
 # Andere Messwerte und anderer Schwellwert (nicht fest hinschreiben!)

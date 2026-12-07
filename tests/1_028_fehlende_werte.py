@@ -17,9 +17,10 @@ def erwartete_ausgabe(werte):
 def hinweis_zu(ausgabe, werte):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
     fehlend = werte.count("NULL")
+    if fehlend != len(werte) and ausgabe.startswith(f"{len(werte)} von {len(werte)} "):
+        return '\nTipp: Es wird jeder Wert gezählt. Zählen Sie nur, wenn der Wert gleich "NULL" ist.'
     # Steht fehlend = 0 in der Schleife, zählt am Ende nur noch der letzte Wert
-    nur_letzter = 1 if werte[-1] == "NULL" else 0
-    if fehlend != nur_letzter and ausgabe.startswith(f"{nur_letzter} von {len(werte)} "):
+    if werte[-1] == "NULL" and fehlend != 1 and ausgabe.startswith(f"1 von {len(werte)} "):
         return (
             "\nTipp: Zählt Ihr Programm nur den letzten Wert? fehlend = 0 steht schon vor der Schleife; "
             "steht es noch einmal in der Schleife, fängt der Zähler bei jedem Wert neu an."
@@ -29,10 +30,12 @@ def hinweis_zu(ausgabe, werte):
             "\nTipp: Es wird höchstens einmal gezählt. Rücken Sie fehlend = fehlend + 1 unter das if in der "
             "Schleife ein und schreiben Sie fehlend = fehlend + 1 statt fehlend = 1."
         )
-    if fehlend != len(werte) and ausgabe.startswith(f"{len(werte)} von {len(werte)} "):
-        return '\nTipp: Es wird jeder Wert gezählt. Zählen Sie nur, wenn der Wert gleich "NULL" ist.'
     if fehlend > 0 and ausgabe.startswith(f"0 von {len(werte)} "):
-        return '\nTipp: Vergleichen Sie jedes Element der Liste mit "NULL", in Großbuchstaben und mit Anführungszeichen.'
+        return (
+            '\nTipp: Es wird nichts gezählt. Vergleichen Sie jedes Element der Liste mit "NULL", in Großbuchstaben '
+            "und mit Anführungszeichen. Steht fehlend = 0 noch einmal in der Schleife, fängt der Zähler außerdem "
+            "bei jedem Wert neu an."
+        )
     return ""
 
 

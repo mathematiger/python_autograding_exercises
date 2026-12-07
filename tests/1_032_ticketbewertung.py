@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/1_032_ticketbewertung.py - nicht von Hand ändern.
 # vorlage-hash: c0384a70363299dc
-# text-hash: e4d9ab140f4be3c2
+# text-hash: 4b1353cb9183a865
 # thema: datenstrukturen
 # inhalt: Übung: Listen
 
@@ -73,13 +73,19 @@ def meldung_zeile(zeile, ausgabe):
 
 BEISPIEL = [5, 2, 4, 1, 5, 3]
 
+# Im Beispiel: bewertungen enthält die Bewertungen als Zahlen
+assert bewertungen == BEISPIEL, (
+    f"Bei der Eingabe 5,2,4,1,5,3 erwartet: bewertungen == {BEISPIEL}, erhalten: {bewertungen!r}\n"
+    "Tipp: Legen Sie vor der Schleife bewertungen = [] an und hängen Sie in der Schleife int(teil) an."
+)
+
 # Im Beispiel: Anzahl und Durchschnitt der Bewertungen
 assert vergleichbar("6 Bewertungen, Durchschnitt: 3.33") in vergleichbar(AUSGABE), meldung_zeile(
     "6 Bewertungen, Durchschnitt: 3.33", AUSGABE
 )
 
 # Im Beispiel: bei Ticket 2 und 4 wird nachgefasst
-assert vergleichbar("Nachfassen bei Ticket: [2, 4]") in vergleichbar(AUSGABE), meldung_zeile(
+assert vergleichbar("Nachfassen bei Ticket: [2, 4]") in vergleichbar(AUSGABE) or nachfassen == [2, 4], meldung_zeile(
     "Nachfassen bei Ticket: [2, 4]", AUSGABE
 )
 

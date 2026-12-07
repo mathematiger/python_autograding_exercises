@@ -36,7 +36,8 @@ def ausgabe_erst_entfernt(namen, nummer, neu, defekt):
 
 TIPP_REIHENFOLGE = (
     "\nTipp: Ersetzen Sie zuerst und entfernen Sie danach; nach remove rutschen die Geräte nach, "
-    "und die Nummer zeigt auf ein anderes Gerät."
+    "und die Nummer zeigt auf ein anderes Gerät. Ist die Reihenfolge schon richtig, prüfen Sie den Index: "
+    "Die Liste zählt ab 0, die Nummer ab 1, also geraete[nummer - 1]."
 )
 
 

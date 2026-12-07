@@ -47,6 +47,16 @@ def meldung(zeiten, ausgabe):
     )
 
 
+def meldung_gleich_stop(ausgabe):
+    """Meldung zum Fall „gleich stop“; ohne funktionierendes Beispiel zuerst der Hinweis auf die Schleife."""
+    if vergleichbar("3 Messungen") not in vergleichbar(AUSGABE):
+        return (
+            "Dieser Fall zählt erst, wenn das Beispiel (23, 41, 18, stop) richtig gezählt wird.\n"
+            "Tipp: Ergänzen Sie zuerst die while-Schleife."
+        )
+    return meldung([], ausgabe) + "\nTipp: Ist die erste Eingabe schon stop, läuft die Schleife gar nicht."
+
+
 # Im Beispiel: anzahl zählt drei Messungen
 assert vergleichbar("3 Messungen") in vergleichbar(AUSGABE), (
     f'Bei den Eingaben 23, 41, 18, stop erwartet: "3 Messungen, …"\nIhr Programm gibt aus:\n{AUSGABE}'
@@ -66,9 +76,9 @@ assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([5, 7, 6, 12, 9])
 
 # Gleich stop: keine Messung
 ausgabe = lauf([])
-assert vergleichbar(ausgabe) == vergleichbar(erwartete_ausgabe([])), (
-    meldung([], ausgabe) + "\nTipp: Ist die erste Eingabe schon stop, läuft die Schleife gar nicht."
-)
+assert vergleichbar("3 Messungen") in vergleichbar(AUSGABE) and vergleichbar(ausgabe) == vergleichbar(
+    erwartete_ausgabe([])
+), meldung_gleich_stop(ausgabe)
 
 # Eine einzige Messung
 ausgabe = lauf([2000])
