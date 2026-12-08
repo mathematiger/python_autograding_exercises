@@ -6,7 +6,8 @@
 
 import ast
 
-EINGABEN = ["10"]
+# Zwei Eingaben, damit ein doppelter Aufruf von main nicht abbricht, sondern sechs Zeilen ausgibt
+EINGABEN = ["10", "10"]
 
 
 def erwartete_zeilen(laenge):
@@ -19,28 +20,82 @@ def erwartete_zeilen(laenge):
 def zeilen_bei(laenge):
     """Startet das Programm mit der Länge; liefert die Zeilen der Ausgabe oder den Abbruch als Text."""
     try:
-        return starte(str(laenge)).splitlines()
+        return starte(str(laenge), str(laenge)).splitlines()
     except Exception as fehler:
         return [f"(Abbruch: {type(fehler).__name__}: {fehler})"]
 
 
-def bewertung_stimmt(laenge):
-    """Liefert (stimmt, Meldung) für die Zeile mit der Bewertung."""
+def abgebrochen(zeilen):
+    """True, wenn zeilen_bei statt der Ausgabe einen Abbruch geliefert hat."""
+    return len(zeilen) == 1 and zeilen[0].startswith("(Abbruch:")
+
+
+def bewertung_stimmt(laenge, tipp=""):
+    """Liefert (stimmt, Meldung) für die Zeile mit der Bewertung; den Tipp nur, wenn die ersten Zeilen schon kommen."""
     zeilen = zeilen_bei(laenge)
     erwartet = erwartete_zeilen(laenge)[2]
     tatsaechlich = zeilen[2] if len(zeilen) > 2 else "(keine dritte Zeile)"
     text = f"Bei Länge {laenge} erwartet als dritte Zeile: {erwartet}\nIhr Programm gibt aus:\n" + "\n".join(zeilen)
+    # Bei Abbruch (eine Zeile) oder ohne Ausgabe liegt der Fehler woanders; den nennen andere Tests
+    if tipp and len(zeilen) >= 2:
+        text += "\n" + tipp
     return vergleichbar(tatsaechlich) == vergleichbar(erwartet), text
+
+
+def zeilen_tipp(zeilen):
+    """Tipp, wenn das Programm nicht genau drei Zeilen ausgibt: zu viele, zu wenige oder Abbruch."""
+    if len(zeilen) > 3:
+        return "Tipp: Rufen Sie main nur einmal auf, und zwar ganz unten im if."
+    if abgebrochen(zeilen):
+        return "Tipp: Ihr Programm bricht ab; die Meldung oben nennt den Grund."
+    return "Tipp: Es fehlen Zeilen. Rufen Sie main() ganz unten im if auf, und geben Sie in main die Bewertung aus."
+
+
+def verglichener_text(knoten):
+    """Liefert den Text aus if __name__ == "...":, oder None, wenn knoten kein solches if ist."""
+    if not isinstance(knoten, ast.If) or not isinstance(knoten.test, ast.Compare):
+        return None
+    teile = [knoten.test.left, *knoten.test.comparators]
+    namen = [teil.id for teil in teile if isinstance(teil, ast.Name)]
+    texte = [teil.value for teil in teile if isinstance(teil, ast.Constant)]
+    if namen != ["__name__"] or len(texte) != 1 or not isinstance(knoten.test.ops[0], ast.Eq):
+        return None
+    return texte[0]
 
 
 def ist_namensabfrage(knoten):
     """True, wenn knoten ein if mit der Bedingung __name__ == "__main__" ist."""
-    if not isinstance(knoten, ast.If) or not isinstance(knoten.test, ast.Compare):
-        return False
-    teile = [knoten.test.left, *knoten.test.comparators]
-    namen = [teil.id for teil in teile if isinstance(teil, ast.Name)]
-    texte = [teil.value for teil in teile if isinstance(teil, ast.Constant)]
-    return namen == ["__name__"] and texte == ["__main__"] and isinstance(knoten.test.ops[0], ast.Eq)
+    return verglichener_text(knoten) == "__main__"
+
+
+def falscher_name_im_if():
+    """Liefert den Text aus if __name__ == "...": auf oberster Ebene, wenn er nicht "__main__" ist, sonst None."""
+    for knoten in BAUM.body:
+        text = verglichener_text(knoten)
+        if text is not None and text != "__main__":
+            return text
+    return None
+
+
+def tipp_ohne_ausgabe():
+    """Tipp, wenn das Programm nichts ausgibt: falscher Text im if oder main gar nicht aufgerufen."""
+    falsch = falscher_name_im_if()
+    if falsch is not None:
+        return f'Tipp: In Ihrem if steht "{falsch}"; richtig ist "__main__" mit je zwei Unterstrichen vorn und hinten.'
+    return "Tipp: main ist nur definiert; rufen Sie die Funktion ganz unten mit main() auf."
+
+
+def abfrage_meldung(anzahl):
+    """Meldung, wenn if __name__ == "__main__": nicht genau einmal auf oberster Ebene steht."""
+    if anzahl > 1:
+        return (
+            f'In Ihrem Programm steht if __name__ == "__main__": {anzahl}-mal auf oberster Ebene, erwartet war einmal.\n'
+            "Tipp: Lassen Sie nur ein solches if stehen, mit main() darunter."
+        )
+    return (
+        'In Ihrem Programm steht auf oberster Ebene kein if __name__ == "__main__":.\n'
+        'Tipp: Die Zeile beginnt ganz links, ohne Einrückung, und __name__ und "__main__" haben vorn und hinten je zwei Unterstriche.'
+    )
 
 
 def ruft_main_auf(anweisungen):
@@ -68,7 +123,7 @@ def importiere():
         return "10"
 
     namensraum = {"__name__": "ratedauer", "print": eigenes_print, "input": eigenes_input}
-    with open(__file__, encoding="utf-8") as datei:
+    with open(__file__, encoding="utf-8-sig") as datei:
         quelltext = datei.read()
     try:
         exec(compile(quelltext, __file__, "exec"), namensraum)
@@ -77,14 +132,11 @@ def importiere():
     return namensraum, ausgaben, fragen, None
 
 
-with open(__file__, encoding="utf-8") as datei:
+with open(__file__, encoding="utf-8-sig") as datei:
     BAUM = ast.parse(datei.read())
 
 # Das Programm läuft überhaupt: Es gibt etwas aus
-assert AUSGABE.strip() != "", (
-    "Ihr Programm gibt nichts aus.\n"
-    "Tipp: main ist nur definiert; rufen Sie die Funktion ganz unten mit main() auf."
-)
+assert AUSGABE.strip() != "", "Ihr Programm gibt nichts aus.\n" + tipp_ohne_ausgabe()
 
 # Die ersten beiden Zeilen im Beispiel 10
 assert AUSGABE.splitlines()[:2] == erwartete_zeilen(10)[:2], (
@@ -92,12 +144,12 @@ assert AUSGABE.splitlines()[:2] == erwartete_zeilen(10)[:2], (
 )
 
 # Im Beispiel 10 lautet die Bewertung mittel
-stimmt, text = bewertung_stimmt(10)
-assert stimmt, text + "\nTipp: print(f\"Bewertung: {bewertung(jahre)}\") als letzte Zeile in main."
+stimmt, text = bewertung_stimmt(10, 'Tipp: print(f"Bewertung: {bewertung(jahre)}") als letzte Zeile in main.')
+assert stimmt, text
 
 # Bei Länge 8 ist das Passwort unsicher (nicht fest hinschreiben!)
-stimmt, text = bewertung_stimmt(8)
-assert stimmt, text + "\nTipp: Geben Sie das Ergebnis von bewertung(jahre) aus, nicht einen festen Text."
+stimmt, text = bewertung_stimmt(8, "Tipp: Geben Sie das Ergebnis von bewertung(jahre) aus, nicht einen festen Text.")
+assert stimmt, text
 
 # Bei Länge 14 ist das Passwort sicher
 stimmt, text = bewertung_stimmt(14)
@@ -106,16 +158,12 @@ assert stimmt, text
 # main wird genau einmal aufgerufen: genau drei Zeilen Ausgabe
 zeilen = zeilen_bei(12)
 assert len(zeilen) == 3, (
-    f"Bei Eingabe 12 gibt Ihr Programm {len(zeilen)} Zeilen aus, erwartet waren 3:\n" + "\n".join(zeilen) + "\n"
-    "Tipp: Rufen Sie main nur einmal auf, und zwar ganz unten im if."
+    f"Bei Eingabe 12 gibt Ihr Programm {len(zeilen)} Zeilen aus, erwartet waren 3:\n" + "\n".join(zeilen) + "\n" + zeilen_tipp(zeilen)
 )
 
 # Ganz unten steht if __name__ == "__main__":
 abfragen = [knoten for knoten in BAUM.body if ist_namensabfrage(knoten)]
-assert len(abfragen) == 1, (
-    'In Ihrem Programm steht auf oberster Ebene kein if __name__ == "__main__":.\n'
-    "Tipp: Die Zeile beginnt ganz links, ohne Einrückung, und __name__ hat vorn und hinten je zwei Unterstriche."
-)
+assert len(abfragen) == 1, abfrage_meldung(len(abfragen))
 
 # Im if steht der Aufruf main()
 assert len(abfragen) > 0 and ruft_main_auf(abfragen[0].body), (

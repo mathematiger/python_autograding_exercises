@@ -2,7 +2,7 @@
 # vorlage-hash: e7cfcc4687b3bd52
 # text-hash: 6fc8fb5c6a83545f
 # thema: datenstrukturen
-# inhalt: Tupel im Dictionary
+# inhalt: Übung: Tupel und Dictionaries
 
 EINGABEN = ["R2", "Küche", "30"]
 
@@ -66,14 +66,15 @@ for name, (ort, prozent) in VORHER.items():
     if name != "R2" and locker(f"{name} {ort} {prozent} %") not in zeilen_von(AUSGABE):
         fehlend.append(f"{name} {ort} {prozent} %")
 assert fehlend == [], (
-    f"In der Ausgabe fehlen die Zeilen {fehlend}.\n{meldung('R2', 'Küche', 30, AUSGABE)}\n"
+    "In der Ausgabe fehlen diese Zeilen:\n" + "\n".join(fehlend) + f"\n{meldung('R2', 'Küche', 30, AUSGABE)}\n"
     "Tipp: Packen Sie in der Schleife eintrag in zwei Variablen aus und geben Sie Kennung, Raum und Öffnung aus."
 )
 
 # R2 steht mit der neuen Öffnung in der Liste, alles in der richtigen Reihenfolge
-assert passt("R2", "Küche", 30, AUSGABE), (
-    meldung("R2", "Küche", 30, AUSGABE) + "\nTipp: rolllaeden[kennung] = (raum, oeffnung) trägt die neue Meldung als Tupel ein."
-)
+hinweis = ""
+if locker("R2 Küche 30 %") not in zeilen_von(AUSGABE):
+    hinweis = "\nTipp: rolllaeden[kennung] = (raum, oeffnung) trägt die neue Meldung als Tupel ein."
+assert passt("R2", "Küche", 30, AUSGABE), meldung("R2", "Küche", 30, AUSGABE) + hinweis
 
 # Ein bekannter Rollladen mit anderem Raum und anderer Öffnung (nicht fest hinschreiben!)
 ausgabe = ausgabe_bei("R1", "Besprechung", 40)
@@ -81,10 +82,15 @@ assert passt("R1", "Besprechung", 40, ausgabe), meldung("R1", "Besprechung", 40,
 
 # Ein neuer Rollladen wird gemeldet und hinten angehängt
 ausgabe = ausgabe_bei("R4", "Flur", 80)
-assert passt("R4", "Flur", 80, ausgabe), (
-    meldung("R4", "Flur", 80, ausgabe) + "\nTipp: Prüfen Sie mit if kennung in rolllaeden:, ob die Kennung bekannt ist; "
-    "sonst gibt es nichts nachzuschlagen."
-)
+hinweis = ""
+if vergleichbar("R4 bekannt") in vergleichbar(ausgabe):
+    hinweis = "\nTipp: Tragen Sie die Meldung erst nach der Prüfung ein; sonst ist jede Kennung schon bekannt."
+elif "KeyError" in ausgabe:
+    hinweis = (
+        "\nTipp: Prüfen Sie mit if kennung in rolllaeden:, ob die Kennung bekannt ist; "
+        "sonst gibt es nichts nachzuschlagen."
+    )
+assert passt("R4", "Flur", 80, ausgabe), meldung("R4", "Flur", 80, ausgabe) + hinweis
 
 # Auch der letzte bekannte Rollladen lässt sich ändern
 ausgabe = ausgabe_bei("R3", "Bad", 100)
@@ -107,7 +113,13 @@ for _ in range(30):
 
 # Genau so wie verlangt: Kennung, Raum und Öffnung mit Leerzeichen und % (ohne Klammern und Anführungszeichen)
 zeilen_genau = [zeile.strip() for zeile in AUSGABE.splitlines()]
+if "(" in AUSGABE:
+    hinweis = "\nTipp: Packen Sie das Tupel aus und setzen Sie die Teile in einen f-String ein, statt das ganze Tupel auszugeben."
+elif any(zeichen.isdigit() and folgt == "%" for zeichen, folgt in zip(AUSGABE, AUSGABE[1:])):
+    hinweis = "\nTipp: Zwischen Zahl und % steht ein Leerzeichen, wie im Beispiel."
+else:
+    hinweis = ""
 assert "R2 bekannt: vorher Küche 0 %" in zeilen_genau and "R1 Wohnzimmer 100 %" in zeilen_genau, (
-    f"Erwartet waren genau die Zeilen \"R2 bekannt: vorher Küche 0 %\" und \"R1 Wohnzimmer 100 %\", Ihr Programm gibt aus:\n{AUSGABE}\n"
-    "Tipp: Packen Sie das Tupel aus und setzen Sie die Teile in einen f-String ein, statt das ganze Tupel auszugeben."
+    f"Erwartet waren genau die Zeilen \"R2 bekannt: vorher Küche 0 %\" und \"R1 Wohnzimmer 100 %\", Ihr Programm gibt aus:\n{AUSGABE}"
+    + hinweis
 )

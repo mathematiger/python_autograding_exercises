@@ -57,7 +57,7 @@ VORLAUF = 2000  # so viele Seiten vorher wird der Techniker bestellt
 
 def naechste_wartung(zaehlerstand):
     """Gibt den Zählerstand zurück, bei dem die nächste Wartung fällig ist."""
-    # Bei genau 100 000 Seiten ist die Wartung gerade erledigt; + 1 springt zur nächsten bei 150 000.
+    # // INTERVALL zählt die schon erreichten Wartungen, + 1 nimmt die nächste (bei genau 100 000 Seiten also 150 000).
     return (zaehlerstand // INTERVALL + 1) * INTERVALL
 
 

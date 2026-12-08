@@ -53,10 +53,10 @@ assert ergebnis == 0, (
 
 # Auch das letzte Ticket der Liste zählt mit
 ergebnis = ueberfaellig([1, 2, 300], 60)
-assert ergebnis == 1, (
-    f"ueberfaellig([1, 2, 300], 60) ergibt {ergebnis!r}, erwartet war 1.\n"
-    "Tipp: for wartezeit in wartezeiten geht alle Elemente bis zum letzten durch."
-)
+hinweis = tipp_return_in_schleife([1, 2, 300], 60, ergebnis, 1)
+if not hinweis or ueberfaellig([1, 300, 2], 60) != 0:  # return im Block ergibt hier 0, „letztes vergessen“ nicht
+    hinweis = "\nTipp: for wartezeit in wartezeiten geht alle Elemente bis zum letzten durch."
+assert ergebnis == 1, f"ueberfaellig([1, 2, 300], 60) ergibt {ergebnis!r}, erwartet war 1.{hinweis}"
 
 # Eine leere Warteschlange hat kein überfälliges Ticket
 ergebnis = ueberfaellig([], 60)

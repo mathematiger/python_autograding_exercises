@@ -45,7 +45,7 @@ So steht jede Formel nur an einer Stelle. Findet man darin einen Fehler oder
 sie benutzen, rechnen danach richtig.
 
 Tipp: Ein Vergleich wie a >= b ergibt schon True oder False; den können Sie
-direkt mit return zurückgeben (Aufgaben 1_016 und 2_003).
+direkt mit return zurückgeben (Aufgaben 1_016 und 1_040).
 """
 
 
@@ -73,8 +73,9 @@ print(ziel_erreicht(30, 43200, 99.9))
 #
 # Kommazahlen sind nicht exakt: Je nach Rechenweg wird „genau erreicht“ knapp
 # verfehlt, etwa ergibt (500 - 13) / 500 * 100 den Wert 97.39999999999999,
-# sodass ziel_erreicht(13, 500, 97.4) False liefert. Die Tests prüfen solche
-# Grenzfälle nicht.
+# sodass ziel_erreicht(13, 500, 97.4) False liefert. Die Tests prüfen nur
+# Grenzfälle, die bei jedem üblichen Rechenweg exakt herauskommen (wie 5 von
+# 1000 Minuten).
 #
 # Typische Fehler: die Formel in ziel_erreicht noch einmal abschreiben statt die
 # Hilfsfunktion aufzurufen, > statt >= (genau erreicht zählt), die Klammer um

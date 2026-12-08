@@ -88,7 +88,7 @@ if __name__ == "__main__":
 # Idee: In main fehlt nur noch die Ausgabe print(f"Bewertung: {bewertung(jahre)}"); jahre ist dort
 # schon ausgerechnet. Ganz unten, ohne Einrückung, kommen if __name__ == "__main__": und eingerückt
 # main(). Beim Starten ist __name__ dann "__main__", und main läuft; beim import ist __name__ der
-# Name der Datei, und es werden nur die Funktionen angelegt.
+# Name des Moduls (Dateiname ohne .py), und es werden nur die Funktionen angelegt.
 # Anderer Weg: in main bewertung(jahre_zum_raten(laenge)) aufrufen, statt jahre wiederzuverwenden.
 # Typische Fehler: main() ohne if ganz unten (läuft dann auch beim import), main() zusätzlich zum if
 # noch einmal (Ausgabe doppelt), "__main__" ohne Anführungszeichen oder mit nur einem Unterstrich,

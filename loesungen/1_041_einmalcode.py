@@ -45,6 +45,6 @@ print("Ihr Einmalcode:", code)
 # Anderer Weg: Beides in einer Zeile, print("Ihr Einmalcode:", random.randint(100000, 999999)),
 # oder mit einem f-String: print(f"Ihr Einmalcode: {code}").
 # Typische Fehler: random.randint(0, 999999) (dann gibt es auch kürzere Codes und andere Zahlen),
-# random.randint(100000, 1000000) (die Obergrenze gehört dazu, so wäre 1000000 möglich und die
-# Folge eine andere), zweimal randint aufrufen (dann wird der zweite Code ausgegeben) oder den Code
+# random.randint(100000, 1000000) (die Obergrenze gehört dazu, so ist 1000000 möglich; meist
+# kommt zwar derselbe Code heraus, bei der Startzahl 406683 aber 1000000), zweimal randint aufrufen (dann wird der zweite Code ausgegeben) oder den Code
 # fest hinschreiben.

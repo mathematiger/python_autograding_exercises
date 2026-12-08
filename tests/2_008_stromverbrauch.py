@@ -20,10 +20,10 @@ assert ergebnis == 500, (
 
 # Weitere Messreihen (nicht fest 500 hinschreiben!)
 for verbraeuche, erwartet in [
-    ([100, 200, 300], 200),
-    ([-1, 250], 250),
-    ([120, -1, -1, 80, -1, 100], 100),
-    ([45], 45),
+    ([100, 200, 300], 200.0),
+    ([-1, 250], 250.0),
+    ([120, -1, -1, 80, -1, 100], 100.0),
+    ([45], 45.0),
 ]:
     ergebnis = mittlerer_verbrauch(verbraeuche)
     assert ergebnis == erwartet, f"mittlerer_verbrauch({verbraeuche}) ergibt {ergebnis!r}, erwartet war {erwartet}."
@@ -44,10 +44,11 @@ assert ergebnis == 150, (
 
 # Der Durchschnitt kann eine Kommazahl sein
 ergebnis = mittlerer_verbrauch([1, -1, 2])
-assert ergebnis == 1.5, (
-    f"mittlerer_verbrauch([1, -1, 2]) ergibt {ergebnis!r}, erwartet war 1.5.\n"
-    "Tipp: Teilen Sie mit /, nicht mit //; // schneidet die Nachkommastellen ab."
-)
+if type(ergebnis) is int and ergebnis == 3 // 2:
+    hinweis = "\nTipp: Teilen Sie mit /, nicht mit //; // schneidet die Nachkommastellen ab."
+else:
+    hinweis = ""
+assert ergebnis == 1.5, f"mittlerer_verbrauch([1, -1, 2]) ergibt {ergebnis!r}, erwartet war 1.5.{hinweis}"
 
 # Ohne gemessenen Monat ist das Ergebnis 0
 for verbraeuche in [[-1, -1], []]:
@@ -57,9 +58,12 @@ for verbraeuche in [[-1, -1], []]:
     except ZeroDivisionError as ausnahme:
         ergebnis = None
         fehler = ausnahme
+    if fehler is not None:
+        meldung = f"mittlerer_verbrauch({verbraeuche}) bricht mit {fehler!r} ab, erwartet war 0."
+    else:
+        meldung = f"mittlerer_verbrauch({verbraeuche}) ergibt {ergebnis!r}, erwartet war 0."
     assert fehler is None and ergebnis == 0, (
-        f"mittlerer_verbrauch({verbraeuche}) ergibt {ergebnis!r} bzw. löst {fehler!r} aus, erwartet war 0.\n"
-        "Tipp: Ist die Anzahl nach der Schleife 0, geben Sie 0 zurück, statt durch 0 zu teilen."
+        meldung + "\nTipp: Ist die Anzahl nach der Schleife 0, geben Sie 0 zurück, statt durch 0 zu teilen."
     )
 
 # Eine for-Schleife wird benutzt

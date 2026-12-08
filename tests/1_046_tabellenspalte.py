@@ -30,6 +30,13 @@ def zeilen_von(ausgabe):
     return [vergleichbar(zeile) for zeile in ausgabe.splitlines() if zeile.strip()]
 
 
+def ort_falsch_ersetzt(ausgabe):
+    """True, wenn ort doppelt in der Ausgabe steht oder noch mit dem alten Typ TEXT."""
+    erste_woerter = [zeile.split()[0] for zeile in ausgabe.splitlines() if zeile.split()]
+    alte_zeile_da = any(zeile.split() == ["ort", "TEXT"] for zeile in ausgabe.splitlines())
+    return erste_woerter.count("ort") >= 2 or alte_zeile_da
+
+
 def meldung(spalte, typ, ausgabe):
     """Fehlermeldung mit Eingabe, erwarteter und tatsächlicher Ausgabe."""
     return f"Bei Eingabe {spalte} und {typ} erwartet:\n{erwartet_bei(spalte, typ)}\nIhr Programm:\n{ausgabe}"
@@ -40,10 +47,17 @@ assert vergleichbar("email TEXT") in vergleichbar(AUSGABE), (
     meldung("email", "TEXT", AUSGABE) + "\nTipp: spalten[spalte] = typ trägt die neue Spalte ein."
 )
 
+# Die neue Spalte steht danach auch im Dictionary spalten
+eingetragen = spalten.get("email") if isinstance(spalten, dict) else spalten
+assert eingetragen == "TEXT", (
+    f"Nach Eingabe email und TEXT ist spalten.get(\"email\") {eingetragen!r}, erwartet war 'TEXT'.\n"
+    "Tipp: Tragen Sie die Spalte mit spalten[spalte] = typ ins Dictionary ein, statt sie nur auszugeben."
+)
+
 # Die bisherigen Spalten stehen auch in der Ausgabe
 fehlend = [f"{name} {datentyp}" for name, datentyp in VORHER.items() if vergleichbar(f"{name} {datentyp}") not in vergleichbar(AUSGABE)]
 assert fehlend == [], (
-    f"In der Ausgabe fehlen {fehlend}.\n{meldung('email', 'TEXT', AUSGABE)}\n"
+    "In der Ausgabe fehlen diese Zeilen:\n" + "\n".join(fehlend) + f"\n{meldung('email', 'TEXT', AUSGABE)}\n"
     "Tipp: Gehen Sie mit for name, datentyp in spalten.items(): alle Einträge durch."
 )
 
@@ -63,10 +77,13 @@ assert zeilen_von(ausgabe) == zeilen_von(erwartet_bei("geburtstag", "DATE")), me
 
 # Eine vorhandene Spalte bekommt den neuen Datentyp und steht nicht doppelt da
 ausgabe = ausgabe_bei("ort", "VARCHAR(50)")
-assert zeilen_von(ausgabe) == zeilen_von(erwartet_bei("ort", "VARCHAR(50)")), (
-    meldung("ort", "VARCHAR(50)", ausgabe) + "\nTipp: Gibt es den Schlüssel schon, ersetzt spalten[spalte] = typ nur den Wert; "
-    "die Spalte bleibt an ihrer Stelle."
-)
+hinweis = ""
+if ort_falsch_ersetzt(ausgabe):
+    hinweis = (
+        "\nTipp: Gibt es den Schlüssel schon, ersetzt spalten[spalte] = typ nur den Wert; "
+        "die Spalte bleibt an ihrer Stelle."
+    )
+assert zeilen_von(ausgabe) == zeilen_von(erwartet_bei("ort", "VARCHAR(50)")), meldung("ort", "VARCHAR(50)", ausgabe) + hinweis
 
 # Auch die erste Spalte lässt sich ändern
 ausgabe = ausgabe_bei("id", "TEXT")

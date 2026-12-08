@@ -48,6 +48,9 @@ def meldung(eingaben, ausgabe):
     )
     if "tuple.__format__" in ausgabe:
         text += "\nTipp: In gesamt steht das ganze Tupel; packen Sie es mit gesamt, pro_jahr = kosten(...) aus."
+    soll_zahlen = zahlen_in(soll)
+    if soll_zahlen[0] != soll_zahlen[1] and zahlen_in(ausgabe) == soll_zahlen[::-1]:
+        text += "\nTipp: Die beiden Beträge sind vertauscht; zuerst kommen die Gesamtkosten, in kosten wie beim Auspacken."
     return text
 
 
@@ -78,9 +81,23 @@ def werte_stimmen(werte, gesamt, pro_jahr):
     return isinstance(werte, tuple) and len(werte) == 2 and nah(werte[0], gesamt) and nah(werte[1], pro_jahr)
 
 
+def nah_cent(a, b):
+    """True, wenn a eine Zahl ist, die höchstens einen halben Cent von b abweicht (z. B. auf Cent gerundet)."""
+    return isinstance(a, (int, float)) and abs(a - b) <= 0.0050001
+
+
+def werte_stimmen_auf_cent(werte, gesamt, pro_jahr):
+    """Wie werte_stimmen, aber die Kosten pro Jahr dürfen auf Cent gerundet sein."""
+    return isinstance(werte, tuple) and len(werte) == 2 and nah(werte[0], gesamt) and nah_cent(werte[1], pro_jahr)
+
+
 def hinweis_pro_jahr(werte, gesamt, pro_jahr):
-    """Ein Tipp, wenn die Gesamtkosten stimmen, aber die Kosten pro Jahr nicht; sonst ein leerer Text."""
-    if isinstance(werte, tuple) and len(werte) == 2 and nah(werte[0], gesamt) and not nah(werte[1], pro_jahr):
+    """Ein Tipp, wenn die Werte vertauscht sind oder nur die Kosten pro Jahr nicht stimmen; sonst ein leerer Text."""
+    if not (isinstance(werte, tuple) and len(werte) == 2):
+        return ""
+    if nah_cent(werte[0], pro_jahr) and nah(werte[1], gesamt) and not nah(gesamt, pro_jahr):
+        return "\nTipp: Die Reihenfolge ist vertauscht; zuerst kommen die Gesamtkosten."
+    if nah(werte[0], gesamt) and not nah_cent(werte[1], pro_jahr):
         return "\nTipp: Die Kosten pro Jahr sind gesamt / jahre."
     return ""
 
@@ -96,10 +113,7 @@ assert type(ergebnis) is tuple and len(ergebnis) == 2, (
 # Die Werte im Tupel stimmen: erst die Gesamtkosten, dann die Kosten pro Jahr
 ergebnis = ergebnis_von(900, 45, 5)
 werte = werte_von(ergebnis)
-if werte == (225.0, 1125.0):
-    hinweis = "\nTipp: Die Reihenfolge ist vertauscht; zuerst kommen die Gesamtkosten."
-else:
-    hinweis = hinweis_pro_jahr(werte, 1125, 225)
+hinweis = hinweis_pro_jahr(werte, 1125, 225)
 assert werte == (1125.0, 225.0), f"kosten(900, 45, 5) ergibt {ergebnis!r}, erwartet war (1125.0, 225.0).{hinweis}"
 
 # kosten mit anderen Werten (nicht fest hinschreiben!)
@@ -141,7 +155,8 @@ for _ in range(40):
     ergebnis = ergebnis_von(kaufpreis, strom, jahre)
     gesamt = kaufpreis + strom * jahre
     werte = werte_von(ergebnis)
-    assert werte_stimmen(werte, gesamt, gesamt / jahre), (
+    # Auf Cent gerundete Kosten pro Jahr sind auch richtig, die Ausgabe zeigt ohnehin nur Cent
+    assert werte_stimmen_auf_cent(werte, gesamt, gesamt / jahre), (
         f"kosten({kaufpreis}, {strom}, {jahre}) ergibt {ergebnis!r}, erwartet war ({gesamt}, {gesamt / jahre})."
         + hinweis_pro_jahr(werte, gesamt, gesamt / jahre)
     )

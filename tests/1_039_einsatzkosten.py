@@ -57,11 +57,15 @@ assert ergebnis == 107, (
 
 # Fernwartung: ohne Anfahrt nur die Arbeitszeit
 ergebnis = einsatzkosten(4, 70, 0)
-assert ergebnis == 280, f"einsatzkosten(4, 70, 0) ergibt {ergebnis!r}, erwartet war 4 * 70 + 0 = 280."
+assert ergebnis == 280, (
+    f"einsatzkosten(4, 70, 0) ergibt {ergebnis!r}, erwartet war 4 * 70 + 0 = 280.{hinweis_zu(ergebnis, 4, 70, 0)}"
+)
 
 # Ohne Arbeitszeit bleibt nur die Anfahrt
 ergebnis = einsatzkosten(0, 45, 30)
-assert ergebnis == 30, f"einsatzkosten(0, 45, 30) ergibt {ergebnis!r}, erwartet war 0 * 45 + 30 = 30."
+assert ergebnis == 30, (
+    f"einsatzkosten(0, 45, 30) ergibt {ergebnis!r}, erwartet war 0 * 45 + 30 = 30.{hinweis_zu(ergebnis, 0, 45, 30)}"
+)
 
 # Das Beispiel aus der Aufgabe
 assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe(3)), meldung(3, AUSGABE)

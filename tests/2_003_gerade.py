@@ -4,13 +4,20 @@
 # thema: kontrollfluss
 # inhalt: if und Funktionen
 
+def fehlendes_return(erwartet):
+    """Tipp, wenn die Funktion None liefert: Es fehlt das return für die erwartete Antwort."""
+    if erwartet:
+        return "Tipp: Die Funktion liefert None. Für gerade Zahlen fehlt return True."
+    return "Tipp: Die Funktion liefert None. Für ungerade Zahlen fehlt return False."
+
+
 def meldung(zahl, ergebnis, erwartet):
     """Baut die Fehlermeldung; bei einem Text statt eines Wahrheitswerts mit Tipp."""
     text = f"ist_gerade({zahl}) ergibt {ergebnis!r}, erwartet war {erwartet}."
     if isinstance(ergebnis, str):
         text += "\nTipp: True und False sind Wahrheitswerte und stehen ohne Anführungszeichen."
     if ergebnis is None:
-        text += "\nTipp: Die Funktion liefert None. Für ungerade Zahlen fehlt return False."
+        text += "\n" + fehlendes_return(erwartet)
     return text
 
 
@@ -34,6 +41,10 @@ assert ergebnis == True, meldung(0, ergebnis, True)
 ergebnis = ist_gerade(-3)
 assert ergebnis == False, meldung(-3, ergebnis, False)
 
+# Negative Zahlen: -4 ist gerade
+ergebnis = ist_gerade(-4)
+assert ergebnis == True, meldung(-4, ergebnis, True)
+
 # Viele zufällige Zahlen werden richtig erkannt
 zufall = Zufall(2003)
 for _ in range(1000):
@@ -47,7 +58,7 @@ for _ in range(1000):
 for zahl in [4, 7]:
     ergebnis = ist_gerade(zahl)
     if ergebnis is None:
-        typ_tipp = "Tipp: Für ungerade Zahlen fehlt return False."
+        typ_tipp = fehlendes_return(zahl % 2 == 0)
     else:
         typ_tipp = "Tipp: Ein Vergleich wie zahl % 2 == 0 liefert schon True oder False."
     assert type(ergebnis) is bool, (

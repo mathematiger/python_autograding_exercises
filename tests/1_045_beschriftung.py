@@ -29,8 +29,17 @@ def ausgabe_bei(code):
 def meldung(code, erwartet, ausgabe):
     """Fehlermeldung mit Eingabe, erwarteter und tatsächlicher Ausgabe."""
     text = f'Bei Eingabe {code} erwartet: "Knopf: {erwartet}" – Ihr Programm: "{ausgabe}"'
-    if "KeyError" in ausgabe:
+    sucht_sprache = "'sprache'" in ausgabe or "\"sprache\"" in ausgabe
+    nimmt_immer_deutsch = erwartet != "Absenden" and vergleichbar(ausgabe) == vergleichbar("Knopf: Absenden")
+    if "KeyError" in ausgabe and not sucht_sprache:
         text += "\nTipp: Diesen Code gibt es im Dictionary nicht; prüfen Sie vorher mit in, ob er vorkommt."
+    if nimmt_immer_deutsch:
+        text += "\nIhr Programm nimmt hier die deutsche Beschriftung, obwohl es eine Übersetzung gibt."
+    if sucht_sprache or nimmt_immer_deutsch:
+        text += (
+            '\nTipp: Steht sprache bei Ihnen in Anführungszeichen ("sprache")? Dann sucht Python den Schlüssel '
+            '"sprache" statt des eingegebenen Codes; schreiben Sie sprache ohne Anführungszeichen.'
+        )
     if vergleichbar(ausgabe) == vergleichbar("Knopf: de"):
         text += '\nTipp: beschriftungen["de"] holt die deutsche Beschriftung, "de" ist nur der Code.'
     return text

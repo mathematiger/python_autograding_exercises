@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_009_verfuegbarkeit.py - nicht von Hand ändern.
 # vorlage-hash: 6609901a75fba5d0
-# text-hash: 88f3c3aa541fdb55
+# text-hash: e055073ba40a5473
 # thema: funktionen
 # inhalt: Hilfsfunktionen verwenden
 
@@ -16,9 +16,12 @@ assert ergebnis is not None and abs(ergebnis - 99.93055555555556) < 0.000001, (
 
 # Die Reihenfolge der Parameter stimmt: erst Ausfall, dann gesamt
 ergebnis = verfuegbarkeit(1, 4)
+if isinstance(ergebnis, (int, float)) and abs(ergebnis - (-300.0)) < 0.000001:
+    hinweis = "Tipp: Der erste Parameter ist die Ausfallzeit, der zweite die Gesamtzeit."
+else:
+    hinweis = "Tipp: Setzen Sie gesamt - ausfall in Klammern: (gesamt - ausfall) / gesamt * 100."
 assert ergebnis == 75.0, (
-    f"verfuegbarkeit(1, 4) ergibt {ergebnis!r}, erwartet war 75.0 (1 von 4 Minuten ausgefallen).\n"
-    "Tipp: Der erste Parameter ist die Ausfallzeit, der zweite die Gesamtzeit."
+    f"verfuegbarkeit(1, 4) ergibt {ergebnis!r}, erwartet war 75.0 (1 von 4 Minuten ausgefallen).\n" + hinweis
 )
 
 # Weitere Werte (nicht fest 99.93 hinschreiben!)
@@ -72,10 +75,14 @@ if aufrufe:
     hinweis = "Tipp: Geben Sie verfuegbarkeit die Werte ausfall und gesamt in dieser Reihenfolge weiter."
 else:
     hinweis = "Tipp: Rechnen Sie in ziel_erreicht nicht selbst, sondern benutzen Sie das Ergebnis von verfuegbarkeit(ausfall, gesamt)."
-assert aufrufe and set(aufrufe) == {(30, 43200)}, (
-    f"ziel_erreicht(30, 43200, 99.9) hat verfuegbarkeit mit {aufrufe!r} aufgerufen, erwartet war ein Aufruf "
-    "mit den Werten 30 und 43200.\n" + hinweis
-)
+if aufrufe:
+    meldung = (
+        f"ziel_erreicht(30, 43200, 99.9) hat verfuegbarkeit mit {aufrufe!r} aufgerufen, erwartet war ein Aufruf "
+        "mit den Werten 30 und 43200."
+    )
+else:
+    meldung = "ziel_erreicht(30, 43200, 99.9) ruft verfuegbarkeit nicht auf."
+assert aufrufe and set(aufrufe) == {(30, 43200)}, meldung + "\n" + hinweis
 
 # Die Ausgabe des Programms stimmt
 assert vergleichbar(AUSGABE) == vergleichbar("99.93055555555556\nTrue"), f"Erwartete Ausgabe:\n99.93055555555556\nTrue\nIhr Programm:\n{AUSGABE}"

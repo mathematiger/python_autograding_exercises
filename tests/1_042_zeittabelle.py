@@ -28,10 +28,28 @@ def zeilen_als_zahlen(ausgabe):
     return ergebnis
 
 
-def zu_wenige_spalten(zeilen, spalten, ausgabe):
-    """Prüft, ob die Zeilen der Ausgabe nur so viele Werte haben, wie es Zeilen gibt (bis zeilen statt bis spalten)."""
+def spalten_wie_zeilen(zeilen, spalten, ausgabe):
+    """Prüft, ob jede Zeile der Ausgabe so viele Werte hat, wie es Zeilen gibt (bis zeilen statt bis spalten)."""
     zahlen_zeilen = zeilen_als_zahlen(ausgabe)
-    return len(zahlen_zeilen) == zeilen and all(len(werte) == zeilen for werte in zahlen_zeilen)
+    if zeilen == spalten or len(zahlen_zeilen) != zeilen:
+        return False
+    return all(len(werte) == zeilen for werte in zahlen_zeilen)
+
+
+def hinweis_spalten(zeilen, spalten, ausgabe):
+    """Tipp, wenn die innere Schleife bis zeilen statt bis spalten läuft, sonst ein leerer Text."""
+    if spalten_wie_zeilen(zeilen, spalten, ausgabe):
+        return "\nTipp: Die innere Schleife läuft über die Spalten, also bis spalten, nicht bis zeilen."
+    return ""
+
+
+def zeilen_mit_falscher_form(ausgabe):
+    """Die nicht leeren Zeilen, die nicht aus Zahlen mit genau einem Leerzeichen dazwischen bestehen."""
+    falsche = []
+    for zeile in ausgabe.splitlines():
+        if zeile.strip() and not re.fullmatch(r"\d+( \d+)*", zeile.rstrip()):
+            falsche.append(zeile)
+    return falsche
 
 
 def meldung(zeilen, spalten, ausgabe):
@@ -50,11 +68,14 @@ assert vergleichbar(AUSGABE) == vergleichbar(tabelle(3, 4)), (
 )
 
 # Im Beispiel steht jede Zeile der Tabelle in einer eigenen Zeile
-assert zeilen_als_zahlen(AUSGABE) == zeilen_als_zahlen(tabelle(3, 4)), (
-    meldung(3, 4, AUSGABE)
-    + '\nTipp: Mit print(wert, end=" ") bleiben die Werte einer Zeile nebeneinander; '
-    "das print() danach beendet die Zeile."
-)
+if vergleichbar(AUSGABE) == vergleichbar(tabelle(3, 4)):
+    hinweis = (
+        '\nTipp: Mit print(wert, end=" ") bleiben die Werte einer Zeile nebeneinander; '
+        "das print() danach beendet die Zeile."
+    )
+else:
+    hinweis = ""
+assert zeilen_als_zahlen(AUSGABE) == zeilen_als_zahlen(tabelle(3, 4)), meldung(3, 4, AUSGABE) + hinweis
 
 # Andere Größe (nicht fest hinschreiben!)
 ausgabe = starte("5", "5")
@@ -62,15 +83,15 @@ assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(5, 5)), meldung(5
 
 # Mehr Spalten als Zeilen: Zeilen und Spalten nicht vertauschen
 ausgabe = starte("2", "6")
-if zu_wenige_spalten(2, 6, ausgabe):
-    hinweis = "\nTipp: Die innere Schleife läuft über die Spalten, also bis spalten, nicht bis zeilen."
-else:
-    hinweis = ""
-assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(2, 6)), meldung(2, 6, ausgabe) + hinweis
+assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(2, 6)), meldung(2, 6, ausgabe) + hinweis_spalten(
+    2, 6, ausgabe
+)
 
 # Mehr Zeilen als Spalten
 ausgabe = starte("6", "2")
-assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(6, 2)), meldung(6, 2, ausgabe)
+assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(6, 2)), meldung(6, 2, ausgabe) + hinweis_spalten(
+    6, 2, ausgabe
+)
 
 # Kleinste Tabelle: eine Zeile, eine Spalte
 ausgabe = starte("1", "1")
@@ -79,12 +100,17 @@ assert zeilen_als_zahlen(ausgabe) == [["1"]], meldung(1, 1, ausgabe)
 # Eine Zeile mit mehreren Spalten und eine Spalte mit mehreren Zeilen
 for zeilen, spalten in [(1, 7), (7, 1)]:
     ausgabe = starte(str(zeilen), str(spalten))
-    assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(zeilen, spalten)), meldung(zeilen, spalten, ausgabe)
+    assert zeilen_als_zahlen(ausgabe) == zeilen_als_zahlen(tabelle(zeilen, spalten)), meldung(
+        zeilen, spalten, ausgabe
+    ) + hinweis_spalten(zeilen, spalten, ausgabe)
 
 # Die Werte einer Zeile sind durch Leerzeichen getrennt
 ausgabe = starte("2", "3")
-assert [zeile.rstrip() for zeile in ausgabe.splitlines() if zeile.strip()] == ["1 2 3", "2 4 6"], (
-    meldung(2, 3, ausgabe) + '\nTipp: Genau ein Leerzeichen zwischen den Werten: print(wert, end=" ").'
+falsche_zeilen = zeilen_mit_falscher_form(ausgabe)
+assert not falsche_zeilen, (
+    f"Bei 2 Zeilen und 3 Spalten steht in der Zeile {falsche_zeilen[0]!r} nicht nur Zahlen mit genau einem "
+    f"Leerzeichen dazwischen.\nIhr Programm gibt aus:\n{ausgabe}\n"
+    'Tipp: Genau ein Leerzeichen zwischen den Werten: print(wert, end=" ").'
 )
 
 # 30 zufällige Größen

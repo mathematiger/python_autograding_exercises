@@ -285,7 +285,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [1_044_lebenszykluskosten](aufgaben/1_044_lebenszykluskosten.py) | ★☆☆☆☆ | Tupel bauen und auspacken |
 | [1_045_beschriftung](aufgaben/1_045_beschriftung.py) | ★☆☆☆☆ | Wert zu einem Schlüssel |
 | [1_046_tabellenspalte](aufgaben/1_046_tabellenspalte.py) | ★☆☆☆☆ | Eintrag hinzufügen, .items() |
-| [1_047_rolllaeden](aufgaben/1_047_rolllaeden.py) | ★☆☆☆☆ | Tupel im Dictionary |
+| [1_047_rolllaeden](aufgaben/1_047_rolllaeden.py) | ★☆☆☆☆ | Übung: Tupel und Dictionaries |
 | [2_006_warteschlange](aufgaben/2_006_warteschlange.py) | ★★☆☆☆ | Listen und for über eine Liste |
 | [2_018_abfrageseiten](aufgaben/2_018_abfrageseiten.py) | ★★☆☆☆ | Slicing und Kopien von Listen |
 | [2_019_messreihe](aufgaben/2_019_messreihe.py) | ★★☆☆☆ | Liste in einer Funktion ändern |
@@ -527,7 +527,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [1_044_lebenszykluskosten](aufgaben/1_044_lebenszykluskosten.py) | Datenstrukturen | Tupel bauen und auspacken |
 | [1_045_beschriftung](aufgaben/1_045_beschriftung.py) | Datenstrukturen | Wert zu einem Schlüssel |
 | [1_046_tabellenspalte](aufgaben/1_046_tabellenspalte.py) | Datenstrukturen | Eintrag hinzufügen, .items() |
-| [1_047_rolllaeden](aufgaben/1_047_rolllaeden.py) | Datenstrukturen | Tupel im Dictionary |
+| [1_047_rolllaeden](aufgaben/1_047_rolllaeden.py) | Datenstrukturen | Übung: Tupel und Dictionaries |
 | [1_048_druckerwartung](aufgaben/1_048_druckerwartung.py) | Programmaufbau | Docstrings und Kommentare |
 | [1_049_ratedauer](aufgaben/1_049_ratedauer.py) | Programmaufbau | main und __name__ |
 

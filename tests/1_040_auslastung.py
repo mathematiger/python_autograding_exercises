@@ -49,6 +49,16 @@ TIPP_ANZAHL = (
 )
 
 
+def tipp_nur_ein_wert(ergebnis, erwartet):
+    """Gibt einen Tipp zurück, wenn anzahl_alarme falsch zählt und bei drei Alarmen nur einen meldet."""
+    if ergebnis == erwartet or ergebnis is None or anzahl_alarme([90, 90, 90], 50) != 1:
+        return ""
+    return (
+        "\nTipp: Ihr Ergebnis passt dazu, dass nur ein Wert gezählt wird. Steht return eingerückt in der "
+        "Schleife? Es gehört nach der Schleife. Den Zähler setzen Sie einmal vor der Schleife auf 0, nicht in ihr."
+    )
+
+
 def benutzt_ist_alarm(funktion, *argumente):
     """Ruft funktion(*argumente) auf und gibt zurück, ob dabei ist_alarm aufgerufen wurde."""
     namensraum = globals()
@@ -82,8 +92,9 @@ assert ergebnis == False, f"ist_alarm(45, 80) ergibt {ergebnis!r}, erwartet war 
 # ist_alarm: ein Wert genau auf der Grenze ist kein Alarm
 ergebnis = ist_alarm(80, 80)
 assert ergebnis == False, (
-    f"ist_alarm(80, 80) ergibt {ergebnis!r}, erwartet war False (genau auf der Grenze ist noch kein Alarm).\n"
-    "Tipp: Benutzen Sie > statt >=."
+    f"ist_alarm(80, 80) ergibt {ergebnis!r}, erwartet war False (genau auf der Grenze ist noch kein Alarm)."
+    + ("\nTipp: Benutzen Sie > statt >=." if ergebnis is True else "")
+    + ("\nTipp: Geben Sie das Ergebnis mit return zurück." if ergebnis is None else "")
 )
 
 # ist_alarm: die Reihenfolge der Parameter stimmt
@@ -117,13 +128,17 @@ assert benutzt_ist_alarm(statuszeile, 2, 92, 80), (
 # anzahl_alarme im Beispiel
 ergebnis = anzahl_alarme([45, 92, 80, 81], 80)
 assert ergebnis == 2, (
-    f"anzahl_alarme([45, 92, 80, 81], 80) ergibt {ergebnis!r}, erwartet war 2." + tipp_bei_none(ergebnis, TIPP_ANZAHL)
+    f"anzahl_alarme([45, 92, 80, 81], 80) ergibt {ergebnis!r}, erwartet war 2."
+    + tipp_bei_none(ergebnis, TIPP_ANZAHL)
+    + tipp_nur_ein_wert(ergebnis, 2)
 )
 
 # anzahl_alarme mit anderen Werten (nicht fest hinschreiben!)
 ergebnis = anzahl_alarme([10, 60, 70, 55, 90], 50)
 assert ergebnis == 4, (
-    f"anzahl_alarme([10, 60, 70, 55, 90], 50) ergibt {ergebnis!r}, erwartet war 4." + tipp_bei_none(ergebnis, TIPP_ANZAHL)
+    f"anzahl_alarme([10, 60, 70, 55, 90], 50) ergibt {ergebnis!r}, erwartet war 4."
+    + tipp_bei_none(ergebnis, TIPP_ANZAHL)
+    + tipp_nur_ein_wert(ergebnis, 4)
 )
 
 # anzahl_alarme mit einer leeren Liste

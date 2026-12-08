@@ -27,10 +27,19 @@ def jede_zahl_in_eigener_zeile(ausgabe):
     return True
 
 
+def zeilen_tipp(ausgabe):
+    """Tipp passend zum Fehlerbild: mehrere Zahlen in einer Zeile, keine Ausgabe oder zusätzlicher Text."""
+    for zeile in ausgabe.splitlines():
+        if len(re.findall(r"\d+", zeile)) > 1:
+            return 'Tipp: Ein einfaches print(zahl) ohne end=" " beginnt nach jeder Zahl eine neue Zeile.'
+    if not ausgabe.strip():
+        return "Tipp: Ihr Programm gibt noch nichts aus; print(zahl) gehört eingerückt in die Schleife."
+    return "Tipp: Geben Sie nur die Zahlen aus, sonst nichts."
+
+
 # Jede Zahl steht in einer eigenen Zeile
 assert jede_zahl_in_eigener_zeile(AUSGABE), (
-    f"Erwartet war eine Zahl je Zeile, untereinander. Ihr Programm gibt aus:\n{AUSGABE}\n"
-    'Tipp: Ein einfaches print(zahl) ohne end=" " beginnt nach jeder Zahl eine neue Zeile.'
+    f"Erwartet war eine Zahl je Zeile, untereinander. Ihr Programm gibt aus:\n{AUSGABE}\n" + zeilen_tipp(AUSGABE)
 )
 
 # Eine for-Schleife wird benutzt
@@ -64,14 +73,24 @@ def prints_im_programm():
     return anzahl, variabel_in_for
 
 
+def print_meldung(anzahl):
+    """Meldung, wenn nicht genau ein print in der for-Schleife die Schleifenvariable ausgibt."""
+    if anzahl == 1:
+        anfang = "Ihr print steht nicht in einer for-Schleife oder gibt nur feste Werte aus.\n"
+    else:
+        anfang = (
+            f"Ihr Programm enthält {anzahl}-mal print; erwartet war genau ein print in der for-Schleife, "
+            "das die Schleifenvariable ausgibt.\n"
+        )
+    return (
+        anfang + "Tipp: print(zahl) im eingerückten Block gibt bei jedem Durchlauf die aktuelle Zahl aus. "
+        'Fest hingeschriebene Zahlen wie print("1\\n2\\n3\\n4\\n5") gelten nicht.'
+    )
+
+
 # Die Zahlen kommen aus der Schleife, nicht fest hingeschrieben
 anzahl_print, variabel_in_for = prints_im_programm()
-assert anzahl_print == 1 and variabel_in_for, (
-    f"Ihr Programm enthält {anzahl_print}-mal print; erwartet war genau ein print in der for-Schleife, "
-    "das die Schleifenvariable ausgibt.\n"
-    "Tipp: print(zahl) im eingerückten Block gibt bei jedem Durchlauf die aktuelle Zahl aus. "
-    'Fest hingeschriebene Zahlen wie print("1\\n2\\n3\\n4\\n5") gelten nicht.'
-)
+assert anzahl_print == 1 and variabel_in_for, print_meldung(anzahl_print)
 
 
 def zahl_der_print_aufrufe():

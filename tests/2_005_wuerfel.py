@@ -5,7 +5,16 @@
 # inhalt: Raten und Prüfen
 
 # 27 Klötze ergeben einen Würfel mit Kantenlänge 3
-assert kantenlaenge(27) == 3, f"kantenlaenge(27) ergibt {kantenlaenge(27)!r}, erwartet war 3."
+ergebnis = kantenlaenge(27)
+if ergebnis == -1 and kantenlaenge(8) == -1 and verwendet("while"):
+    # Fehlerbild von while k * k * k <= anzahl: k läuft eins zu weit, und auch Würfelzahlen ergeben -1
+    hinweis = (
+        "\nTipp: Ihre Funktion liefert auch für Würfelzahlen -1. Läuft die Schleife einen Schritt zu weit? "
+        "Mit while k * k * k < anzahl (nicht <=) bleibt k beim ersten Würfel stehen, der groß genug ist."
+    )
+else:
+    hinweis = ""
+assert ergebnis == 3, f"kantenlaenge(27) ergibt {ergebnis!r}, erwartet war 3.{hinweis}"
 
 # Weitere Würfelzahlen (nicht fest 3 hinschreiben!)
 for anzahl, erwartet in [(1, 1), (8, 2), (64, 4), (1000, 10), (1000000, 100)]:

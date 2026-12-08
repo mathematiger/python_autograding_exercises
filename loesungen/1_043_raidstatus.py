@@ -35,7 +35,7 @@ nach hinten:
 
 gibt nacheinander U, _ und U aus, jedes in einer eigenen Zeile. Mit
 einem Zähler, der vor der Schleife bei 0 beginnt und in der Schleife
-unter einer Bedingung um 1 wächst (Aufgabe 1_025), zählt man so
+unter einer Bedingung um 1 wächst (Aufgaben 1_025 und 1_026), zählt man so
 bestimmte Zeichen.
 """
 
