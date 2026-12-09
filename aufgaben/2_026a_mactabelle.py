@@ -1,0 +1,96 @@
+"""Aufgabe 2_026a – MAC-Tabelle                                  Stufe 2 ★★☆☆☆
+
+Jedes Gerät im Netzwerk hat eine feste Hardware-Adresse, die MAC-Adresse,
+etwa "3c:52:82:0a:11:f0". Ein Switch merkt sich in seiner MAC-Tabelle, an
+welchem seiner Anschlüsse (Ports, nummeriert ab 1) welches Gerät hängt,
+damit er Daten nur an diesen Port schickt. Die Tabelle ist ein Dictionary
+von der MAC-Adresse zur Portnummer. Ein Monitoring-Werkzeug soll diese
+Tabelle pflegen und auswerten. Schreiben Sie drei Funktionen:
+
+- `lernen(tabelle, gelernt)` übernimmt alle Einträge des Dictionarys
+  gelernt (frisch gelernte Adressen, ebenfalls MAC-Adresse → Port) in
+  tabelle. Steht eine MAC-Adresse schon in tabelle, gilt der neue Port,
+  denn das Gerät wurde umgesteckt. Benutzen Sie update.
+- `macs_pro_port(tabelle)` gibt ein neues Dictionary zurück, das jedem
+  Port die Liste seiner MAC-Adressen zuordnet, in der Reihenfolge, in der
+  sie in tabelle stehen. Ports ohne Gerät kommen nicht vor. Benutzen Sie
+  setdefault.
+- `entferne_abgelaufene(tabelle, abgelaufen)` entfernt die MAC-Adressen
+  aus der Liste abgelaufen aus tabelle (Geräte, die sich zu lange nicht
+  gemeldet haben) und gibt zurück, wie viele Einträge tatsächlich
+  entfernt wurden. Adressen, die nicht (mehr) in tabelle stehen, werden
+  übersprungen. Benutzen Sie pop mit einem Standardwert.
+
+lernen und entferne_abgelaufene verändern das übergebene Dictionary
+tabelle selbst und lassen gelernt und abgelaufen unverändert; lernen gibt
+nichts zurück. macs_pro_port lässt tabelle unverändert.
+
+    tabelle = {"3c:52:82:0a:11:f0": 1, "00:1b:44:11:3a:b7": 5}
+    lernen(tabelle, {"f4:8e:38:2c:90:01": 5, "3c:52:82:0a:11:f0": 2})
+    tabelle   →  {"3c:52:82:0a:11:f0": 2, "00:1b:44:11:3a:b7": 5,
+                  "f4:8e:38:2c:90:01": 5}
+    macs_pro_port(tabelle)
+              →  {2: ["3c:52:82:0a:11:f0"],
+                  5: ["00:1b:44:11:3a:b7", "f4:8e:38:2c:90:01"]}
+    entferne_abgelaufene(tabelle, ["00:1b:44:11:3a:b7", "aa:bb:cc:dd:ee:ff"])
+              →  1
+    tabelle   →  {"3c:52:82:0a:11:f0": 2, "f4:8e:38:2c:90:01": 5}
+
+Grenzen: tabelle und gelernt haben je 0 bis 100 000 Einträge. Eine
+MAC-Adresse ist ein Text aus sechs zweistelligen Hexadezimalzahlen in
+Kleinbuchstaben mit Doppelpunkten dazwischen, ein Port eine ganze Zahl
+von 1 bis 48. abgelaufen ist eine Liste mit 0 bis 100 000 MAC-Adressen,
+darunter auch solche, die nicht in tabelle stehen, und manche doppelt.
+
+Hintergrund: Drei Methoden von Dictionaries ersparen das if mit in aus
+Aufgabe 2_025, wie get in Aufgabe 2_026:
+
+    d = {"a": 1}
+    d.update({"a": 7, "b": 2})    # d ist {"a": 7, "b": 2}
+    d.setdefault("c", [])         # legt d["c"] = [] an, liefert diese Liste
+    d.setdefault("a", [])         # liefert 7, d bleibt, wie es ist
+    d.pop("b")                    # liefert 2 und entfernt "b"
+    d.pop("x", None)              # liefert None, kein KeyError
+
+update übernimmt alle Einträge eines anderen Dictionarys und überschreibt
+dabei vorhandene Schlüssel. setdefault(schluessel, standard) liefert den
+Wert zum Schlüssel; fehlt er, trägt es vorher standard ein. Darum hängt
+gruppen.setdefault(port, []).append(mac) die Adresse an die Liste des
+Ports an und legt die Liste beim ersten Mal an. Mit get ginge das nicht:
+gruppen.get(port, []) liefert eine neue leere Liste, die nicht im
+Dictionary steht, und das append ginge verloren. pop(schluessel) entfernt
+einen Eintrag und gibt seinen Wert zurück; ohne zweites Argument gibt es
+bei einem fehlenden Schlüssel einen KeyError, mit pop(schluessel, None)
+kommt stattdessen None zurück.
+
+Vorsicht: in prüft bei Dictionaries nur die Schlüssel, nicht die Werte.
+2 in tabelle fragt, ob 2 eine MAC-Adresse ist (nein); ob ein Gerät an
+Port 2 hängt, fragt 2 in tabelle.values(). Eine Funktion, die tabelle
+mit update oder pop verändert, verändert das Dictionary des Aufrufers,
+denn beide Namen bezeichnen dasselbe Objekt. tabelle = {…} in der
+Funktion dagegen legt nur ein neues Dictionary unter dem lokalen Namen
+an, und der Aufrufer merkt nichts davon.
+"""
+
+
+def lernen(tabelle, gelernt):
+    """Übernimmt die Einträge aus gelernt in tabelle; neue Ports überschreiben alte."""
+    pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
+
+
+def macs_pro_port(tabelle):
+    """Gibt ein neues Dictionary Port → Liste der MAC-Adressen an diesem Port zurück."""
+    pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
+
+
+def entferne_abgelaufene(tabelle, abgelaufen):
+    """Entfernt die abgelaufenen MAC-Adressen aus tabelle und gibt zurück, wie viele es waren."""
+    pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
+
+
+tabelle = {"3c:52:82:0a:11:f0": 1, "00:1b:44:11:3a:b7": 5}
+lernen(tabelle, {"f4:8e:38:2c:90:01": 5, "3c:52:82:0a:11:f0": 2})
+print(tabelle)
+print(macs_pro_port(tabelle))
+print(entferne_abgelaufene(tabelle, ["00:1b:44:11:3a:b7", "aa:bb:cc:dd:ee:ff"]))
+print(tabelle)

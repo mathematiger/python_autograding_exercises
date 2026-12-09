@@ -38,12 +38,12 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [Bedingungen & Schleifen](#thema-kontrollfluss) | 16 | 8 | 8 | 15 | 5 | `python pruefe.py kontrollfluss` |
 | [Funktionen](#thema-funktionen) | 5 | 7 | 5 | 15 | 6 | `python pruefe.py funktionen` |
 | [Algorithmen & Rekursion](#thema-algorithmen) | 1 | 16 | 28 | 9 | 3 | `python pruefe.py algorithmen` |
-| [Datenstrukturen](#thema-datenstrukturen) | 9 | 14 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
+| [Datenstrukturen](#thema-datenstrukturen) | 10 | 15 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
 | [Fehler & Testen](#thema-fehler) |  | 5 | 11 | 5 | 4 | `python pruefe.py fehler` |
 | [Klassen & Objekte](#thema-klassen) |  |  | 5 | 14 | 18 | `python pruefe.py klassen` |
 | [Programmaufbau](#thema-programmaufbau) | 2 | 1 | 2 | 3 | 2 | `python pruefe.py programmaufbau` |
 | [Nebenläufigkeit](#thema-nebenlaeufigkeit) |  |  |  | 1 | 10 | `python pruefe.py nebenlaeufigkeit` |
-| [Datenanalyse](#thema-datenanalyse) |  | 2 | 7 | 10 | 6 | `python pruefe.py datenanalyse` |
+| [Datenanalyse](#thema-datenanalyse) |  | 2 | 8 | 10 | 7 | `python pruefe.py datenanalyse` |
 
 <a name="thema-texte_zahlen"></a>
 <details>
@@ -273,13 +273,14 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-datenstrukturen"></a>
 <details>
-<summary><b>Datenstrukturen</b> (41 Aufgaben)</summary>
+<summary><b>Datenstrukturen</b> (43 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
 | [1_027_meilensteine](aufgaben/1_027_meilensteine.py) | ★☆☆☆☆ | Listen: Index und len |
 | [1_029_cpu_alarme](aufgaben/1_029_cpu_alarme.py) | ★☆☆☆☆ | Liste mit append aufbauen |
 | [1_030_geraeteliste](aufgaben/1_030_geraeteliste.py) | ★☆☆☆☆ | Listen verändern: ersetzen, remove |
+| [1_030a_hostliste](aufgaben/1_030a_hostliste.py) | ★☆☆☆☆ | Listen verändern: pop, extend, insert |
 | [1_031_auftragszeiten](aufgaben/1_031_auftragszeiten.py) | ★☆☆☆☆ | min, max, sum, sorted |
 | [1_032_ticketbewertung](aufgaben/1_032_ticketbewertung.py) | ★☆☆☆☆ | Übung: Listen |
 | [1_044_lebenszykluskosten](aufgaben/1_044_lebenszykluskosten.py) | ★☆☆☆☆ | Tupel bauen und auspacken |
@@ -294,6 +295,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_024_fehlversuche](aufgaben/2_024_fehlversuche.py) | ★★☆☆☆ | Übung: Listen |
 | [2_025_dnsanfragen](aufgaben/2_025_dnsanfragen.py) | ★★☆☆☆ | Dictionaries zählen |
 | [2_026_containerspeicher](aufgaben/2_026_containerspeicher.py) | ★★☆☆☆ | get mit Standardwert |
+| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | ★★☆☆☆ | Dictionaries pflegen: update, setdefault, pop |
 | [2_027_fehlerbericht](aufgaben/2_027_fehlerbericht.py) | ★★☆☆☆ | Dictionary als Datensatz |
 | [2_028_menuepunkte](aufgaben/2_028_menuepunkte.py) | ★★☆☆☆ | Mengen: Schnitt, Vereinigung |
 | [2_029_risikomatrix](aufgaben/2_029_risikomatrix.py) | ★★☆☆☆ | Tupel als Dictionary-Schlüssel |
@@ -442,7 +444,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-datenanalyse"></a>
 <details>
-<summary><b>Datenanalyse</b> (25 Aufgaben)</summary>
+<summary><b>Datenanalyse</b> (27 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -450,6 +452,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_041_maskenzeiten](aufgaben/2_041_maskenzeiten.py) | ★★☆☆☆ | Summe je Kategorie |
 | [3_013_testquoten](aufgaben/3_013_testquoten.py) | ★★★☆☆ | numpy: Arrays, elementweise rechnen |
 | [3_014_usability](aufgaben/3_014_usability.py) | ★★★☆☆ | numpy: Masken, sum, mean, max |
+| [3_014a_timeouts](aufgaben/3_014a_timeouts.py) | ★★★☆☆ | numpy: nan, argmax, argsort, where |
 | [3_038_kundenstamm](aufgaben/3_038_kundenstamm.py) | ★★★☆☆ | pandas: DataFrame, Spalten |
 | [3_041_sprintauswahl](aufgaben/3_041_sprintauswahl.py) | ★★★☆☆ | pandas: Masken, sort_values |
 | [3_044_speicherprognose](aufgaben/3_044_speicherprognose.py) | ★★★☆☆ | pandas: neue Spalten berechnen |
@@ -471,13 +474,14 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [5_012_kundenimport](aufgaben/5_012_kundenimport.py) | ★★★★★ | polars Lazy-Modus |
 | [5_015_soll_ist](aufgaben/5_015_soll_ist.py) | ★★★★★ | pandas, polars und SQL im Vergleich |
 | [5_018_loeschfristen](aufgaben/5_018_loeschfristen.py) | ★★★★★ | Projekt: bereinigen, verknüpfen, auswerten |
+| [5_021a_pingpuffer](aufgaben/5_021a_pingpuffer.py) | ★★★★★ | numpy: Puffer mit fester Kapazität |
 
 </details>
 
 ### Nach Stufe
 
 <details>
-<summary><b>Stufe 1 ★☆☆☆☆: Erste Schritte mit vorgegebenem Code</b> (49 Aufgaben)</summary>
+<summary><b>Stufe 1 ★☆☆☆☆: Erste Schritte mit vorgegebenem Code</b> (50 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -511,6 +515,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [1_028_fehlende_werte](aufgaben/1_028_fehlende_werte.py) | Bedingungen & Schleifen | for über eine Liste |
 | [1_029_cpu_alarme](aufgaben/1_029_cpu_alarme.py) | Datenstrukturen | Liste mit append aufbauen |
 | [1_030_geraeteliste](aufgaben/1_030_geraeteliste.py) | Datenstrukturen | Listen verändern: ersetzen, remove |
+| [1_030a_hostliste](aufgaben/1_030a_hostliste.py) | Datenstrukturen | Listen verändern: pop, extend, insert |
 | [1_031_auftragszeiten](aufgaben/1_031_auftragszeiten.py) | Datenstrukturen | min, max, sum, sorted |
 | [1_032_ticketbewertung](aufgaben/1_032_ticketbewertung.py) | Datenstrukturen | Übung: Listen |
 | [1_033_schriftgroesse](aufgaben/1_033_schriftgroesse.py) | Bedingungen & Schleifen | while-Schleife |
@@ -534,7 +539,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 2 ★★☆☆☆: Kleine Programme selbst schreiben</b> (60 Aufgaben)</summary>
+<summary><b>Stufe 2 ★★☆☆☆: Kleine Programme selbst schreiben</b> (61 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -564,6 +569,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_024_fehlversuche](aufgaben/2_024_fehlversuche.py) | Datenstrukturen | Übung: Listen |
 | [2_025_dnsanfragen](aufgaben/2_025_dnsanfragen.py) | Datenstrukturen | Dictionaries zählen |
 | [2_026_containerspeicher](aufgaben/2_026_containerspeicher.py) | Datenstrukturen | get mit Standardwert |
+| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | Datenstrukturen | Dictionaries pflegen: update, setdefault, pop |
 | [2_027_fehlerbericht](aufgaben/2_027_fehlerbericht.py) | Datenstrukturen | Dictionary als Datensatz |
 | [2_028_menuepunkte](aufgaben/2_028_menuepunkte.py) | Datenstrukturen | Mengen: Schnitt, Vereinigung |
 | [2_029_risikomatrix](aufgaben/2_029_risikomatrix.py) | Datenstrukturen | Tupel als Dictionary-Schlüssel |
@@ -602,7 +608,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (78 Aufgaben)</summary>
+<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (79 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -620,6 +626,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_012_portbereich](aufgaben/3_012_portbereich.py) | Fehler & Testen | Äquivalenzklassen und Grenzwerte |
 | [3_013_testquoten](aufgaben/3_013_testquoten.py) | Datenanalyse | numpy: Arrays, elementweise rechnen |
 | [3_014_usability](aufgaben/3_014_usability.py) | Datenanalyse | numpy: Masken, sum, mean, max |
+| [3_014a_timeouts](aufgaben/3_014a_timeouts.py) | Datenanalyse | numpy: nan, argmax, argsort, where |
 | [3_015_burndown](aufgaben/3_015_burndown.py) | Fehler & Testen | Debugging mit Wertetabelle |
 | [3_016_kundenimport](aufgaben/3_016_kundenimport.py) | Fehler & Testen | Traceback lesen |
 | [3_017_lastspitzen](aufgaben/3_017_lastspitzen.py) | Bedingungen & Schleifen | List Comprehension |
@@ -785,7 +792,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 5 ★★★★★: Verstehen, wie Python arbeitet</b> (63 Aufgaben)</summary>
+<summary><b>Stufe 5 ★★★★★: Verstehen, wie Python arbeitet</b> (64 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -810,6 +817,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [5_019_datenmenge](aufgaben/5_019_datenmenge.py) | Klassen & Objekte | `__add__`, `__radd__`, `__iadd__` |
 | [5_020_betriebsprotokoll](aufgaben/5_020_betriebsprotokoll.py) | Klassen & Objekte | `__call__` und Dekorator-Klassen |
 | [5_021_messreihe](aufgaben/5_021_messreihe.py) | Datenstrukturen | Eigene Sequenz mit Slices |
+| [5_021a_pingpuffer](aufgaben/5_021a_pingpuffer.py) | Datenanalyse | numpy: Puffer mit fester Kapazität |
 | [5_022_backlog](aufgaben/5_022_backlog.py) | Datenstrukturen | Eigenes Mapping mit MutableMapping |
 | [5_023_wahrheitswert](aufgaben/5_023_wahrheitswert.py) | Klassen & Objekte | __bool__ und __len__ |
 | [5_024_datenmenge_format](aufgaben/5_024_datenmenge_format.py) | Klassen & Objekte | __format__ mit eigener Spec |

@@ -1,0 +1,60 @@
+"""Aufgabe 1_030a – Hostliste                                    Stufe 1 ★☆☆☆☆
+
+Ein Monitoring-Server schickt der Reihe nach jedem Rechner (Host) im
+Firmennetz ein ping und prüft, ob er antwortet. Welche Hosts er prüft,
+steht in einer Liste. Am Morgen ändert die Netzwerkadministratorin die
+Liste in drei Schritten: Ein Host ist ausgefallen; sie nimmt ihn aus der
+Liste und meldet ihn als Störung. Dann kommen einige neue Hosts hinten
+dazu. Zum Schluss setzt sie einen Host, der dringend geprüft werden
+muss, ganz an den Anfang. Das Programm fragt nach der Liste der Hosts
+(durch Kommas getrennt), nach der Nummer des ausgefallenen Hosts
+(gezählt ab 1), nach den neuen Hosts (durch Kommas getrennt) und nach
+dem dringenden Host. Ergänzen Sie drei Zeilen, in dieser Reihenfolge:
+
+1. Nehmen Sie den ausgefallenen Host mit pop aus der Liste hosts und
+   speichern Sie ihn in der Variablen ausgefallen. Die Nummer zählt in
+   der Liste, wie sie eingegeben wurde.
+2. Hängen Sie alle neuen Hosts aus der Liste neue mit extend hinten an.
+3. Fügen Sie den dringenden Host mit insert ganz vorn ein.
+
+Bei den Eingaben srv-web01,srv-db01,sw-etage2,ap-foyer und 2 und
+nas-backup,drucker-3og und fw-zentrale:
+
+    Störung gemeldet: srv-db01
+    Überwacht werden 6 Hosts:
+    - fw-zentrale
+    - srv-web01
+    - sw-etage2
+    - ap-foyer
+    - nas-backup
+    - drucker-3og
+
+Grenzen: Die Liste hat 1 bis 20 Hosts, es gibt 1 bis 10 neue Hosts.
+Alle Namen (auch der des dringenden Hosts) sind verschieden, nicht leer
+und ohne Komma. Die Nummer ist eine ganze Zahl von 1 bis zur Anzahl der
+Hosts in der Liste.
+
+Hintergrund: Wie append (Aufgabe 1_029) und remove (Aufgabe 1_030)
+verändern drei weitere Methoden die Liste selbst. liste.extend(andere)
+hängt alle Elemente der Liste andere einzeln hinten an; append(andere)
+hinge dagegen die ganze Liste als ein einziges Element an.
+liste.insert(index, wert) fügt wert an der Stelle index ein, alles
+dahinter rutscht eine Stelle nach hinten; insert(0, wert) setzt ihn ganz
+nach vorn. liste.pop(index) nimmt das Element an der Stelle index heraus
+und gibt es zurück, sodass man es in einer Variablen speichern kann
+(remove gibt nichts zurück); pop() ohne Index nimmt das letzte. Nach
+farben = ["rot", "gelb", "blau"] liefert farben.pop(1) den Text "gelb",
+und farben ist danach ["rot", "blau"].
+"""
+
+hosts = input("Überwachte Hosts, durch Kommas getrennt: ").split(",")
+nummer = int(input("Nummer des ausgefallenen Hosts: "))
+neue = input("Neue Hosts, durch Kommas getrennt: ").split(",")
+dringend = input("Dringend zu prüfender Host: ")
+
+pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
+
+print(f"Störung gemeldet: {ausgefallen}")
+print(f"Überwacht werden {len(hosts)} Hosts:")
+for host in hosts:
+    print(f"- {host}")
