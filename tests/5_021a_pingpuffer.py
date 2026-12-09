@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_021a_pingpuffer.py - nicht von Hand ändern.
 # vorlage-hash: df3f68dee96f3dce
-# text-hash: db0a27e1a2135b86
+# text-hash: e7d88548642cd6ec
 # thema: datenanalyse
 # inhalt: numpy: Puffer mit fester Kapazität
 
@@ -46,11 +46,17 @@ puffer = gefuellt(4, [23, 41, 18])
 ergebnis, fehler = versuche(lambda: puffer.kapazitaet)
 assert ergebnis == 4, f"PingPuffer(4).kapazitaet ergibt {ergebnis!r} {fehler or ''}, erwartet war 4."
 
-# Ein Index zählt bis zum Füllstand, auch von hinten
+# Ein Index liefert den geschriebenen Wert
 puffer = gefuellt(4, [23, 41, 18])
-ergebnis, fehler = versuche(lambda: [puffer[0], puffer[2], puffer[-1], puffer[-3]])
-assert ergebnis == [23, 18, 18, 23], (
-    f"puffer[0], puffer[2], puffer[-1], puffer[-3] ergeben {ergebnis!r} {fehler or ''}, erwartet war [23, 18, 18, 23].\n"
+ergebnis, fehler = versuche(lambda: [puffer[0], puffer[2]])
+assert ergebnis == [23, 18], f"puffer[0], puffer[2] ergeben {ergebnis!r} {fehler or ''}, erwartet war [23, 18]."
+
+# Ein negativer Index zählt vom Füllstand aus, nicht vom Ende des Arrays
+puffer = gefuellt(4, [23, 41, 18])
+ergebnis, fehler = versuche(lambda: [puffer[-1], puffer[-3]])
+assert ergebnis == [18, 23], (
+    f"puffer[-1], puffer[-3] bei 3 geschriebenen Werten (Kapazität 4) ergeben {ergebnis!r} {fehler or ''}, "
+    "erwartet war [18, 23].\n"
     "Tipp: puffer[-1] ist der zuletzt geschriebene Wert, nicht die letzte Stelle des Arrays; "
     "nehmen Sie self._daten[:self._anzahl][index]."
 )
@@ -90,6 +96,14 @@ for ausschnitt in [slice(None, None, -1), slice(-2, None), slice(1, 100, 2), sli
         f"puffer[{ausschnitt.start}:{ausschnitt.stop}:{ausschnitt.step}] bei den Werten {liste} (Kapazität 10) ergibt "
         f"{ergebnis!r} {fehler or ''}, erwartet war ein Array mit {liste[ausschnitt]}."
     )
+
+# numpy-Ganzzahlen als Index, etwa ein Ergebnis von np.argmax
+puffer = gefuellt(4, [23, 41, 18])
+ergebnis, fehler = versuche(lambda: [puffer[np.int64(1)], puffer[np.argmax(np.array([5, 9, 2]))]])
+assert ergebnis == [41, 41], (
+    f"puffer[np.int64(1)] und puffer[np.argmax(...)] ergeben {ergebnis!r} {fehler or ''}, erwartet war [41, 41].\n"
+    "Tipp: Wie bei append gelten auch numpy-Ganzzahlen (np.integer) als ganze Zahl."
+)
 
 # Andere Typen als Index: TypeError
 puffer = gefuellt(4, [23, 41, 18])
@@ -236,10 +250,11 @@ assert ergebnis == [7, 8, 9] and puffer._daten is array_vorher, (
 # Leerer Puffer: len 0, jeder Index ein IndexError
 puffer = PingPuffer(5)
 ergebnis, fehler = versuche(lambda: (len(puffer), [int(w) for w in puffer], puffer[:].tolist()))
-fehler_index = versuche(lambda: puffer[0])[1]
+wert_index, fehler_index = versuche(lambda: puffer[0])
+beschreibung_index = repr(fehler_index) if fehler_index else f"den Wert {wert_index!r} statt eines Fehlers"
 assert ergebnis == (0, [], []) and isinstance(fehler_index, IndexError), (
-    f"Für einen leeren Puffer ergeben len, list und puffer[:] {ergebnis!r} {fehler or ''} und puffer[0] "
-    f"{fehler_index!r}; erwartet war (0, [], []) und ein IndexError."
+    f"Für einen leeren Puffer ergeben len, list und puffer[:] {ergebnis!r} {fehler or ''}, und puffer[0] liefert "
+    f"{beschreibung_index}; erwartet war (0, [], []) und ein IndexError."
 )
 
 # Kapazität 1

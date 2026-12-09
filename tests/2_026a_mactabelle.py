@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_026a_mactabelle.py - nicht von Hand ändern.
 # vorlage-hash: 5f946c74596fb27d
-# text-hash: 7d87b63232128444
+# text-hash: 6192eca3c5e0cfbd
 # thema: datenstrukturen
 # inhalt: Dictionaries pflegen: update, setdefault, pop
 

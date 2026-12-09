@@ -7,11 +7,13 @@ Jedes Gerät im Netzwerk hat eine feste Hardware-Adresse, die MAC-Adresse,
 etwa "3c:52:82:0a:11:f0". Ein Switch merkt sich in seiner MAC-Tabelle, an
 welchem seiner Anschlüsse (Ports, nummeriert ab 1) welches Gerät hängt,
 damit er Daten nur an diesen Port schickt. Die Tabelle ist ein Dictionary
-von der MAC-Adresse zur Portnummer. Ein Monitoring-Werkzeug soll diese
-Tabelle pflegen und auswerten. Schreiben Sie drei Funktionen:
+von der MAC-Adresse zur Portnummer. Ein Monitoring-Werkzeug fragt den
+Switch regelmäßig ab, führt eine eigene Kopie dieser Tabelle und wertet
+sie aus. Schreiben Sie drei Funktionen:
 
 - `lernen(tabelle, gelernt)` übernimmt alle Einträge des Dictionarys
-  gelernt (frisch gelernte Adressen, ebenfalls MAC-Adresse → Port) in
+  gelernt (was der Switch seit der letzten Abfrage neu gelernt hat,
+  ebenfalls MAC-Adresse → Port) in
   tabelle. Steht eine MAC-Adresse schon in tabelle, gilt der neue Port,
   denn das Gerät wurde umgesteckt. Benutzen Sie update.
 - `macs_pro_port(tabelle)` gibt ein neues Dictionary zurück, das jedem
@@ -19,8 +21,9 @@ Tabelle pflegen und auswerten. Schreiben Sie drei Funktionen:
   sie in tabelle stehen. Ports ohne Gerät kommen nicht vor. Benutzen Sie
   setdefault.
 - `entferne_abgelaufene(tabelle, abgelaufen)` entfernt die MAC-Adressen
-  aus der Liste abgelaufen aus tabelle (Geräte, die sich zu lange nicht
-  gemeldet haben) und gibt zurück, wie viele Einträge tatsächlich
+  aus der Liste abgelaufen aus tabelle (Einträge, die der Switch
+  inzwischen gelöscht hat, weil er von diesen Geräten zu lange nichts
+  mehr empfangen hat) und gibt zurück, wie viele Einträge tatsächlich
   entfernt wurden. Adressen, die nicht (mehr) in tabelle stehen, werden
   übersprungen. Benutzen Sie pop mit einem Standardwert.
 
@@ -45,8 +48,8 @@ Kleinbuchstaben mit Doppelpunkten dazwischen, ein Port eine ganze Zahl
 von 1 bis 48. abgelaufen ist eine Liste mit 0 bis 100 000 MAC-Adressen,
 darunter auch solche, die nicht in tabelle stehen, und manche doppelt.
 
-Hintergrund: Drei Methoden von Dictionaries ersparen das if mit in aus
-Aufgabe 2_025, wie get in Aufgabe 2_026:
+Hintergrund: Wie get in Aufgabe 2_026 ersparen drei weitere Methoden
+von Dictionaries Schleifen und das if mit in aus Aufgabe 2_025:
 
     d = {"a": 1}
     d.update({"a": 7, "b": 2})    # d ist {"a": 7, "b": 2}
@@ -60,17 +63,19 @@ dabei vorhandene Schlüssel. setdefault(schluessel, standard) liefert den
 Wert zum Schlüssel; fehlt er, trägt es vorher standard ein. Darum hängt
 gruppen.setdefault(port, []).append(mac) die Adresse an die Liste des
 Ports an und legt die Liste beim ersten Mal an. Mit get ginge das nicht:
-gruppen.get(port, []) liefert eine neue leere Liste, die nicht im
-Dictionary steht, und das append ginge verloren. pop(schluessel) entfernt
+fehlt der Port, liefert gruppen.get(port, []) eine neue leere Liste, die
+nicht im Dictionary steht, und das append ginge verloren. pop(schluessel) entfernt
 einen Eintrag und gibt seinen Wert zurück; ohne zweites Argument gibt es
 bei einem fehlenden Schlüssel einen KeyError, mit pop(schluessel, None)
-kommt stattdessen None zurück.
+kommt stattdessen None zurück. Ob ein Wert None ist, prüft man mit
+wert is None bzw. wert is not None.
 
 Vorsicht: in prüft bei Dictionaries nur die Schlüssel, nicht die Werte.
 2 in tabelle fragt, ob 2 eine MAC-Adresse ist (nein); ob ein Gerät an
-Port 2 hängt, fragt 2 in tabelle.values(). Eine Funktion, die tabelle
-mit update oder pop verändert, verändert das Dictionary des Aufrufers,
-denn beide Namen bezeichnen dasselbe Objekt. tabelle = {…} in der
+Port 2 hängt, fragt 2 in tabelle.values(). Wie bei Listen (Aufgabe
+2_019) verändert eine Funktion, die tabelle mit update oder pop
+verändert, das Dictionary des Aufrufers, denn beide Namen bezeichnen
+dasselbe Objekt. tabelle = {…} in der
 Funktion dagegen legt nur ein neues Dictionary unter dem lokalen Namen
 an, und der Aufrufer merkt nichts davon.
 """
@@ -110,7 +115,8 @@ print(tabelle)
 # Aufrufers und überschreibt alte Ports. macs_pro_port läuft über tabelle.items() und hängt jede Adresse mit
 # gruppen.setdefault(port, []).append(mac) an die Liste ihres Ports, die setdefault beim ersten Mal anlegt.
 # entferne_abgelaufene ruft für jede Adresse tabelle.pop(mac, None) auf; kommt etwas anderes als None zurück,
-# stand die Adresse noch in der Tabelle, und der Zähler steigt.
+# stand die Adresse noch in der Tabelle, und der Zähler steigt. None taugt als Marke, weil ein Port nie None
+# ist; könnte None selbst ein Wert sein, prüft man vorher mit in.
 #
 # Anderer Weg: for mac, port in gelernt.items(): tabelle[mac] = port tut dasselbe wie update. Statt setdefault
 # geht if port not in gruppen: gruppen[port] = [] vor dem append. Statt pop mit Standardwert geht

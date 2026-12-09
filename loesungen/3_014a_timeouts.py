@@ -4,8 +4,8 @@
 """Aufgabe 3_014a – Timeouts                                     Stufe 3 ★★★☆☆
 
 Ein Monitoring-Server schickt jede Minute ein ping an alle Hosts im
-Netz und misst, wie viele Millisekunden (ms) die Antwort braucht. Bleibt
-die Antwort aus, ist das ein Timeout. Die Messungen einer Runde stehen in
+Netz und misst, wie viele Millisekunden (ms) die Antwort braucht. Kommt
+nach 1000 ms keine Antwort, gilt das als Timeout. Die Messungen einer Runde stehen in
 einem numpy-Array zeiten: Eintrag i gehört zu Host Nummer i, und für
 einen Timeout steht dort np.nan („not a number“), weil es keine Zeit
 gibt. Für den Netzwerkbericht schreiben Sie vier Auswertungen, alle ohne
@@ -17,12 +17,15 @@ Python-Schleife:
   Antwortzeit, als ganze Zahl; Timeouts zählen nicht mit. None, wenn
   kein Host geantwortet hat.
 - `langsamste_hosts(zeiten, k)`: die Nummern der k Hosts mit den
-  längsten Antwortzeiten, der langsamste zuerst, als Python-Liste.
+  längsten Antwortzeiten, der langsamste zuerst, als Python-Liste
+  gewöhnlicher ganzer Zahlen.
   Timeouts zählen nicht mit; haben weniger als k Hosts geantwortet,
   kommen nur diese.
 - `mit_strafwert(zeiten, strafe)`: ein neues Array, in dem jeder Timeout
   durch strafe ersetzt ist, damit spätere Rechnungen (Mittelwert,
-  Diagramm) mit Zahlen arbeiten. zeiten selbst bleibt unverändert.
+  Diagramm) mit Zahlen arbeiten. zeiten selbst bleibt unverändert. Der
+  Strafwert ist mindestens die Timeout-Grenze von 1000 ms, damit ein
+  Timeout nie schneller aussieht als eine echte Antwort.
 
     zeiten = np.array([12.5, np.nan, 48.0, 3.2, np.nan, 27.9])
     anzahl_timeouts(zeiten)          →  2
@@ -32,16 +35,18 @@ Python-Schleife:
     mit_strafwert(zeiten, 1000.0)    →  array([  12.5, 1000. ,   48. ,    3.2, 1000. ,   27.9])
 
 Grenzen: zeiten ist ein Array mit dtype float64 und 0 bis 10 000
-Einträgen; jeder ist np.nan oder eine Zahl von 0.1 bis 5000.0. Die Zeiten
+Einträgen; jeder ist np.nan oder eine Zahl von 0.01 bis 999.99. Die Zeiten
 der Hosts, die geantwortet haben, sind alle verschieden. 1 ≤ k ≤ 10 000
-und 0 ≤ strafe ≤ 10 000 sind Zahlen. Die Zahl der ausgeführten
+und 1000 ≤ strafe ≤ 10 000 sind Zahlen. Die Zahl der ausgeführten
 Python-Zeilen soll nicht mit der Länge des Arrays wachsen.
 
 Hintergrund: nan ist ein besonderer Kommazahl-Wert für „keine Zahl“.
-Jeder Vergleich mit nan ergibt False, sogar np.nan == np.nan. Darum
+Die Vergleiche ==, <, >, <= und >= mit nan ergeben immer False, sogar
+np.nan == np.nan; nur != ergibt immer True. Darum
 findet zeiten == np.nan nie etwas; die Maske der Timeouts liefert
 np.isnan(zeiten), ihr Gegenteil ~np.isnan(zeiten) (Masken: Aufgabe
-3_014). Jede Rechnung mit nan ergibt wieder nan: zeiten.max() und
+3_014). Rechnungen wie +, *, max und mean mit nan ergeben wieder nan:
+zeiten.max() und
 zeiten.mean() sind nan, sobald ein Timeout dabei ist.
 
 Oft braucht man nicht den größten Wert, sondern seine Stelle:
@@ -55,7 +60,7 @@ Oft braucht man nicht den größten Wert, sondern seine Stelle:
 
 argsort liefert die Indizes, die das Array aufsteigend sortieren:
 a[np.argsort(a)] ist sortiert. Mit -a steht der größte Wert vorn,
-und [:k] schneidet die ersten k ab. nan sortiert argsort immer ans Ende,
+und [:k] nimmt die ersten k. nan sortiert argsort immer ans Ende,
 auch bei -a. argmax nimmt nan als größten Wert; np.nanargmax überspringt
 nan, löst aber einen ValueError aus, wenn alles nan ist. np.where(maske,
 x, y) baut ein neues Array: an den Stellen mit True den Wert aus x, sonst
@@ -73,14 +78,14 @@ def anzahl_timeouts(zeiten):
 
 def langsamster_host(zeiten):
     """Gibt den Index der längsten Antwortzeit zurück, ohne Timeouts; None, wenn keiner geantwortet hat."""
-    if np.isnan(zeiten).all():
+    if anzahl_timeouts(zeiten) == len(zeiten):
         return None
     return int(np.nanargmax(zeiten))
 
 
 def langsamste_hosts(zeiten, k):
     """Gibt die Indizes der k längsten Antwortzeiten zurück, die längste zuerst, ohne Timeouts."""
-    geantwortet = int((~np.isnan(zeiten)).sum())
+    geantwortet = len(zeiten) - anzahl_timeouts(zeiten)
     reihenfolge = np.argsort(-zeiten)
     return reihenfolge[: min(k, geantwortet)].tolist()
 
@@ -98,8 +103,8 @@ print(mit_strafwert(zeiten, 1000.0).tolist())
 
 
 # Idee: np.isnan(zeiten) ist die Maske der Timeouts, ihre Summe deren Anzahl. Für den langsamsten Host
-# überspringt np.nanargmax die Timeouts; vorher fängt np.isnan(zeiten).all() den Fall ab, dass alles nan ist
-# (auch das leere Array, denn all() einer leeren Maske ist True). np.argsort(-zeiten) ordnet die Indizes von der
+# überspringt np.nanargmax die Timeouts; vorher fängt anzahl_timeouts(zeiten) == len(zeiten) den Fall ab, dass
+# alles nan ist (auch das leere Array: 0 == 0). np.argsort(-zeiten) ordnet die Indizes von der
 # längsten zur kürzesten Zeit, nan landet am Ende; davon nimmt man min(k, Anzahl der Antworten) und macht mit
 # .tolist() eine Liste daraus. np.where(np.isnan(zeiten), strafe, zeiten) baut ein neues Array.
 #

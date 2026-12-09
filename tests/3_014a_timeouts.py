@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_014a_timeouts.py - nicht von Hand ändern.
 # vorlage-hash: 6953a9d89bcfabdb
-# text-hash: 349afac3af50b056
+# text-hash: e6da9bc822082ee2
 # thema: datenanalyse
 # inhalt: numpy: nan, argmax, argsort, where
 
@@ -15,6 +15,13 @@ def runde(werte):
 def als_liste(array):
     """Macht aus einem Array eine Liste, in der nan als None steht, damit == vergleichen kann."""
     return [None if wert != wert else wert for wert in np.asarray(array).tolist()]
+
+
+def liste_von(ergebnis):
+    """Macht aus einem Array eine Liste, damit == den Inhalt vergleicht; den Typ prüft ein eigener Test."""
+    if isinstance(ergebnis, np.ndarray):
+        return ergebnis.tolist()
+    return ergebnis
 
 
 def versuche(funktion, *argumente):
@@ -36,7 +43,7 @@ assert ergebnis == 2, (
 )
 
 # anzahl_timeouts mit anderen Werten (nicht fest hinschreiben!)
-for werte, erwartet in [([None, None, None], 3), ([1.0, 2.0], 0), ([None, 0.1, None, 5000.0], 2)]:
+for werte, erwartet in [([None, None, None], 3), ([1.0, 2.0], 0), ([None, 0.01, None, 999.99], 2)]:
     ergebnis = versuche(anzahl_timeouts, runde(werte))
     assert ergebnis == erwartet, f"anzahl_timeouts({werte}) ergibt {ergebnis!r}, erwartet war {erwartet} (None steht für nan)."
 
@@ -62,12 +69,12 @@ assert ergebnis == 1, f"langsamster_host([3.0, 7.5, 7.4, 0.1]) ergibt {ergebnis!
 ergebnis = versuche(langsamster_host, runde([None, None]))
 assert ergebnis is None, (
     f"langsamster_host([None, None]) (alles nan) ergibt {ergebnis!r}, erwartet war None.\n"
-    "Tipp: np.nanargmax löst einen ValueError aus, wenn alles nan ist; prüfen Sie das vorher, etwa mit "
-    "np.isnan(zeiten).all()."
+    "Tipp: np.nanargmax löst einen ValueError aus, wenn alles nan ist; prüfen Sie das vorher, etwa ob "
+    "anzahl_timeouts(zeiten) == len(zeiten) ist."
 )
 
 # langsamste_hosts aus dem Beispiel, k = 2
-ergebnis = versuche(langsamste_hosts, zeiten, 2)
+ergebnis = liste_von(versuche(langsamste_hosts, zeiten, 2))
 assert ergebnis == [2, 5], (
     f"langsamste_hosts({als_liste(zeiten)}, 2) ergibt {ergebnis!r}, erwartet war [2, 5].\n"
     "Tipp: np.argsort(-zeiten) liefert die Indizes von der längsten zur kürzesten Zeit; [:k] nimmt die ersten k."
@@ -81,7 +88,7 @@ assert type(ergebnis) is list, (
 )
 
 # langsamste_hosts aus dem Beispiel, k = 10: nur die vier Hosts, die geantwortet haben
-ergebnis = versuche(langsamste_hosts, zeiten, 10)
+ergebnis = liste_von(versuche(langsamste_hosts, zeiten, 10))
 assert ergebnis == [2, 5, 0, 3], (
     f"langsamste_hosts({als_liste(zeiten)}, 10) ergibt {ergebnis!r}, erwartet war [2, 5, 0, 3].\n"
     "Tipp: argsort sortiert nan ans Ende; nehmen Sie höchstens so viele Indizes, wie Hosts geantwortet haben."
@@ -93,15 +100,15 @@ for werte, k, erwartet in [
     ([None, 2.5, None, 9.0, 0.1], 2, [3, 1]),
     ([1.0, 2.0, 3.0], 1, [2]),
 ]:
-    ergebnis = versuche(langsamste_hosts, runde(werte), k)
+    ergebnis = liste_von(versuche(langsamste_hosts, runde(werte), k))
     assert ergebnis == erwartet, f"langsamste_hosts({werte}, {k}) ergibt {ergebnis!r}, erwartet war {erwartet} (None steht für nan)."
 
 # langsamste_hosts: k ist genau die Zahl der Hosts, die geantwortet haben
-ergebnis = versuche(langsamste_hosts, runde([None, 4.0, 6.0, None]), 2)
+ergebnis = liste_von(versuche(langsamste_hosts, runde([None, 4.0, 6.0, None]), 2))
 assert ergebnis == [2, 1], f"langsamste_hosts([None, 4.0, 6.0, None], 2) ergibt {ergebnis!r}, erwartet war [2, 1]."
 
 # langsamste_hosts: alle Hosts im Timeout ergibt eine leere Liste
-ergebnis = versuche(langsamste_hosts, runde([None, None, None]), 2)
+ergebnis = liste_von(versuche(langsamste_hosts, runde([None, None, None]), 2))
 assert ergebnis == [], (
     f"langsamste_hosts([None, None, None], 2) (alles nan) ergibt {ergebnis!r}, erwartet war [].\n"
     "Tipp: Timeouts gehören nicht ins Ergebnis, auch wenn dann weniger als k Hosts übrig bleiben."
@@ -124,7 +131,7 @@ assert als_liste(zeiten) == BEISPIEL, (
 )
 
 # mit_strafwert mit anderen Werten
-for werte, strafe in [([None, 2.0], 5000.0), ([1.0, 2.0], 0.0), ([None, None], 0.0), ([], 9.0)]:
+for werte, strafe in [([None, 2.0], 5000.0), ([1.0, 2.0], 1000.0), ([None, None], 10000.0), ([], 1000.0)]:
     ergebnis = versuche(mit_strafwert, runde(werte), strafe)
     erwartet = [strafe if wert is None else wert for wert in werte]
     assert isinstance(ergebnis, np.ndarray) and ergebnis.tolist() == erwartet, (
@@ -132,13 +139,21 @@ for werte, strafe in [([None, 2.0], 5000.0), ([1.0, 2.0], 0.0), ([None, None], 0
         "(None steht für nan)."
     )
 
-# Keine Messungen: leeres Array
+# Keine Messungen: anzahl_timeouts eines leeren Arrays ist 0
 leer = runde([])
-ergebnis = (versuche(anzahl_timeouts, leer), versuche(langsamster_host, leer), versuche(langsamste_hosts, leer, 3))
-assert ergebnis == (0, None, []), (
-    f"Für ein leeres Array ergeben anzahl_timeouts, langsamster_host und langsamste_hosts(…, 3) {ergebnis!r}, "
-    "erwartet war (0, None, [])."
+ergebnis = versuche(anzahl_timeouts, leer)
+assert ergebnis == 0, f"anzahl_timeouts(leeres Array) ergibt {ergebnis!r}, erwartet war 0."
+
+# Keine Messungen: langsamster_host eines leeren Arrays ist None
+ergebnis = versuche(langsamster_host, leer)
+assert ergebnis is None, (
+    f"langsamster_host(leeres Array) ergibt {ergebnis!r}, erwartet war None.\n"
+    "Tipp: Auch beim leeren Array hat kein Host geantwortet; np.nanargmax löst dort einen ValueError aus."
 )
+
+# Keine Messungen: langsamste_hosts eines leeren Arrays ist []
+ergebnis = liste_von(versuche(langsamste_hosts, leer, 3))
+assert ergebnis == [], f"langsamste_hosts(leeres Array, 3) ergibt {ergebnis!r}, erwartet war []."
 
 # Die Arrays bleiben bei allen Auswertungen unverändert
 zeiten = runde(BEISPIEL)
@@ -152,8 +167,8 @@ assert als_liste(zeiten) == BEISPIEL, (
 
 def zufallsrunde(zufall, anzahl):
     """Eine Runde mit anzahl Hosts, verschiedenen Zeiten und etwa einem Drittel Timeouts."""
-    zehntel = zufall.sample(range(1, 50001), anzahl)
-    return [None if zufall.random() < 0.3 else z / 10 for z in zehntel]
+    hundertstel = zufall.sample(range(1, 100_000), anzahl)
+    return [None if zufall.random() < 0.3 else h / 100 for h in hundertstel]
 
 
 def langsamste_von_hand(werte, k):
@@ -166,7 +181,7 @@ zufall = Zufall(3014)
 ZUFAELLIGE = []
 for _ in range(300):
     werte = zufallsrunde(zufall, zufall.randint(0, 12))
-    ZUFAELLIGE.append((werte, zufall.randint(1, 14), zufall.choice([0.0, 1000.0, zufall.randint(0, 10000) / 10])))
+    ZUFAELLIGE.append((werte, zufall.randint(1, 14), zufall.choice([1000.0, 10000.0, zufall.randint(10000, 100000) / 10])))
 
 # 300 zufällige Runden: anzahl_timeouts
 for werte, _, _ in ZUFAELLIGE:
@@ -182,7 +197,7 @@ for werte, _, _ in ZUFAELLIGE:
 # Dieselben 300 Runden: langsamste_hosts
 for werte, k, _ in ZUFAELLIGE:
     erwartet = langsamste_von_hand(werte, k)
-    ergebnis = versuche(langsamste_hosts, runde(werte), k)
+    ergebnis = liste_von(versuche(langsamste_hosts, runde(werte), k))
     assert ergebnis == erwartet, f"langsamste_hosts({werte}, {k}) ergibt {ergebnis!r}, erwartet war {erwartet} (None steht für nan)."
 
 # Dieselben 300 Runden: mit_strafwert
@@ -228,4 +243,12 @@ assert not zu_viele, (
 
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = "2\n2\n[2, 5]\n[12.5, 1000.0, 48.0, 3.2, 1000.0, 27.9]"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), (
+    f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
+    + (
+        "\nTipp: In der Ausgabe stehen numpy-Zahlen wie np.int64(2); .tolist() und int(...) machen gewöhnliche "
+        "Python-Zahlen daraus."
+        if "np." in AUSGABE
+        else ""
+    )
+)

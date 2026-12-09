@@ -3,8 +3,10 @@
 Ein Monitoring-Server schickt der Reihe nach jedem Rechner (Host) im
 Firmennetz ein ping und prüft, ob er antwortet. Welche Hosts er prüft,
 steht in einer Liste. Am Morgen ändert die Netzwerkadministratorin die
-Liste in drei Schritten: Ein Host ist ausgefallen; sie nimmt ihn aus der
-Liste und meldet ihn als Störung. Dann kommen einige neue Hosts hinten
+Liste in drei Schritten: Ein Host ist ausgefallen und wird zur Reparatur
+abgebaut; damit er bis dahin keine Fehlalarme auslöst, nimmt sie ihn
+vorübergehend aus der Liste und meldet die Störung an den Support. Dann
+kommen einige neue Hosts hinten
 dazu. Zum Schluss setzt sie einen Host, der dringend geprüft werden
 muss, ganz an den Anfang. Das Programm fragt nach der Liste der Hosts
 (durch Kommas getrennt), nach der Nummer des ausgefallenen Hosts

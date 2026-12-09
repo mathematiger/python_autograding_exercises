@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/1_030a_hostliste.py - nicht von Hand ändern.
 # vorlage-hash: e656ad522edbccd7
-# text-hash: 059e3e6baf974655
+# text-hash: 436c29f19b84111e
 # thema: datenstrukturen
 # inhalt: Listen verändern: pop, extend, insert
 
@@ -30,7 +30,9 @@ TIPP_EXTEND = (
 
 def hinweis_zu(ausgabe, namen, nummer, neu, dringend):
     """Gibt einen Tipp zu häufigen Fehlern, sonst einen leeren Text."""
-    if not ausgabe or ausgabe.startswith("(Abbruch"):
+    if not ausgabe:
+        return "\nTipp: Ihr Programm hat nichts ausgegeben, es ist vermutlich abgebrochen; siehe die Fehlermeldung darüber."
+    if ausgabe.startswith("(Abbruch"):
         return ""
     zeilen = [vergleichbar(zeile) for zeile in ausgabe.split("\n")]
     vorher_eingefuegt = [dringend] + namen
@@ -99,7 +101,7 @@ assert ZEILEN_BEISPIEL[0] == vergleichbar("Störung gemeldet: srv-db01"), (
 )
 
 # Im Beispiel: srv-db01 steht nicht mehr in der Liste
-assert vergleichbar("- srv-db01") not in ZEILEN_BEISPIEL, (
+assert len(ZEILEN_BEISPIEL) > 1 and vergleichbar("- srv-db01") not in ZEILEN_BEISPIEL, (
     f"Im Beispiel erwartet: „- srv-db01“ steht nicht mehr in der Liste.\nIhr Programm gibt aus:\n{AUSGABE}"
     f"{TIPP_BEISPIEL or chr(10) + 'Tipp: hosts[nummer - 1] liest den Host nur; pop nimmt ihn auch aus der Liste heraus.'}"
 )

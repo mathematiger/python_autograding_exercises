@@ -6,8 +6,10 @@
 Ein Monitoring-Server schickt der Reihe nach jedem Rechner (Host) im
 Firmennetz ein ping und prüft, ob er antwortet. Welche Hosts er prüft,
 steht in einer Liste. Am Morgen ändert die Netzwerkadministratorin die
-Liste in drei Schritten: Ein Host ist ausgefallen; sie nimmt ihn aus der
-Liste und meldet ihn als Störung. Dann kommen einige neue Hosts hinten
+Liste in drei Schritten: Ein Host ist ausgefallen und wird zur Reparatur
+abgebaut; damit er bis dahin keine Fehlalarme auslöst, nimmt sie ihn
+vorübergehend aus der Liste und meldet die Störung an den Support. Dann
+kommen einige neue Hosts hinten
 dazu. Zum Schluss setzt sie einen Host, der dringend geprüft werden
 muss, ganz an den Anfang. Das Programm fragt nach der Liste der Hosts
 (durch Kommas getrennt), nach der Nummer des ausgefallenen Hosts
@@ -71,8 +73,8 @@ for host in hosts:
 # Host an die Stelle 0, alle anderen rutschen nach hinten.
 # Anderer Weg: Mit Slices und + geht es auch: hosts = [dringend] + hosts[:nummer - 1] + hosts[nummer:] + neue,
 # vorher ausgefallen = hosts[nummer - 1]. Das baut aber jedes Mal eine neue Liste, statt die vorhandene zu
-# ändern, und ist schwerer zu lesen. Die Reihenfolge von extend und insert ist egal, pop muss zuerst kommen.
+# ändern, und ist schwerer zu lesen. extend darf auch vor pop stehen, insert muss nach pop kommen.
 # Typische Fehler: hosts.append(neue) statt extend (dann steht die ganze Liste als ein Element darin),
-# hosts.pop(nummer) (der Host dahinter fällt heraus, beim letzten IndexError), insert vor pop (dann zeigt
+# hosts.pop(nummer) (der Host dahinter fällt heraus; fällt der letzte aus, gibt es einen IndexError), insert vor pop (dann zeigt
 # die Nummer auf den Host davor), insert(dringend, 0) (zuerst kommt die Stelle) oder
 # ausgefallen = hosts[nummer - 1] ohne pop (dann bleibt der Host in der Liste).
