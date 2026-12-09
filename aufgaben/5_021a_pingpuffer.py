@@ -1,21 +1,23 @@
 """Aufgabe 5_021a – Ping-Puffer                                  Stufe 5 ★★★★★
 
-Ein Router prüft seine Verbindung ins Internet, indem er jede Sekunde ein
-ping an einen Server schickt und die Antwortzeit in ganzen Millisekunden
-protokolliert. Er hat nur wenig Arbeitsspeicher, und der darf im Betrieb
-nicht wachsen: Beim Start reserviert er einmal ein numpy-Array mit fester
-Kapazität und schreibt die Messungen der Reihe nach hinein. Das
-Monitoring holt die Werte regelmäßig ab (to_numpy), bevor der Puffer voll
-ist, und leert ihn dann (reset). Ist er trotzdem einmal voll, meldet
-append einen Fehler, statt wie ein Ringpuffer still die ältesten
-Messungen zu überschreiben.
+Ein kleiner Messrechner (etwa ein Raspberry Pi) am Internetanschluss
+einer Außenstelle prüft die Verbindung, indem er jede Sekunde einen Ping
+an einen Server schickt und die Antwortzeit in ganzen Millisekunden
+protokolliert; Timeouts zählt er getrennt. Er hat nur wenig
+Arbeitsspeicher, und der darf im Betrieb nicht wachsen: Beim Start
+reserviert er einmal ein numpy-Array mit fester Kapazität und schreibt
+die Messungen der Reihe nach hinein. Das Monitoring holt die Werte
+regelmäßig ab (to_numpy), bevor der Puffer voll ist, und leert ihn dann
+(reset). Ist er trotzdem einmal voll, meldet append einen Fehler, statt
+wie ein Ringpuffer still die ältesten Messungen zu überschreiben.
+
 Vervollständigen Sie die Klasse `PingPuffer`. __init__ ist vorgegeben:
 self._daten ist das reservierte Array, self._anzahl der Füllstand.
 
 - `__slots__` für genau die beiden Attribute _daten und _anzahl, damit
   der Puffer kein __dict__ hat und ein Tippfehler wie puffer._anzhal = 0
   einen AttributeError auslöst.
-- `kapazitaet` ist eine property ohne Setter: Sie liefert, wie viele
+- `kapazitaet` ist eine property ohne Setter, die liefert, wie viele
   Werte der Puffer höchstens fasst; puffer.kapazitaet = 5 löst einen
   AttributeError aus.
 - `append(self, wert)` schreibt wert an die nächste freie Stelle. Erlaubt
@@ -25,8 +27,9 @@ self._daten ist das reservierte Array, self._anzahl der Füllstand.
   geprüft. Nach einem Fehler ist der Puffer unverändert.
 - `__len__(self)` liefert den Füllstand.
 - `__getitem__(self, index)`: Bei einer ganzen Zahl (int oder
-  np.integer wie bei append, aber nicht bool) der Wert an dieser Stelle, auch mit negativem Index wie bei Listen, aber nur über die
-  bisher geschriebenen Werte: Für index außerhalb von -len bis len - 1 ein
+  np.integer wie bei append, aber nicht bool) der Wert an dieser Stelle,
+  auch mit negativem Index wie bei Listen, aber nur über die bisher
+  geschriebenen Werte: Für index außerhalb von -len bis len - 1 ein
   IndexError. Bei einem Slice ein numpy-Array mit den ausgewählten
   geschriebenen Werten (ob View oder Kopie, ist egal). True, False und
   alle anderen Typen: TypeError.
@@ -50,20 +53,24 @@ Das reservierte Array wird nie ersetzt oder vergrößert.
     puffer.append(True)                 →  TypeError
     puffer.append(55)
     puffer.append(60)                   →  IndexError (voll)
-    werte = puffer.to_numpy()           →  array([23, 41, 18, 55])
+    puffer.to_numpy()                   →  array([23, 41, 18, 55])
     puffer.reset()
     len(puffer)                         →  0
 
 Grenzen: 1 ≤ kapazitaet ≤ 10**6. Werte, die append annimmt, liegen
-zwischen 0 und 60 000. Ein ganzzahliger Index liegt zwischen -10**7
-und 10**7, ein Slice hat beliebige Grenzen und eine Schrittweite
-ungleich 0; für Indizes anderer Typen gilt der TypeError von oben; append, __len__ und Zugriffe mit einer ganzen
-Zahl brauchen O(1) Schritte, egal wie voll der Puffer ist.
+zwischen 0 und 5000. Ein ganzzahliger Index liegt zwischen -10**7 und
+10**7, ein Slice hat beliebige Grenzen und eine Schrittweite ungleich 0;
+für Indizes anderer Typen gilt der TypeError von oben. append, __len__
+und Zugriffe mit einer ganzen Zahl brauchen O(1) Schritte, egal wie
+voll der Puffer ist.
 
 Hintergrund: Eine Python-Liste wächst mit jedem append und speichert
 jeden Wert als eigenes Python-Objekt (eine ganze Zahl braucht so rund
-28 Byte für das Objekt plus 8 Byte für den Verweis in der Liste). Ein numpy-Array speichert seine Werte dicht hintereinander mit
-fester Größe (int64: 8 Byte je Wert), kann aber nicht wachsen. np.append
+28 Byte für das Objekt plus 8 Byte für den Verweis in der Liste). Ein
+numpy-Array speichert seine Werte dicht hintereinander mit fester Größe
+(int64: 8 Byte je Wert), kann aber nicht wachsen. Für ganze ms bis
+65 535 würde sogar np.uint16 mit 2 Byte je Wert reichen; hier bleibt es
+beim vertrauten int64. np.append
 baut jedes Mal ein neues, größeres Array und kopiert alles hinüber; in
 einer Schleife kostet das O(n) je Wert und O(n²) insgesamt, und Speicher
 wird ständig neu belegt und freigegeben. Darum legt man ein Array fester

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_026a_mactabelle.py - nicht von Hand ändern.
 # vorlage-hash: 5f946c74596fb27d
-# text-hash: 6192eca3c5e0cfbd
+# text-hash: e773bf6ad7bccf2d
 # thema: datenstrukturen
 # inhalt: Dictionaries pflegen: update, setdefault, pop
 
@@ -11,6 +11,10 @@ def beispiel():
     """Baut die Tabelle und die gelernten Einträge aus dem Beispiel neu."""
     return {A: 1, B: 5}, {C: 5, A: 2}
 
+
+TIPP_KEYERROR = (
+    "Tipp: tabelle.pop(mac, None) gibt bei einer fehlenden Adresse None zurück statt eines KeyError."
+)
 
 TIPP_SELBST = (
     "Tipp: Verändern Sie das übergebene Dictionary mit tabelle.update(…) bzw. tabelle.pop(…); "
@@ -96,8 +100,8 @@ except KeyError as fehler:
     ergebnis = f"KeyError: {fehler}"
 assert ergebnis == 1, (
     f"entferne_abgelaufene({{{A!r}: 2, {B!r}: 5, {C!r}: 5}}, [{B!r}, {D!r}]) ergibt {ergebnis!r}, erwartet war 1.\n"
-    "Tipp: tabelle.pop(mac, None) gibt bei einer fehlenden Adresse None zurück statt eines KeyError; "
-    "zählen Sie nur, wenn etwas anderes als None zurückkommt."
+    + TIPP_KEYERROR
+    + " Zählen Sie nur, wenn etwas anderes als None zurückkommt."
 )
 
 # entferne_abgelaufene aus dem Beispiel: tabelle danach
@@ -108,8 +112,14 @@ assert tabelle == {A: 2, C: 5}, (
 
 # entferne_abgelaufene lässt abgelaufen unverändert
 tabelle, abgelaufen = {A: 2, B: 5}, [B, D, A]
-entferne_abgelaufene(tabelle, abgelaufen)
-assert abgelaufen == [B, D, A], f"Nach entferne_abgelaufene ist abgelaufen {abgelaufen!r}, erwartet war unverändert {[B, D, A]!r}."
+try:
+    entferne_abgelaufene(tabelle, abgelaufen)
+    abbruch = ""
+except KeyError as fehler:
+    abbruch = f"entferne_abgelaufene löst KeyError: {fehler} aus.\n{TIPP_KEYERROR}"
+assert not abbruch and abgelaufen == [B, D, A], (
+    abbruch or f"Nach entferne_abgelaufene ist abgelaufen {abgelaufen!r}, erwartet war unverändert {[B, D, A]!r}."
+)
 
 # entferne_abgelaufene: andere Werte, alle Adressen stehen in der Tabelle
 tabelle = {A: 1, B: 1, C: 1, D: 2}
@@ -212,6 +222,27 @@ for _ in range(300):
         f"entferne_abgelaufene({vorher}, {abgelaufen}) ergibt (Anzahl, tabelle) = {ergebnis!r}, erwartet war {erwartet!r}."
     )
 
+def gekuerzt(wert):
+    """repr(wert), bei langen Listen nach 100 Zeichen abgeschnitten."""
+    text = repr(wert)
+    return text if len(text) <= 100 else text[:100] + " …"
+
+
+def erste_abweichung(ergebnis, erwartet):
+    """Beschreibt den ersten Schlüssel, an dem zwei Dictionaries voneinander abweichen."""
+    if not isinstance(ergebnis, dict):
+        return f"Das Ergebnis ist kein Dictionary, sondern {gekuerzt(ergebnis)}."
+    for schluessel, wert in erwartet.items():
+        if schluessel not in ergebnis:
+            return f"Erster Unterschied: {schluessel!r} fehlt, erwartet war der Wert {gekuerzt(wert)}."
+        if ergebnis[schluessel] != wert:
+            return f"Erster Unterschied bei {schluessel!r}: {gekuerzt(ergebnis[schluessel])} statt {gekuerzt(wert)}."
+    for schluessel in ergebnis:
+        if schluessel not in erwartet:
+            return f"Erster Unterschied: {schluessel!r} sollte nicht vorkommen."
+    return ""
+
+
 GROSS = [f"02:00:00:{n >> 16:02x}:{(n >> 8) & 255:02x}:{n & 255:02x}" for n in range(150_000)]
 
 # An der oberen Grenze: lernen mit je 100 000 Einträgen
@@ -219,7 +250,10 @@ tabelle = {mac: n % 48 + 1 for n, mac in enumerate(GROSS[:100_000])}
 gelernt = {mac: 48 - n % 48 for n, mac in enumerate(GROSS[50_000:])}
 erwartet = lernen_von_hand(tabelle, gelernt)
 lernen(tabelle, gelernt)
-assert tabelle == erwartet, f"Nach lernen mit je 100 000 Einträgen hat tabelle {len(tabelle)} Einträge, erwartet waren 150000 mit den neuen Ports."
+assert tabelle == erwartet, (
+    f"Nach lernen mit je 100 000 Einträgen hat tabelle {len(tabelle)} Einträge, erwartet waren 150000 mit den "
+    f"neuen Ports.\n{erste_abweichung(tabelle, erwartet)}"
+)
 
 # An der oberen Grenze: macs_pro_port mit 100 000 Einträgen
 tabelle = {mac: n % 48 + 1 for n, mac in enumerate(GROSS[:100_000])}
@@ -229,16 +263,24 @@ for mac, port in tabelle.items():
     if port not in erwartet:
         erwartet[port] = []
     erwartet[port].append(mac)
-assert ergebnis == erwartet, f"macs_pro_port mit 100 000 Einträgen ergibt {len(ergebnis)} Ports, erwartet waren 48 mit je etwa 2083 Adressen."
+assert ergebnis == erwartet, (
+    f"macs_pro_port mit 100 000 Einträgen liefert nicht die erwarteten 48 Ports mit je etwa 2083 Adressen.\n"
+    f"{erste_abweichung(ergebnis, erwartet)}"
+)
 
 # An der oberen Grenze: entferne_abgelaufene mit 100 000 Einträgen und 100 000 Adressen
 tabelle = {mac: n % 48 + 1 for n, mac in enumerate(GROSS[:100_000])}
 abgelaufen = GROSS[50_000:150_000]
 erwartet = entfernen_von_hand(tabelle, abgelaufen)
-ergebnis = entferne_abgelaufene(tabelle, abgelaufen), tabelle
-assert ergebnis[0] == erwartet[0] and ergebnis[1] == erwartet[1], (
+try:
+    ergebnis = entferne_abgelaufene(tabelle, abgelaufen), tabelle
+    abbruch = ""
+except KeyError as fehler:
+    ergebnis = None, tabelle
+    abbruch = f"entferne_abgelaufene löst KeyError: {fehler} aus.\n{TIPP_KEYERROR}"
+assert not abbruch and ergebnis[0] == erwartet[0] and ergebnis[1] == erwartet[1], abbruch or (
     f"entferne_abgelaufene mit 100 000 Einträgen und 100 000 Adressen ergibt {ergebnis[0]!r} und {len(tabelle)} "
-    "übrige Einträge, erwartet waren 50000 und 50000."
+    f"übrige Einträge, erwartet waren 50000 und 50000.\n{erste_abweichung(tabelle, erwartet[1])}"
 )
 
 # update wird benutzt

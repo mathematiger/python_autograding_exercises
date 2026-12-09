@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/1_030a_hostliste.py - nicht von Hand ändern.
 # vorlage-hash: e656ad522edbccd7
-# text-hash: 436c29f19b84111e
+# text-hash: 1d9eef2b5a96e577
 # thema: datenstrukturen
 # inhalt: Listen verändern: pop, extend, insert
 
@@ -56,7 +56,8 @@ def hinweis_zu(ausgabe, namen, nummer, neu, dringend):
 def meldung(namen, nummer, neu, dringend, ausgabe, hinweis=""):
     """Baut die Fehlermeldung mit Eingaben, erwarteter und tatsächlicher Ausgabe."""
     return (
-        f"Bei den Eingaben {','.join(namen)} und {nummer} und {','.join(neu)} und {dringend} erwartet:\n"
+        f"Bei den Eingaben Hosts {','.join(namen)}, Nummer {nummer}, Neue {','.join(neu)}, Dringend {dringend} "
+        "erwartet:\n"
         f"{erwartete_ausgabe(namen, nummer, neu, dringend)}\n"
         f"Ihr Programm gibt aus:\n{ausgabe}{hinweis or hinweis_zu(ausgabe, namen, nummer, neu, dringend)}"
     )

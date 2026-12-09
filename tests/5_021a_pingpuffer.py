@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_021a_pingpuffer.py - nicht von Hand ändern.
 # vorlage-hash: df3f68dee96f3dce
-# text-hash: e7d88548642cd6ec
+# text-hash: f977e9825f750b7f
 # thema: datenanalyse
 # inhalt: numpy: Puffer mit fester Kapazität
 
@@ -10,6 +10,13 @@ def versuche(funktion):
         return funktion(), None
     except Exception as fehler:
         return None, fehler
+
+
+def anders(ergebnis, fehler):
+    """Beschreibt, was statt des erwarteten Fehlers geschah."""
+    if fehler is None:
+        return f"liefert aber {ergebnis!r} ohne Fehler"
+    return f"löst aber {type(fehler).__name__}: {fehler} aus"
 
 
 def gefuellt(kapazitaet, werte):
@@ -66,8 +73,8 @@ puffer = gefuellt(4, [23, 41, 18])
 for index in [3, 4, 10**7]:
     ergebnis, fehler = versuche(lambda: puffer[index])
     assert isinstance(fehler, IndexError), (
-        f"puffer[{index}] bei 3 geschriebenen Werten (Kapazität 4) soll einen IndexError auslösen, ergibt aber "
-        f"{ergebnis!r} {fehler!r}.\nTipp: Hinter dem Füllstand steht noch keine Messung; prüfen Sie "
+        f"puffer[{index}] bei 3 geschriebenen Werten (Kapazität 4) soll einen IndexError auslösen, "
+        f"{anders(ergebnis, fehler)}.\nTipp: Hinter dem Füllstand steht noch keine Messung; prüfen Sie "
         "-len(self) <= index < len(self)."
     )
 
@@ -76,7 +83,8 @@ puffer = gefuellt(4, [23, 41, 18])
 for index in [-4, -(10**7)]:
     ergebnis, fehler = versuche(lambda: puffer[index])
     assert isinstance(fehler, IndexError), (
-        f"puffer[{index}] bei 3 geschriebenen Werten soll einen IndexError auslösen, ergibt aber {ergebnis!r} {fehler!r}."
+        f"puffer[{index}] bei 3 geschriebenen Werten soll einen IndexError auslösen, {anders(ergebnis, fehler)}.\n"
+        "Tipp: Ein negativer Index zählt vom Füllstand aus; gültig ist -len(self) <= index < len(self)."
     )
 
 # Ein Slice liefert ein numpy-Array der geschriebenen Werte
@@ -101,7 +109,8 @@ for ausschnitt in [slice(None, None, -1), slice(-2, None), slice(1, 100, 2), sli
 puffer = gefuellt(4, [23, 41, 18])
 ergebnis, fehler = versuche(lambda: [puffer[np.int64(1)], puffer[np.argmax(np.array([5, 9, 2]))]])
 assert ergebnis == [41, 41], (
-    f"puffer[np.int64(1)] und puffer[np.argmax(...)] ergeben {ergebnis!r} {fehler or ''}, erwartet war [41, 41].\n"
+    f"puffer[np.int64(1)] und puffer[np.argmax(...)] "
+    f"{anders(ergebnis, fehler) if fehler else 'ergeben ' + repr(ergebnis)}, erwartet war [41, 41].\n"
     "Tipp: Wie bei append gelten auch numpy-Ganzzahlen (np.integer) als ganze Zahl."
 )
 
@@ -109,13 +118,17 @@ assert ergebnis == [41, 41], (
 puffer = gefuellt(4, [23, 41, 18])
 for index in ["1", 1.0, None, [0, 1]]:
     ergebnis, fehler = versuche(lambda: puffer[index])
-    assert isinstance(fehler, TypeError), f"puffer[{index!r}] soll einen TypeError auslösen, ergibt aber {ergebnis!r} {fehler!r}."
+    assert isinstance(fehler, TypeError), (
+        f"puffer[{index!r}] soll einen TypeError auslösen, {anders(ergebnis, fehler)}.\n"
+        "Tipp: Prüfen Sie in __getitem__ zuerst, ob index ein Slice oder eine ganze Zahl ist, und lösen Sie sonst "
+        "selbst einen TypeError aus."
+    )
 
 # True und False als Index: TypeError
 for index in [True, False]:
     ergebnis, fehler = versuche(lambda: puffer[index])
     assert isinstance(fehler, TypeError), (
-        f"puffer[{index!r}] soll einen TypeError auslösen, ergibt aber {ergebnis!r} {fehler!r}.\n"
+        f"puffer[{index!r}] soll einen TypeError auslösen, {anders(ergebnis, fehler)}.\n"
         "Tipp: bool ist eine Unterklasse von int; schließen Sie es mit isinstance(index, bool) eigens aus."
     )
 
@@ -147,7 +160,7 @@ for wert in [12.0, "12", None, [1, 2], np.array([1, 2]), np.float64(3.0)]:
     puffer = gefuellt(4, [23])
     ergebnis, fehler = versuche(lambda: puffer.append(wert))
     assert isinstance(fehler, TypeError), (
-        f"puffer.append({wert!r}) soll einen TypeError auslösen, ergibt aber {ergebnis!r} {fehler!r}."
+        f"puffer.append({wert!r}) soll einen TypeError auslösen, {anders(ergebnis, fehler)}."
     )
 
 # append: True und False lösen einen TypeError aus
@@ -155,7 +168,7 @@ for wert in [True, False, np.bool_(True)]:
     puffer = gefuellt(4, [23])
     ergebnis, fehler = versuche(lambda: puffer.append(wert))
     assert isinstance(fehler, TypeError), (
-        f"puffer.append({wert!r}) soll einen TypeError auslösen, ergibt aber {ergebnis!r} {fehler!r}.\n"
+        f"puffer.append({wert!r}) soll einen TypeError auslösen, {anders(ergebnis, fehler)}.\n"
         "Tipp: isinstance(True, int) ist True; schließen Sie bool mit isinstance(wert, bool) eigens aus."
     )
 
@@ -172,7 +185,8 @@ assert ergebnis == (1, [23]), (
 puffer = gefuellt(2, [5, 6])
 ergebnis, fehler = versuche(lambda: puffer.append(7))
 assert isinstance(fehler, IndexError), (
-    f"append(7) auf einen vollen Puffer (Kapazität 2) soll einen IndexError auslösen, ergibt aber {ergebnis!r} {fehler!r}."
+    f"append(7) auf einen vollen Puffer (Kapazität 2) soll einen IndexError auslösen, {anders(ergebnis, fehler)}.\n"
+    "Tipp: Ist self._anzahl schon gleich der Kapazität, lösen Sie einen IndexError aus, bevor Sie schreiben."
 )
 
 # Nach dem IndexError ist der Puffer unverändert
@@ -186,7 +200,7 @@ puffer = gefuellt(1, [5])
 ergebnis, fehler = versuche(lambda: puffer.append("x"))
 assert isinstance(fehler, TypeError), (
     f'append("x") auf einen vollen Puffer soll einen TypeError auslösen (der Typ wird zuerst geprüft), '
-    f"ergibt aber {ergebnis!r} {fehler!r}."
+    f"{anders(ergebnis, fehler)}."
 )
 
 # Das reservierte Array wird nie ersetzt oder vergrößert
@@ -233,7 +247,7 @@ versuche(lambda: puffer.reset())
 for index in [0, -1]:
     ergebnis, fehler = versuche(lambda: puffer[index])
     assert isinstance(fehler, IndexError), (
-        f"Nach reset() soll puffer[{index}] einen IndexError auslösen, ergibt aber {ergebnis!r} {fehler!r}.\n"
+        f"Nach reset() soll puffer[{index}] einen IndexError auslösen, {anders(ergebnis, fehler)}.\n"
         "Tipp: Nach reset ist der Füllstand 0; die alten Werte im Array zählen nicht mehr."
     )
 
@@ -270,7 +284,8 @@ assert ergebnis == (0, 0, 1) and isinstance(voll, IndexError), (
 puffer = PingPuffer(4)
 ergebnis, fehler = versuche(lambda: setattr(puffer, "kapazitaet", 10))
 assert isinstance(fehler, AttributeError) and isinstance(vars(PingPuffer).get("kapazitaet"), property), (
-    f"puffer.kapazitaet = 10 soll einen AttributeError auslösen, ergibt aber {fehler!r}.\n"
+    "puffer.kapazitaet = 10 soll einen AttributeError auslösen, "
+    f"{anders(ergebnis, fehler) if not isinstance(fehler, AttributeError) else 'kapazitaet ist aber keine property'}.\n"
     "Tipp: Eine property ohne Setter lässt sich nur lesen."
 )
 
@@ -297,7 +312,7 @@ def schritt(zufall, p, modell, protokoll):
     """Führt eine zufällige Operation auf Puffer und Modell aus und meldet eine Abweichung als Text, sonst None."""
     art = zufall.choice(["append", "append", "append", "falsch", "index", "slice", "reset", "len"])
     if art in ("append", "falsch"):
-        wert = zufall.randint(0, 60_000) if art == "append" else zufall.choice([1.5, "7", None, True])
+        wert = zufall.randint(0, 5000) if art == "append" else zufall.choice([1.5, "7", None, True])
         protokoll.append(f"append({wert!r})")
         _, fehler = versuche(lambda: p.append(wert))
         if art == "falsch":

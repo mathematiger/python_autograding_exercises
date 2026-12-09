@@ -3,13 +3,14 @@
 
 """Aufgabe 3_014a – Timeouts                                     Stufe 3 ★★★☆☆
 
-Ein Monitoring-Server schickt jede Minute ein ping an alle Hosts im
-Netz und misst, wie viele Millisekunden (ms) die Antwort braucht. Kommt
-nach 1000 ms keine Antwort, gilt das als Timeout. Die Messungen einer Runde stehen in
+Ein Prüfskript schickt jede Minute einen Ping an alle Hosts der Firma,
+auch an die in den Außenstellen, die über VPN angebunden sind, und misst,
+wie viele Millisekunden (ms) die Antwort braucht. Kommt nach 1000 ms
+keine Antwort, gilt das als Timeout. Die Messungen einer Runde stehen in
 einem numpy-Array zeiten: Eintrag i gehört zu Host Nummer i, und für
 einen Timeout steht dort np.nan („not a number“), weil es keine Zeit
 gibt. Für den Netzwerkbericht schreiben Sie vier Auswertungen, alle ohne
-Python-Schleife:
+Python-Schleife. Jede Funktion gibt ihr Ergebnis zurück:
 
 - `anzahl_timeouts(zeiten)`: wie viele Hosts nicht geantwortet haben,
   als ganze Zahl.
@@ -18,9 +19,8 @@ Python-Schleife:
   kein Host geantwortet hat.
 - `langsamste_hosts(zeiten, k)`: die Nummern der k Hosts mit den
   längsten Antwortzeiten, der langsamste zuerst, als Python-Liste
-  gewöhnlicher ganzer Zahlen.
-  Timeouts zählen nicht mit; haben weniger als k Hosts geantwortet,
-  kommen nur diese.
+  gewöhnlicher ganzer Zahlen. Timeouts zählen nicht mit; haben weniger
+  als k Hosts geantwortet, enthält die Liste nur diese.
 - `mit_strafwert(zeiten, strafe)`: ein neues Array, in dem jeder Timeout
   durch strafe ersetzt ist, damit spätere Rechnungen (Mittelwert,
   Diagramm) mit Zahlen arbeiten. zeiten selbst bleibt unverändert. Der
@@ -35,15 +35,16 @@ Python-Schleife:
     mit_strafwert(zeiten, 1000.0)    →  array([  12.5, 1000. ,   48. ,    3.2, 1000. ,   27.9])
 
 Grenzen: zeiten ist ein Array mit dtype float64 und 0 bis 10 000
-Einträgen; jeder ist np.nan oder eine Zahl von 0.01 bis 999.99. Die Zeiten
-der Hosts, die geantwortet haben, sind alle verschieden. 1 ≤ k ≤ 10 000
-und 1000 ≤ strafe ≤ 10 000 sind Zahlen. Die Zahl der ausgeführten
-Python-Zeilen soll nicht mit der Länge des Arrays wachsen.
+Einträgen; jeder ist np.nan oder eine Zahl von 0.01 bis 999.99. Die
+Zeiten der Hosts, die geantwortet haben, sind alle verschieden. k ist
+eine ganze Zahl von 1 bis 10 000, strafe eine Zahl von 1000 bis 10 000.
+Die Zahl der ausgeführten Python-Zeilen soll nicht mit der Länge des
+Arrays wachsen.
 
 Hintergrund: nan ist ein besonderer Kommazahl-Wert für „keine Zahl“.
 Die Vergleiche ==, <, >, <= und >= mit nan ergeben immer False, sogar
-np.nan == np.nan; nur != ergibt immer True. Darum
-findet zeiten == np.nan nie etwas; die Maske der Timeouts liefert
+np.nan == np.nan; nur != ergibt immer True. Darum findet
+zeiten == np.nan nie etwas; die Maske der Timeouts liefert
 np.isnan(zeiten), ihr Gegenteil ~np.isnan(zeiten) (Masken: Aufgabe
 3_014). Rechnungen wie +, *, max und mean mit nan ergeben wieder nan:
 zeiten.max() und
@@ -62,10 +63,11 @@ argsort liefert die Indizes, die das Array aufsteigend sortieren:
 a[np.argsort(a)] ist sortiert. Mit -a steht der größte Wert vorn,
 und [:k] nimmt die ersten k. nan sortiert argsort immer ans Ende,
 auch bei -a. argmax nimmt nan als größten Wert; np.nanargmax überspringt
-nan, löst aber einen ValueError aus, wenn alles nan ist. np.where(maske,
-x, y) baut ein neues Array: an den Stellen mit True den Wert aus x, sonst
-den aus y; das Original bleibt unverändert. int(...) und .tolist() machen
-aus numpy-Zahlen und Arrays gewöhnliche Python-Zahlen und Listen.
+nan, löst aber einen ValueError aus, wenn alles nan ist (auch bei einem
+leeren Array). np.where(maske, x, y) baut ein neues Array: an den
+Stellen mit True den Wert aus x, sonst den aus y; das Original bleibt
+unverändert. int(...) und .tolist() (Aufgabe 3_013) machen aus
+numpy-Zahlen und Arrays gewöhnliche Python-Zahlen und Listen.
 """
 
 import numpy as np

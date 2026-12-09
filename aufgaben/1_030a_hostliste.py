@@ -1,26 +1,33 @@
 """Aufgabe 1_030a – Hostliste                                    Stufe 1 ★☆☆☆☆
 
-Ein Monitoring-Server schickt der Reihe nach jedem Rechner (Host) im
-Firmennetz ein ping und prüft, ob er antwortet. Welche Hosts er prüft,
-steht in einer Liste. Am Morgen ändert die Netzwerkadministratorin die
-Liste in drei Schritten: Ein Host ist ausgefallen und wird zur Reparatur
-abgebaut; damit er bis dahin keine Fehlalarme auslöst, nimmt sie ihn
-vorübergehend aus der Liste und meldet die Störung an den Support. Dann
-kommen einige neue Hosts hinten
-dazu. Zum Schluss setzt sie einen Host, der dringend geprüft werden
-muss, ganz an den Anfang. Das Programm fragt nach der Liste der Hosts
-(durch Kommas getrennt), nach der Nummer des ausgefallenen Hosts
-(gezählt ab 1), nach den neuen Hosts (durch Kommas getrennt) und nach
-dem dringenden Host. Ergänzen Sie drei Zeilen, in dieser Reihenfolge:
+Ein Monitoring-Server schickt der Reihe nach jedem Gerät mit IP-Adresse
+(Host) im Firmennetz einen Ping und prüft, ob es antwortet. Welche Hosts
+er prüft, steht in einer Liste. Am Morgen ändert die
+Netzwerkadministratorin die Liste in drei Schritten: Ein Host ist
+ausgefallen und wird zur Reparatur abgebaut; damit er bis dahin keine
+Fehlalarme auslöst, nimmt sie ihn vorübergehend aus der Liste und meldet
+die Störung an den Support. Dann kommen einige neue Hosts hinten dazu.
+Zum Schluss setzt sie einen Host, der dringend geprüft werden muss, ganz
+an den Anfang. Das Programm fragt nach der Liste der Hosts (durch Kommas
+getrennt), nach der Nummer des ausgefallenen Hosts (gezählt ab 1), nach
+den neuen Hosts (durch Kommas getrennt) und nach dem dringenden Host.
+Ergänzen Sie drei Zeilen, in dieser Reihenfolge:
 
 1. Nehmen Sie den ausgefallenen Host mit pop aus der Liste hosts und
-   speichern Sie ihn in der Variablen ausgefallen. Die Nummer zählt in
-   der Liste, wie sie eingegeben wurde.
+   speichern Sie ihn in der Variablen ausgefallen. Die Nummer bezieht
+   sich auf die Liste, wie sie eingegeben wurde: Host Nummer 1 steht an
+   der Stelle 0 (wie in Aufgabe 1_027).
 2. Hängen Sie alle neuen Hosts aus der Liste neue mit extend hinten an.
 3. Fügen Sie den dringenden Host mit insert ganz vorn ein.
 
-Bei den Eingaben srv-web01,srv-db01,sw-etage2,ap-foyer und 2 und
-nas-backup,drucker-3og und fw-zentrale:
+Mit diesen Eingaben
+
+    Hosts:    srv-web01,srv-db01,sw-etage2,ap-foyer
+    Nummer:   2
+    Neue:     nas-backup,drucker-3og
+    Dringend: fw-zentrale
+
+gibt das Programm aus:
 
     Störung gemeldet: srv-db01
     Überwacht werden 6 Hosts:
@@ -37,16 +44,19 @@ und ohne Komma. Die Nummer ist eine ganze Zahl von 1 bis zur Anzahl der
 Hosts in der Liste.
 
 Hintergrund: Wie append (Aufgabe 1_029) und remove (Aufgabe 1_030)
-verändern drei weitere Methoden die Liste selbst. liste.extend(andere)
-hängt alle Elemente der Liste andere einzeln hinten an; append(andere)
-hinge dagegen die ganze Liste als ein einziges Element an.
-liste.insert(index, wert) fügt wert an der Stelle index ein, alles
-dahinter rutscht eine Stelle nach hinten; insert(0, wert) setzt ihn ganz
-nach vorn. liste.pop(index) nimmt das Element an der Stelle index heraus
-und gibt es zurück, sodass man es in einer Variablen speichern kann
-(remove gibt nichts zurück); pop() ohne Index nimmt das letzte. Nach
-farben = ["rot", "gelb", "blau"] liefert farben.pop(1) den Text "gelb",
-und farben ist danach ["rot", "blau"].
+verändern drei weitere Methoden die Liste selbst:
+
+    zahlen = [1, 2]
+    zahlen.extend([3, 4])     # zahlen ist [1, 2, 3, 4]
+    zahlen.insert(0, 9)       # zahlen ist [9, 1, 2, 3, 4]
+    x = zahlen.pop(1)         # x ist 1, zahlen ist [9, 2, 3, 4]
+
+extend hängt alle Elemente einer anderen Liste einzeln hinten an;
+append hinge die ganze Liste als ein einziges Element an. insert(index,
+wert) fügt wert an der Stelle index ein, alles dahinter rutscht eine
+Stelle nach hinten. pop(index) nimmt das Element an der Stelle index
+heraus und gibt es zurück, sodass man es speichern kann; pop() ohne
+Index nimmt das letzte.
 """
 
 hosts = input("Überwachte Hosts, durch Kommas getrennt: ").split(",")

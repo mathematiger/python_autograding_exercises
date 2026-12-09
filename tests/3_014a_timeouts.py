@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_014a_timeouts.py - nicht von Hand ändern.
 # vorlage-hash: 6953a9d89bcfabdb
-# text-hash: e6da9bc822082ee2
+# text-hash: 73f96b5666f60117
 # thema: datenanalyse
 # inhalt: numpy: nan, argmax, argsort, where
 
@@ -51,21 +51,21 @@ for werte, erwartet in [([None, None, None], 3), ([1.0, 2.0], 0), ([None, 0.01, 
 ergebnis = versuche(langsamster_host, zeiten)
 assert ergebnis == 2, (
     f"langsamster_host({als_liste(zeiten)}) ergibt {ergebnis!r}, erwartet war 2 (48.0 ms).\n"
-    "Tipp: argmax liefert die Stelle eines nan, wenn eins im Array steht; np.nanargmax überspringt nan."
+    "Tipp: argmax liefert die Stelle eines nan, wenn eines im Array steht; np.nanargmax überspringt nan."
 )
 
 # langsamster_host: der langsamste Host steht vorn, dahinter ein Timeout
 ergebnis = versuche(langsamster_host, runde([900.0, None, 15.0]))
 assert ergebnis == 0, (
     f"langsamster_host([900.0, None, 15.0]) ergibt {ergebnis!r}, erwartet war 0 (None steht für nan).\n"
-    "Tipp: argmax liefert die Stelle eines nan, wenn eins im Array steht; np.nanargmax überspringt nan."
+    "Tipp: argmax liefert die Stelle eines nan, wenn eines im Array steht; np.nanargmax überspringt nan."
 )
 
 # langsamster_host: andere Werte ohne Timeout
 ergebnis = versuche(langsamster_host, runde([3.0, 7.5, 7.4, 0.1]))
 assert ergebnis == 1, f"langsamster_host([3.0, 7.5, 7.4, 0.1]) ergibt {ergebnis!r}, erwartet war 1."
 
-# langsamster_host: alle Hosts im Timeout ergibt None
+# langsamster_host: Sind alle Hosts im Timeout, ist das Ergebnis None
 ergebnis = versuche(langsamster_host, runde([None, None]))
 assert ergebnis is None, (
     f"langsamster_host([None, None]) (alles nan) ergibt {ergebnis!r}, erwartet war None.\n"
@@ -107,7 +107,7 @@ for werte, k, erwartet in [
 ergebnis = liste_von(versuche(langsamste_hosts, runde([None, 4.0, 6.0, None]), 2))
 assert ergebnis == [2, 1], f"langsamste_hosts([None, 4.0, 6.0, None], 2) ergibt {ergebnis!r}, erwartet war [2, 1]."
 
-# langsamste_hosts: alle Hosts im Timeout ergibt eine leere Liste
+# langsamste_hosts: Sind alle Hosts im Timeout, ist das Ergebnis eine leere Liste
 ergebnis = liste_von(versuche(langsamste_hosts, runde([None, None, None]), 2))
 assert ergebnis == [], (
     f"langsamste_hosts([None, None, None], 2) (alles nan) ergibt {ergebnis!r}, erwartet war [].\n"
