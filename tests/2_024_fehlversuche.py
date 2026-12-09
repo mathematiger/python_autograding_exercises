@@ -12,9 +12,14 @@ def beispiel():
 # tagessummen aus dem Beispiel
 benutzer, versuche = beispiel()
 ergebnis = tagessummen(versuche)
+if ergebnis is None:
+    hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+elif ergebnis == [3, 20, 3]:
+    hinweis = "\nTipp: Gesucht sind die Summen der Spalten (je Tag), nicht die der Zeilen (je Benutzer)."
+else:
+    hinweis = ""
 assert ergebnis == [7, 2, 3, 13, 1], (
-    f"tagessummen(versuche) aus dem Beispiel ergibt {ergebnis!r}, erwartet war [7, 2, 3, 13, 1].\n"
-    "Tipp: Gesucht sind die Summen der Spalten (je Tag), nicht die der Zeilen (je Benutzer)."
+    f"tagessummen(versuche) aus dem Beispiel ergibt {ergebnis!r}, erwartet war [7, 2, 3, 13, 1].{hinweis}"
 )
 
 # Andere Werte (nicht fest hinschreiben!)
@@ -69,13 +74,9 @@ assert als_tupel(ergebnis) == erwartet, (
 # Jeder Eintrag ist ein Tupel (name, tag)
 benutzer, versuche = beispiel()
 ergebnis = auffaellig(benutzer, versuche, 2)
-assert ergebnis == erwartet, (
-    f"auffaellig(benutzer, versuche, 2) ergibt {ergebnis!r}, erwartet war {erwartet}."
-    + (
-        "\nTipp: Jeder Eintrag soll ein Tupel sein, keine Liste: treffer.append((name, tag)) mit doppelten runden Klammern."
-        if als_tupel(ergebnis) == erwartet
-        else tipp_auffaellig(ergebnis, erwartet, mit_gleichen)
-    )
+assert isinstance(ergebnis, list) and ergebnis and all(isinstance(eintrag, tuple) for eintrag in ergebnis), (
+    f"auffaellig(benutzer, versuche, 2) ergibt {ergebnis!r}, erwartet war eine Liste von Tupeln wie {erwartet}.\n"
+    "Tipp: Jeder Eintrag soll ein Tupel sein, keine Liste: treffer.append((name, tag)) mit doppelten runden Klammern."
 )
 
 # Genau grenze Fehlversuche sind noch nicht auffällig
@@ -180,18 +181,28 @@ namen = [f"nutzer{chr(97 + nummer % 26)}{chr(97 + nummer // 26 % 26)}{chr(97 + n
 tabelle = [[(nummer * 31 + tag) * 37 % 1001 for tag in range(31)] for nummer in range(1000)]
 ergebnis = tagessummen(tabelle)
 erwartet = tagessummen_von_hand(tabelle)
+erhalten = f"beginnt mit {ergebnis[:3]}" if isinstance(ergebnis, list) else f"ergibt {ergebnis!r}"
 assert ergebnis == erwartet, (
-    f"Bei 1000 Benutzern und 31 Tagen beginnt tagessummen mit {ergebnis[:3]}, erwartet war {erwartet[:3]}."
+    f"Bei 1000 Benutzern und 31 Tagen {erhalten}, erwartet war ein Beginn mit {erwartet[:3]}."
 )
 
 # An der oberen Grenze: auffaellig bei 1000 Benutzern und 31 Tagen
 liste = auffaellig(namen, tabelle, 990)
 erwartete_liste = auffaellig_von_hand(namen, tabelle, 990)
+if isinstance(liste, list):
+    erhalten = f"{len(liste)} Einträge, die ersten {liste[:2]}"
+else:
+    erhalten = repr(liste)
 assert als_tupel(liste) == erwartete_liste, (
-    f"Bei 1000 Benutzern und 31 Tagen liefert auffaellig {len(liste)} Einträge, die ersten {liste[:2]}; "
+    f"Bei 1000 Benutzern und 31 Tagen liefert auffaellig {erhalten}; "
     f"erwartet waren {len(erwartete_liste)}, die ersten {erwartete_liste[:2]}."
 )
 
-# Die Ausgabe des Programms stimmt
+# Die Ausgabe des Programms stimmt (ob Tupel oder Liste, hat schon ein eigener Test geprüft)
+def ohne_klammerart(text):
+    """Macht eckige Klammern zu runden, damit [1, 2] und (1, 2) in der Ausgabe gleich zählen."""
+    return vergleichbar(text.replace("[", "(").replace("]", ")"))
+
+
 erwartete_ausgabe = "[7, 2, 3, 13, 1]\n[('aberg', 1), ('aberg', 4), ('tlang', 3)]"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"
+assert ohne_klammerart(AUSGABE) == ohne_klammerart(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

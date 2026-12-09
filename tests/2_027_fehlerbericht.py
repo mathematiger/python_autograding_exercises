@@ -36,10 +36,16 @@ assert bericht == erwartet, (
 
 # kurzinfo eines behobenen Berichts
 ergebnis = kurzinfo(bericht)
+if bericht.get("status") != "behoben":
+    hinweis = (
+        "\nTipp: schliessen hat den Bericht nicht geändert; ändern Sie den übergebenen Bericht, "
+        "statt ein neues Dictionary zurückzugeben."
+    )
+else:
+    hinweis = "\nTipp: Lesen Sie zuerst bericht[\"status\"]; nur behobene Berichte haben den Schlüssel \"behoben_in\"."
 assert vergleichbar(str(ergebnis)) == vergleichbar("[S2] login: Login hängt (behoben in 1.4)"), (
     f"kurzinfo ergibt nach schliessen(bericht, '1.4') {ergebnis!r}, "
-    "erwartet war '[S2] login: Login hängt (behoben in 1.4)'.\n"
-    "Tipp: Lesen Sie zuerst bericht[\"status\"]; nur behobene Berichte haben den Schlüssel \"behoben_in\"."
+    f"erwartet war '[S2] login: Login hängt (behoben in 1.4)'.{hinweis}"
 )
 
 # Andere Werte, offener Bericht (nicht fest hinschreiben!)
@@ -74,10 +80,20 @@ ergebnisse = [kurzinfo(bericht)]
 schliessen(bericht, "1.4")
 ergebnisse.append(kurzinfo(bericht))
 erwartet = ["[S2] login: Login hängt (offen)", "[S2] login: Login hängt (behoben in 1.4)"]
+inhalt_stimmt = True
+for erhalten_zeile, erwartet_zeile in zip(ergebnisse, erwartet):
+    if vergleichbar(str(erhalten_zeile)) != vergleichbar(erwartet_zeile):
+        inhalt_stimmt = False
+if inhalt_stimmt:
+    hinweis = (
+        "\nTipp: Der Inhalt stimmt schon. Vergleichen Sie Zeichen für Zeichen: ein Leerzeichen nach \"]\", "
+        "Doppelpunkt direkt hinter dem Modul, ein Leerzeichen vor \"(\", kein Leerzeichen vor \")\"."
+    )
+else:
+    hinweis = ""
 assert ergebnisse == erwartet, (
     f"kurzinfo ergibt für den Bericht aus dem Beispiel vor und nach schliessen {ergebnisse!r}, erwartet war genau "
-    f"{erwartet!r}.\nTipp: Der Inhalt stimmt schon. Vergleichen Sie Zeichen für Zeichen: ein Leerzeichen nach \"]\", "
-    "Doppelpunkt direkt hinter dem Modul, ein Leerzeichen vor \"(\", kein Leerzeichen vor \")\"."
+    f"{erwartet!r}.{hinweis}"
 )
 
 # kurzinfo ändert den Bericht nicht

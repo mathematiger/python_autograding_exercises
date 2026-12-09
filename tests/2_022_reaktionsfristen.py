@@ -62,14 +62,11 @@ assert als_tupel(ergebnis) == erwartet, (
 
 # Jeder Eintrag ist ein Tupel (ticket, minuten)
 ergebnis = ueberzogen(tickets, fristen, reaktion)
-if als_tupel(ergebnis) == erwartet:
-    hinweis = (
-        "\nTipp: Jeder Eintrag soll ein Tupel sein, keine Liste: "
-        "ergebnis.append((ticket, minuten)) mit doppelten runden Klammern."
-    )
-else:
-    hinweis = ""
-assert ergebnis == erwartet, f"ueberzogen(tickets, fristen, reaktion) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
+assert isinstance(ergebnis, list) and ergebnis and all(isinstance(eintrag, tuple) for eintrag in ergebnis), (
+    f"ueberzogen(tickets, fristen, reaktion) ergibt {ergebnis!r}, erwartet war eine Liste von Tupeln wie {erwartet}.\n"
+    "Tipp: Jeder Eintrag soll ein Tupel sein, keine Liste: "
+    "ergebnis.append((ticket, minuten)) mit doppelten runden Klammern."
+)
 
 # anzahl_verletzt genau an der Frist und eine Minute darüber
 for frist, zeit, erwartet in [(30, 30, 0), (30, 31, 1), (0, 0, 0), (0, 1, 1), (100000, 0, 0)]:

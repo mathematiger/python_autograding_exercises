@@ -45,8 +45,8 @@ else:
     hinweis = ""
 assert ergebnis == 2, f"engpass([5, 42, 18, 42, 7]) ergibt {ergebnis!r}, erwartet war 2.{hinweis}"
 
-# Der Engpass am Anfang, am Ende, nur ein Schritt
-for liste, erwartet in [([9, 3, 4], 1), ([1, 2, 30], 3), ([0], 1), ([0, 0, 1], 3)]:
+# Der Engpass am Anfang, am Ende
+for liste, erwartet in [([9, 3, 4], 1), ([1, 2, 30], 3), ([0, 0, 1], 3)]:
     ergebnis = engpass(liste)
     if ergebnis == erwartet - 1:
         hinweis = "\nTipp: Das ist der Index ab 0. Geben Sie die Nummer des Schritts zurück, die ab 1 zählt."
@@ -55,6 +55,17 @@ for liste, erwartet in [([9, 3, 4], 1), ([1, 2, 30], 3), ([0], 1), ([0, 0, 1], 3
     else:
         hinweis = ""
     assert ergebnis == erwartet, f"engpass({liste}) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
+
+# Nur ein Schritt, der 0 Minuten dauert
+ergebnis = engpass([0])
+if ergebnis == 0:
+    hinweis = (
+        "\nTipp: Beginnen Sie mit dem ersten Eintrag (dauern[0], Nummer 1) statt mit 0; sonst wird bei lauter "
+        "Nullen keine Nummer gemerkt."
+    )
+else:
+    hinweis = ""
+assert ergebnis == 1, f"engpass([0]) ergibt {ergebnis!r}, erwartet war 1.{hinweis}"
 
 # Dauern alle Schritte gleich lange, zählt der erste
 ergebnis = engpass([7, 7, 7])

@@ -1,16 +1,24 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_019_messreihe.py - nicht von Hand ändern.
 # vorlage-hash: 6525ad7e375670a9
-# text-hash: 91a5b1d03886a468
+# text-hash: 8cd118e8d2cdcb5d
 # thema: datenstrukturen
 # inhalt: Liste in einer Funktion ändern
 
 # entferne_ausfaelle aus dem Beispiel
 cpu = [12, -1, 47, 130, -1, 99]
 ergebnis = entferne_ausfaelle(cpu)
+if cpu == [12, -1, 47, 130, -1, 99]:
+    hinweis = (
+        "\nTipp: messwerte = [...] in der Funktion ändert die Liste des Aufrufers nicht; ändern Sie die Liste selbst, "
+        "etwa mit messwerte[:] = ... oder remove."
+    )
+elif -1 in cpu:
+    hinweis = "\nTipp: remove entfernt nur das erste Vorkommen; es müssen alle -1 weg."
+else:
+    hinweis = ""
 assert cpu == [12, 47, 130, 99], (
-    f"Nach entferne_ausfaelle(cpu) mit cpu = [12, -1, 47, 130, -1, 99] ist cpu {cpu!r}, erwartet war [12, 47, 130, 99].\n"
-    "Tipp: messwerte = [...] in der Funktion ändert die Liste des Aufrufers nicht; ändern Sie die Liste selbst, "
-    "etwa mit messwerte[:] = ... oder remove."
+    f"Nach entferne_ausfaelle(cpu) mit cpu = [12, -1, 47, 130, -1, 99] ist cpu {cpu!r}, erwartet war [12, 47, 130, 99]."
+    + hinweis
 )
 
 # entferne_ausfaelle gibt nichts zurück
@@ -22,8 +30,13 @@ assert ergebnis is None, f"entferne_ausfaelle soll nichts zurückgeben, gibt abe
 cpu = [-1, 3, -1]
 dieselbe = cpu
 entferne_ausfaelle(cpu)
+if dieselbe == [-1, 3, -1]:
+    hinweis = "\nTipp: Die Liste ist unverändert. Ändern Sie die Liste selbst, nicht nur den lokalen Namen messwerte."
+else:
+    hinweis = ""
 assert dieselbe is cpu and dieselbe == [3], (
     f"Nach entferne_ausfaelle(cpu) mit cpu = [-1, 3, -1] sieht ein zweiter Name derselben Liste {dieselbe!r}, erwartet war [3]."
+    + hinweis
 )
 
 # Weitere Fälle: mehrere -1 hintereinander, nur -1, keine -1, leere Liste, 0 bleibt

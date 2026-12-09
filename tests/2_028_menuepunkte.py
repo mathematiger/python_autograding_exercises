@@ -227,9 +227,13 @@ if isinstance(ergebnis, set):
     hinweis = ""
 else:
     hinweis = "\nTipp: Geben Sie eine Menge (set) zurück, keine Liste."
+if isinstance(ergebnis, (set, list)):
+    anzahl = f"{len(ergebnis)} Menüpunkte"
+else:
+    anzahl = repr(ergebnis)
 assert ergebnis == erwartet_allen, (
-    f"Bei 100 Personen mit je 1000 Klicks ergibt von_allen {len(ergebnis)} Menüpunkte, "
-    f"erwartet waren {len(erwartet_allen)}.{hinweis}"
+    f"Bei 100 Personen mit je 1000 Klicks ergibt von_allen {anzahl}, "
+    f"erwartet waren {len(erwartet_allen)} Menüpunkte.{hinweis}"
 )
 
 # An der oberen Grenze: von_irgendwem bei 100 Personen mit je 1000 Klicks
@@ -238,9 +242,13 @@ if isinstance(ergebnis, set):
     hinweis = ""
 else:
     hinweis = "\nTipp: Geben Sie eine Menge (set) zurück, keine Liste."
+if isinstance(ergebnis, (set, list)):
+    anzahl = f"{len(ergebnis)} Menüpunkte"
+else:
+    anzahl = repr(ergebnis)
 assert ergebnis == erwartet_irgendwem, (
-    f"Bei 100 Personen mit je 1000 Klicks ergibt von_irgendwem {len(ergebnis)} Menüpunkte, "
-    f"erwartet waren {len(erwartet_irgendwem)}.{hinweis}"
+    f"Bei 100 Personen mit je 1000 Klicks ergibt von_irgendwem {anzahl}, "
+    f"erwartet waren {len(erwartet_irgendwem)} Menüpunkte.{hinweis}"
 )
 
 # Die Ausgabe des Programms stimmt

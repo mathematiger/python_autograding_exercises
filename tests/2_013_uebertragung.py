@@ -21,9 +21,12 @@ for megabyte, mbit, erwartet in [(250, 50, 40.0), (1000, 1000, 8.0), (100, 16, 5
 bandbreite = 1
 ergebnis = dauer(250, 100)
 bandbreite = 100
+if ergebnis is None:
+    hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+else:
+    hinweis = "\nTipp: Die Funktion soll nur mit ihren Parametern rechnen, nicht mit globalen Variablen."
 assert ergebnis == 20.0, (
-    f"Wenn die globale Variable bandbreite 1 ist, ergibt dauer(250, 100) {ergebnis!r}, erwartet war 20.0.\n"
-    "Tipp: Die Funktion soll nur mit ihren Parametern rechnen, nicht mit globalen Variablen."
+    f"Wenn die globale Variable bandbreite 1 ist, ergibt dauer(250, 100) {ergebnis!r}, erwartet war 20.0.{hinweis}"
 )
 
 # Das Beispiel aus der Aufgabe: drei Dateien bei 100 Mbit/s
@@ -49,9 +52,14 @@ for dateien, mbit, erwartet in [([500, 500], 1000, 8.0), ([10, 20, 30, 40], 16, 
 
 # Gerundet wird erst die Gesamtdauer, nicht jede Datei einzeln
 ergebnis = gesamtdauer([1, 1, 1], 3)
+if ergebnis is None:
+    hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+else:
+    hinweis = (
+        "\nTipp: Runden Sie erst die Summe. Wer jede Datei einzeln rundet (2.7 + 2.7 + 2.7), zählt die Rundungsfehler mit."
+    )
 assert ergebnis == 8.0, (
-    f"gesamtdauer([1, 1, 1], 3) ergibt {ergebnis!r}, erwartet war 8.0 (3 MB sind 24 Mbit, 24 / 3 = 8 Sekunden).\n"
-    "Tipp: Runden Sie erst die Summe. Wer jede Datei einzeln rundet (2.7 + 2.7 + 2.7), zählt die Rundungsfehler mit."
+    f"gesamtdauer([1, 1, 1], 3) ergibt {ergebnis!r}, erwartet war 8.0 (3 MB sind 24 Mbit, 24 / 3 = 8 Sekunden).{hinweis}"
 )
 
 # Eine leere Liste dauert 0 Sekunden
@@ -60,10 +68,15 @@ assert ergebnis == 0, f"gesamtdauer([], 100) ergibt {ergebnis!r}, erwartet war 0
 
 # Mehrere Aufrufe hintereinander liefern jedes Mal dasselbe
 ergebnisse = [gesamtdauer([250, 125, 50], 100) for _ in range(3)]
+if None in ergebnisse:
+    hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+else:
+    hinweis = (
+        "\nTipp: Eine globale Summe wächst bei jedem Aufruf weiter. Legen Sie die Summe als lokale Variable "
+        "in der Funktion an, vor der Schleife."
+    )
 assert ergebnisse == [34.0, 34.0, 34.0], (
-    f"Dreimal gesamtdauer([250, 125, 50], 100) hintereinander ergibt {ergebnisse!r}, erwartet war jedes Mal 34.0.\n"
-    "Tipp: Eine globale Summe wächst bei jedem Aufruf weiter. Legen Sie die Summe als lokale Variable "
-    "in der Funktion an, vor der Schleife."
+    f"Dreimal gesamtdauer([250, 125, 50], 100) hintereinander ergibt {ergebnisse!r}, erwartet war jedes Mal 34.0.{hinweis}"
 )
 
 # Die globale Variable gesamt bleibt unberührt

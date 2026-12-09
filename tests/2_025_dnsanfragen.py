@@ -61,19 +61,42 @@ assert isinstance(ergebnis, list) and sorted(ergebnis) == ["a.de", "b.de"], (
     "Tipp: Rufen Sie zaehle_anfragen auf und nehmen Sie die Namen, deren Anzahl mindestens so groß ist (>=)."
 )
 
+def tipp_zu_haeufigen(text, grenze, ergebnis):
+    """Sucht zum falschen Ergebnis von haeufige_namen(text, grenze) den Tipp, der zum Fehlerbild passt; sonst ""."""
+    if ergebnis is None:
+        return "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+    if not isinstance(ergebnis, list):
+        return ""
+    namen = text.lower().split()
+    mehr_als_grenze = []
+    for name in sorted(set(namen)):
+        if namen.count(name) > grenze:
+            mehr_als_grenze.append(name)
+    if sorted(ergebnis) == mehr_als_grenze:
+        return "\nTipp: Gesucht sind Namen mit mindestens so vielen Anfragen (>=), nicht mit mehr (>)."
+    for name in ergebnis:
+        if isinstance(name, str) and name != name.lower():
+            return "\nTipp: Groß- und Kleinschreibung zählen nicht; zählen Sie die Namen in Kleinbuchstaben (lower)."
+    return ""
+
+
 # mindestens zählt mit: genau mindestens Anfragen reichen (die Reihenfolge zählt hier noch nicht)
 for grenze, erwartet in [(1, ["a.de", "b.de", "c-1.de"]), (2, ["a.de", "b.de"]), (3, ["a.de"]), (4, [])]:
     ergebnis = haeufige_namen("c-1.de b.de A.de b.de a.de a.de", grenze)
-    assert sorted(ergebnis) == erwartet, (
-        f"haeufige_namen('c-1.de b.de A.de b.de a.de a.de', {grenze}) ergibt {ergebnis!r}, erwartet waren {erwartet!r}.\n"
-        "Tipp: Gesucht sind Namen mit mindestens so vielen Anfragen (>=), nicht mit mehr (>)."
+    assert isinstance(ergebnis, list) and sorted(ergebnis) == erwartet, (
+        f"haeufige_namen('c-1.de b.de A.de b.de a.de a.de', {grenze}) ergibt {ergebnis!r}, erwartet waren {erwartet!r}."
+        + tipp_zu_haeufigen("c-1.de b.de A.de b.de a.de a.de", grenze, ergebnis)
     )
 
 # haeufige_namen gibt die Namen alphabetisch sortiert zurück
 ergebnis = haeufige_namen("c-1.de b.de A.de b.de a.de a.de", 1)
+if isinstance(ergebnis, list) and sorted(ergebnis) == ["a.de", "b.de", "c-1.de"]:
+    hinweis = "\nTipp: Sortieren Sie die Namen am Ende mit sorted."
+else:
+    hinweis = tipp_zu_haeufigen("c-1.de b.de A.de b.de a.de a.de", 1, ergebnis)
 assert ergebnis == ["a.de", "b.de", "c-1.de"], (
-    f"haeufige_namen('c-1.de b.de A.de b.de a.de a.de', 1) ergibt {ergebnis!r}, erwartet war ['a.de', 'b.de', 'c-1.de'].\n"
-    "Tipp: Sortieren Sie die Namen am Ende mit sorted."
+    f"haeufige_namen('c-1.de b.de A.de b.de a.de a.de', 1) ergibt {ergebnis!r}, erwartet war ['a.de', 'b.de', 'c-1.de']."
+    + hinweis
 )
 
 # zaehle_anfragen bei einem einzelnen Namen, der 100 000-mal kommt

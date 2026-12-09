@@ -72,8 +72,9 @@ for schritt in ["Auftrag erfassen", "Ware kommissionieren", "Paket versenden"]:
 #
 # Anderer Weg: eine Schleife über alle Zeichen mit einem Zähler für die Position;
 # das Zeichen an Position 0 wird immer behalten, alle anderen nur, wenn sie
-# keine Vokale und keine Leerzeichen sind. Ohne Schleife ginge es mit replace für
-# jeden Vokal, das ist hier aber ausdrücklich nicht erlaubt.
+# keine Vokale und keine Leerzeichen sind. Ohne Schleife über die Zeichen des
+# Namens ginge es mit einem replace für jeden Vokal und für das Leerzeichen; das ist hier aber
+# ausdrücklich nicht erlaubt.
 #
 # Typische Fehler: nur kleine Vokale entfernen, die Leerzeichen vergessen, auch
 # den ersten Buchstaben streichen, wenn er ein Vokal ist, oder bei "" auf

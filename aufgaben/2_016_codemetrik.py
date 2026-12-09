@@ -41,6 +41,9 @@ rechts:
     f"[{42:>5}]"       →  "[   42]"
     f"[{3.14159:>7.2f}]"  →  "[   3.14]"
 
+Steht im f-String ein Text, nimmt man dafür einfache Anführungszeichen
+('ab'), denn doppelte würden den f-String bis Python 3.11 beenden.
+
 Die Breite kommt vor dem Punkt, die Nachkommastellen danach. Zahlen
 richtet man in Tabellen rechtsbündig aus, damit Einer unter Einern
 stehen; Texte linksbündig. Ohne < oder > werden Texte links und Zahlen

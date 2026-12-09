@@ -50,7 +50,7 @@ Hintergrund: Diese Aufgabe verbindet, was Sie schon kennen:
     "AP1;Test;3".split(";")         →  ["AP1", "Test", "3"]     (2_015, hier mit Trennzeichen ";")
     a, b, c = ["AP1", "Test", "3"]    jedes Element in eine Variable (2_010)
     "  Test ".strip()               →  "Test"                   (1_013)
-    int(" 3 ")                      →  3, Leerzeichen stören int nicht
+    int(" 3 ")                      →  3, Leerzeichen stören int nicht (1_004)
     "Anforderungen"[:5]             →  "Anfor"                  (1_012)
     f"[{'ab':<5}][{42:>4}]"         →  "[ab   ][  42]"          (2_016)
     "\n".join(["a", "b"])           →  "a\nb"                   (2_015)

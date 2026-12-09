@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_016_codemetrik.py - nicht von Hand ändern.
 # vorlage-hash: ed7acffb2aa2effa
-# text-hash: f9b7a251bc5e2724
+# text-hash: 521949382b88fb0f
 # thema: texte_zahlen
 # inhalt: Tabellen mit f-String-Breiten
 
@@ -19,9 +19,15 @@ try:
     ergebnis = zeile("konfiguration", 95, 0)
 except ZeroDivisionError as fehler:
     ergebnis = fehler
+if ergebnis is None:
+    hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Geben Sie die Zeile mit return zurück, statt sie auszugeben."
+elif isinstance(ergebnis, ZeroDivisionError):
+    hinweis = '\nTipp: Ohne Funktionen kann man nicht teilen; prüfen Sie diesen Fall vorher und schreiben Sie "-".'
+else:
+    hinweis = '\nTipp: Ohne Funktionen steht in der letzten Spalte ein "-" statt einer Zahl.'
 assert isinstance(ergebnis, str) and ergebnis.split() == ["konfiguration", "95", "0", "-"], (
-    f'zeile("konfiguration", 95, 0) ergibt {ergebnis!r}, erwartet waren der Reihe nach "konfiguration", 95, 0 und "-".\n'
-    'Tipp: Ohne Funktionen kann man nicht teilen; prüfen Sie diesen Fall vorher und schreiben Sie "-".'
+    f'zeile("konfiguration", 95, 0) ergibt {ergebnis!r}, erwartet waren der Reihe nach "konfiguration", 95, 0 und "-".'
+    + hinweis
 )
 
 # Das Beispiel aus der Aufgabe
@@ -62,9 +68,12 @@ for modul, zeilen_test, erwartet in [
         ergebnis = zeile(modul, zeilen_test, 0)
     except ZeroDivisionError as fehler:
         ergebnis = fehler
+    if ergebnis is None:
+        hinweis = "\nTipp: Ihre Funktion gibt nichts zurück. Geben Sie die Zeile mit return zurück, statt sie auszugeben."
+    else:
+        hinweis = '\nTipp: Ohne Funktionen kann man nicht teilen; dann kommt rechtsbündig ein "-" in die letzte Spalte.'
     assert ergebnis == erwartet, (
-        f"zeile({modul!r}, {zeilen_test}, 0) ergibt\n{ergebnis!r}, erwartet war\n{erwartet!r}.\n"
-        'Tipp: Ohne Funktionen kann man nicht teilen; dann kommt rechtsbündig ein "-" in die letzte Spalte.'
+        f"zeile({modul!r}, {zeilen_test}, 0) ergibt\n{ergebnis!r}, erwartet war\n{erwartet!r}.{hinweis}"
     )
 
 # Die Zahlen stehen rechtsbündig, der Name linksbündig

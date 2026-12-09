@@ -19,20 +19,49 @@ assert ergebnis == {(4, 3): 2, (2, 5): 1, (1, 5): 1}, (
     f"matrix({BEISPIEL}) ergibt {ergebnis!r}, erwartet war {{(4, 3): 2, (2, 5): 1, (1, 5): 1}}.{hinweis}"
 )
 
+def tipp_zu_kritischen(raster, grenze, ergebnis):
+    """Sucht zum falschen Ergebnis von kritische_felder(raster, grenze) den Tipp, der zum Fehlerbild passt."""
+    if ergebnis is None:
+        return "\nTipp: Ihre Funktion gibt nichts zurück. Fehlt das return, oder steht dort print?"
+    if not isinstance(ergebnis, list):
+        return "\nTipp: Geben Sie eine Liste zurück."
+    for feld in ergebnis:
+        if not isinstance(feld, tuple):
+            return (
+                "\nTipp: Jedes Feld soll ein Tupel sein, keine Liste: "
+                "kritisch.append((wahrscheinlichkeit, schaden)) mit doppelten runden Klammern."
+            )
+    richtig = []
+    mehr_als_grenze = []
+    for wahrscheinlichkeit, schaden in raster:
+        if wahrscheinlichkeit * schaden >= grenze:
+            richtig.append((wahrscheinlichkeit, schaden))
+        if wahrscheinlichkeit * schaden > grenze:
+            mehr_als_grenze.append((wahrscheinlichkeit, schaden))
+    if sorted(ergebnis) == sorted(richtig):
+        return "\nTipp: Die Felder stimmen schon; geben Sie sie sortiert zurück (sorted)."
+    if sorted(ergebnis) == sorted(mehr_als_grenze):
+        return f"\nTipp: Mindestens grenze heißt >= grenze; die Risikozahl {grenze} ist bei Grenze {grenze} schon kritisch."
+    return "\nTipp: Die Risikozahl ist wahrscheinlichkeit * schaden; nehmen Sie die Felder mit Risikozahl >= grenze."
+
+
 # kritische_felder findet die richtigen Felder (die Reihenfolge zählt hier noch nicht)
 raster = {(4, 3): 2, (2, 5): 1, (1, 5): 1}
 ergebnis = kritische_felder(raster, 10)
-assert isinstance(ergebnis, list) and sorted(ergebnis) == [(2, 5), (4, 3)], (
-    f"kritische_felder({raster}, 10) ergibt {ergebnis!r}, erwartet waren die Felder (2, 5) und (4, 3).\n"
-    "Tipp: Die Risikozahl ist wahrscheinlichkeit * schaden; nehmen Sie die Felder mit Risikozahl >= grenze."
+if isinstance(ergebnis, list) and sorted(ergebnis, key=str) == [[2, 5], [4, 3]]:
+    hinweis = ""
+else:
+    hinweis = tipp_zu_kritischen(raster, 10, ergebnis)
+assert isinstance(ergebnis, list) and sorted(ergebnis, key=str) in ([(2, 5), (4, 3)], [[2, 5], [4, 3]]), (
+    f"kritische_felder({raster}, 10) ergibt {ergebnis!r}, erwartet waren die Felder (2, 5) und (4, 3).{hinweis}"
 )
 
 # kritische_felder aus dem Beispiel
 raster = {(4, 3): 2, (2, 5): 1, (1, 5): 1}
 ergebnis = kritische_felder(raster, 10)
 assert ergebnis == [(2, 5), (4, 3)], (
-    f"kritische_felder({raster}, 10) ergibt {ergebnis!r}, erwartet war [(2, 5), (4, 3)].\n"
-    "Tipp: Die Risikozahl ist wahrscheinlichkeit * schaden; geben Sie die Felder sortiert zurück."
+    f"kritische_felder({raster}, 10) ergibt {ergebnis!r}, erwartet war [(2, 5), (4, 3)]."
+    + tipp_zu_kritischen(raster, 10, ergebnis)
 )
 
 # Wahrscheinlichkeit und Schaden nicht vertauschen
@@ -47,8 +76,8 @@ assert ergebnis == {(2, 5): 2, (5, 2): 1}, (
 raster = {(2, 4): 3, (3, 3): 1, (1, 1): 5, (5, 5): 1}
 ergebnis = kritische_felder(raster, 8)
 assert ergebnis == [(2, 4), (3, 3), (5, 5)], (
-    f"kritische_felder({raster}, 8) ergibt {ergebnis!r}, erwartet war [(2, 4), (3, 3), (5, 5)].\n"
-    "Tipp: Mindestens grenze heißt >= grenze; die Risikozahl 8 ist bei Grenze 8 schon kritisch."
+    f"kritische_felder({raster}, 8) ergibt {ergebnis!r}, erwartet war [(2, 4), (3, 3), (5, 5)]."
+    + tipp_zu_kritischen(raster, 8, ergebnis)
 )
 
 # Unterer Rand der Grenze: 1 nimmt alle Felder

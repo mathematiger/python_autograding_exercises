@@ -37,7 +37,10 @@ Hintergrund: Eine Funktion bekommt keine Kopie, sondern das Objekt
 selbst (Aufgabe 2_018). Ob sie es ändern kann, hängt vom Typ ab. Listen
 sind veränderlich: liste[i] = wert, liste.append(wert) oder
 liste.remove(wert) (Aufgaben 1_029 und 1_030) ändern das Objekt, und
-der Aufrufer sieht die Änderung. liste.remove(wert) entfernt dabei nur das erste Vorkommen von
+der Aufrufer sieht die Änderung. Um einen Wert an seiner Stelle zu
+ersetzen, läuft man mit for i in range(len(liste)) über die Stellen
+(Aufgabe 1_032) und schreibt liste[i] = …; die Schleifenvariable von
+for wert in liste zu ändern, ändert die Liste nicht. liste.remove(wert) entfernt dabei nur das erste Vorkommen von
 wert: Aus [3, -1, -1] wird [3, -1]. Zahlen, Texte und Tupel sind
 unveränderlich: Es gibt keine Anweisung, die die Zahl 5 in eine 6
 verwandelt. zahl = zahl + 1 legt eine neue Zahl an und gibt ihr den
@@ -91,7 +94,8 @@ print(cpu)
 #
 # Anderer Weg: while -1 in messwerte: messwerte.remove(-1). Das ist kurz, sucht aber für jede -1 die
 # Liste wieder von vorn ab. Oder rückwärts über die Indizes laufen und mit del messwerte[index]
-# entfernen; rückwärts, damit sich die noch nicht besuchten Indizes nicht verschieben.
+# entfernen (del entfernt das Element an dieser Stelle); rückwärts, damit sich die noch nicht
+# besuchten Indizes nicht verschieben. Auch dabei rücken bei jedem del alle Werte dahinter nach.
 #
 # Typische Fehler: in der Funktion messwerte = [...] zuweisen (der Aufrufer sieht nichts), beim
 # Durchlaufen mit for aus derselben Liste entfernen (bei zwei -1 hintereinander bleibt eine stehen),

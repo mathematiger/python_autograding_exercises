@@ -82,7 +82,7 @@ print(namen)
 # hinausreichen. Für mit_korrektur legt werte[:] zuerst eine Kopie an; nur in der Kopie wird die
 # Stelle index ersetzt.
 #
-# Anderer Weg: list(werte) oder werte.copy() kopieren genauso. Ohne Kopie ginge auch
+# Anderer Weg: list(werte) oder werte.copy() kopieren genauso. Ohne vorher werte[:] anzulegen, ginge auch
 # werte[:index] + [neu] + werte[index + 1:], drei Slices, die zu einer neuen Liste zusammengesetzt
 # werden. Für seite ginge eine Schleife über alle Indizes; die sieht aber jeden Eintrag an, auch auf
 # Seite 1.

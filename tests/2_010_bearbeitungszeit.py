@@ -77,6 +77,6 @@ for zeiten, erwartet in [
 ]:
     ergebnis = kuerzeste_und_laengste(zeiten)
     assert isinstance(ergebnis, (tuple, list)) and tuple(ergebnis) == erwartet, (
-        f"Bei 1000 Zeiten von {zeiten[0]} bis {zeiten[-1]} ergibt kuerzeste_und_laengste {ergebnis!r}, "
+        f"Bei 1000 Zeiten, die mit {zeiten[0]} beginnen und mit {zeiten[-1]} enden, ergibt kuerzeste_und_laengste {ergebnis!r}, "
         f"erwartet war {erwartet}."
     )

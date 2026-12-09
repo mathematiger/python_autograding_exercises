@@ -96,7 +96,7 @@ print(auffaellig(benutzer, versuche, 2))
 # ordnet die Tupel zum Schluss nach Namen und dann nach Tag.
 #
 # Anderer Weg: tagessummen über die Spalten: für jeden Index j die Summe von zeile[j] über alle Zeilen,
-# oder kurz [sum(spalte) for spalte in zip(*versuche)], was erst später erklärt wird. In auffaellig geht
+# oder kurz [sum(spalte) for spalte in zip(*versuche)], was der Kurs nicht weiter erklärt. In auffaellig geht
 # auch for i in range(len(benutzer)) mit benutzer[i] und versuche[i].
 #
 # Typische Fehler: Zeilen- statt Spaltensummen bilden, bei leerer Liste versuche[0] lesen (IndexError),

@@ -12,9 +12,15 @@ def tipp_zur_seite(ergebnisse, nummer, groesse, ergebnis):
         return "\nTipp: Geben Sie die Seite mit return zurück, statt sie auszugeben."
     if not isinstance(ergebnis, list) or ergebnis == richtig:
         return ""
+    falscher_anfang = ergebnisse[nummer * groesse : nummer * groesse + groesse]
+    if ergebnis == ergebnisse[anfang:groesse] and ergebnis == falscher_anfang:
+        return (
+            f"\nTipp: Seite {nummer} ist ergebnisse[{anfang}:{anfang + groesse}]: der Anfang ist "
+            "(nummer - 1) * groesse, das Ende anfang + groesse."
+        )
     if ergebnis == ergebnisse[anfang:groesse]:
         return "\nTipp: Das Ende des Slice ist anfang + groesse, nicht groesse; liste[a:b] endet vor dem Index b."
-    if ergebnis and ergebnis == ergebnisse[nummer * groesse : nummer * groesse + groesse]:
+    if ergebnis and ergebnis == falscher_anfang:
         return "\nTipp: Seite 1 beginnt beim Index 0; der Anfang ist (nummer - 1) * groesse, nicht nummer * groesse."
     if ergebnis[:1] == richtig[:1]:
         return (
@@ -79,10 +85,16 @@ assert ergebnis == erwartet, f'mit_korrektur({namen}, 2, "Çelik") ergibt {ergeb
 # Die ursprüngliche Liste bleibt unverändert
 namen = ["Abel", "Bauer", "Celik", "Dorn", "Ernst"]
 ergebnis = mit_korrektur(namen, 2, "Çelik")
-assert namen == ["Abel", "Bauer", "Celik", "Dorn", "Ernst"] and ergebnis is not namen, (
-    f'Nach mit_korrektur(namen, 2, "Çelik") ist namen {namen!r}, erwartet war weiterhin '
-    "['Abel', 'Bauer', 'Celik', 'Dorn', 'Ernst'].\n"
-    "Tipp: kopie = werte gibt derselben Liste nur einen zweiten Namen. Mit werte[:] bekommen Sie eine neue Liste."
+if ergebnis is None:
+    meldung = 'mit_korrektur(namen, 2, "Çelik") gibt nichts zurück (None). Fehlt das return?'
+else:
+    meldung = (
+        f'Nach mit_korrektur(namen, 2, "Çelik") ist namen {namen!r}, erwartet war weiterhin '
+        "['Abel', 'Bauer', 'Celik', 'Dorn', 'Ernst'] und eine neue Liste als Ergebnis.\n"
+        "Tipp: kopie = werte gibt derselben Liste nur einen zweiten Namen. Mit werte[:] bekommen Sie eine neue Liste."
+    )
+assert isinstance(ergebnis, list) and namen == ["Abel", "Bauer", "Celik", "Dorn", "Ernst"] and ergebnis is not namen, (
+    meldung
 )
 
 # Korrektur am Anfang, am Ende und in einer Liste mit nur einem Namen
@@ -137,16 +149,21 @@ for _ in range(500):
 zufall = Zufall(2018)
 for _ in range(500):
     werte = [zufall.choice(["Abel", "Bauer", "Celik", "Dorn", "Ernst", "Fuchs"]) for _ in range(zufall.randint(0, 30))]
-    groesse = zufall.randint(1, 8)
-    nummer = zufall.randint(1, 8)
     if werte:
         vorher = list(werte)
         index = zufall.randrange(len(werte))
         erwartet = vorher[:index] + ["Neu"] + vorher[index + 1 :]
         ergebnis = mit_korrektur(werte, index, "Neu")
+        if werte != vorher:
+            hinweis = (
+                "\nTipp: kopie = werte gibt derselben Liste nur einen zweiten Namen. "
+                "Mit werte[:] bekommen Sie eine neue Liste."
+            )
+        else:
+            hinweis = ""
         assert ergebnis == erwartet and werte == vorher, (
             f'mit_korrektur({vorher}, {index}, "Neu") ergibt {ergebnis!r}, erwartet war {erwartet}; '
-            f"die Liste ist danach {werte!r}, erwartet war sie unverändert."
+            f"die Liste ist danach {werte!r}, erwartet war sie unverändert.{hinweis}"
         )
 
 # An der oberen Grenze: 100 000 Namen, 1000 pro Seite

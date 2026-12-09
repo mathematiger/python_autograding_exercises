@@ -82,8 +82,9 @@ print(ueberzogen(tickets, fristen, reaktion))
 # (ticket, zeit - frist) an die Ergebnisliste.
 #
 # Anderer Weg: for i in range(len(tickets)) und dann tickets[i], fristen[i], reaktion[i]. Das geht
-# auch, ist aber länger und anfälliger für Tippfehler beim Index. anzahl_verletzt kann man auch als
-# len(ueberzogen(...)) schreiben, braucht dafür aber eine Liste mit Ticketnummern.
+# auch, ist aber länger und anfälliger für Tippfehler beim Index; hier ist zip verlangt, und die Tests
+# prüfen das. anzahl_verletzt kann man auch als len(ueberzogen(...)) schreiben, braucht dafür aber als
+# erstes Argument eine gleich lange Liste (zum Beispiel fristen selbst).
 #
 # Typische Fehler: >= statt > (dann gilt genau die Frist schon als verletzt), frist - zeit statt
 # zeit - frist (negative Minuten), die Reihenfolge der Parameter vertauschen oder in zwei

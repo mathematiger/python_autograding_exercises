@@ -57,15 +57,10 @@ assert als_tupel(ergebnis) == [(1, 2), (2, 2)], (
 
 # Jede Stelle ist ein Tupel (runde, sensor)
 ergebnis = ueberschreitungen(messungen, 36)
-if als_tupel(ergebnis) == [(1, 2), (2, 2)]:
-    hinweis = (
-        "\nTipp: Jede Stelle soll ein Tupel sein, keine Liste: "
-        "stellen.append((runde, sensor)) mit doppelten runden Klammern."
-    )
-else:
-    hinweis = ""
-assert ergebnis == [(1, 2), (2, 2)], (
-    f"ueberschreitungen(messungen, 36) ergibt {ergebnis!r}, erwartet war [(1, 2), (2, 2)].{hinweis}"
+assert isinstance(ergebnis, list) and ergebnis and all(isinstance(stelle, tuple) for stelle in ergebnis), (
+    f"ueberschreitungen(messungen, 36) ergibt {ergebnis!r}, erwartet war eine Liste von Tupeln wie [(1, 2), (2, 2)].\n"
+    "Tipp: Jede Stelle soll ein Tupel sein, keine Liste: "
+    "stellen.append((runde, sensor)) mit doppelten runden Klammern."
 )
 
 # Genau der Grenzwert ist keine Überschreitung

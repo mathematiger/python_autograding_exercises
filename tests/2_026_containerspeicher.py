@@ -148,9 +148,12 @@ limits = {f"c{nummer}": (nummer * 37) % 10**6 + 1 for nummer in range(0, 200000,
 laufend = [(f"c{nummer}", f"host-{nummer % 50}") for nummer in range(100000)]
 ergebnis = speicher_pro_host(limits, laufend)
 erwartet = pro_host_von_hand(limits, laufend)
+if isinstance(ergebnis, dict):
+    erhalten = f"für host-0 {ergebnis.get('host-0')!r} und insgesamt {len(ergebnis)} Hosts"
+else:
+    erhalten = repr(ergebnis)
 assert ergebnis == erwartet, (
-    f"Bei 100 000 Containern auf 50 Hosts ergibt speicher_pro_host für host-0 {ergebnis.get('host-0')!r} "
-    f"und insgesamt {len(ergebnis)} Hosts; erwartet waren {erwartet['host-0']} und 50 Hosts."
+    f"Bei 100 000 Containern auf 50 Hosts ergibt speicher_pro_host {erhalten}; erwartet waren für host-0 {erwartet['host-0']} und insgesamt 50 Hosts."
 )
 
 # Der Text verlangt get mit einem Standardwert

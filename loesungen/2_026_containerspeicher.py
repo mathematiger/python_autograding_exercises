@@ -76,7 +76,8 @@ print(speicher_pro_host(limits, [("shop", "host-a"), ("mailer", "host-b"), ("dat
 # liefert beim ersten Container eines Hosts die 0, mit der die Summe anfängt.
 #
 # Anderer Weg: Mit if container in limits: … else: … und if host in summe: … else: … wie in Aufgabe 2_025.
-# Das liefert dasselbe, braucht aber vier Zweige statt zwei Aufrufe von get.
+# Das liefert dasselbe, braucht aber vier Zweige statt zwei Aufrufe von get; hier ist get verlangt, und
+# die Tests prüfen das.
 #
 # Typische Fehler: limits[container] ohne Prüfung (KeyError bei Containern ohne Eintrag), max(limit, 512)
 # (ein kleineres eingetragenes Limit gilt trotzdem), das Standardlimit mit limits[container] = 512 in limits
