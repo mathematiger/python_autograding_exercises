@@ -295,7 +295,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_024_fehlversuche](aufgaben/2_024_fehlversuche.py) | ★★☆☆☆ | Übung: Listen |
 | [2_025_dnsanfragen](aufgaben/2_025_dnsanfragen.py) | ★★☆☆☆ | Dictionaries zählen |
 | [2_026_containerspeicher](aufgaben/2_026_containerspeicher.py) | ★★☆☆☆ | get mit Standardwert |
-| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | ★★☆☆☆ | Dictionaries pflegen: update, setdefault, pop |
+| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | ★★☆☆☆ | Dictionaries pflegen: update, setdefault, pop, in |
 | [2_027_fehlerbericht](aufgaben/2_027_fehlerbericht.py) | ★★☆☆☆ | Dictionary als Datensatz |
 | [2_028_menuepunkte](aufgaben/2_028_menuepunkte.py) | ★★☆☆☆ | Mengen: Schnitt, Vereinigung |
 | [2_029_risikomatrix](aufgaben/2_029_risikomatrix.py) | ★★☆☆☆ | Tupel als Dictionary-Schlüssel |
@@ -569,7 +569,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_024_fehlversuche](aufgaben/2_024_fehlversuche.py) | Datenstrukturen | Übung: Listen |
 | [2_025_dnsanfragen](aufgaben/2_025_dnsanfragen.py) | Datenstrukturen | Dictionaries zählen |
 | [2_026_containerspeicher](aufgaben/2_026_containerspeicher.py) | Datenstrukturen | get mit Standardwert |
-| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | Datenstrukturen | Dictionaries pflegen: update, setdefault, pop |
+| [2_026a_mactabelle](aufgaben/2_026a_mactabelle.py) | Datenstrukturen | Dictionaries pflegen: update, setdefault, pop, in |
 | [2_027_fehlerbericht](aufgaben/2_027_fehlerbericht.py) | Datenstrukturen | Dictionary als Datensatz |
 | [2_028_menuepunkte](aufgaben/2_028_menuepunkte.py) | Datenstrukturen | Mengen: Schnitt, Vereinigung |
 | [2_029_risikomatrix](aufgaben/2_029_risikomatrix.py) | Datenstrukturen | Tupel als Dictionary-Schlüssel |

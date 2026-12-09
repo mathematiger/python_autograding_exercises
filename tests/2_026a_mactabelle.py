@@ -1,8 +1,8 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_026a_mactabelle.py - nicht von Hand ändern.
-# vorlage-hash: 5f946c74596fb27d
-# text-hash: e773bf6ad7bccf2d
+# vorlage-hash: 0740d7065a13ab42
+# text-hash: 6a9a3a391017e82e
 # thema: datenstrukturen
-# inhalt: Dictionaries pflegen: update, setdefault, pop
+# inhalt: Dictionaries pflegen: update, setdefault, pop, in
 
 A, B, C, D = "3c:52:82:0a:11:f0", "00:1b:44:11:3a:b7", "f4:8e:38:2c:90:01", "aa:bb:cc:dd:ee:ff"
 
@@ -154,6 +154,42 @@ except KeyError as fehler:
     ergebnis = f"KeyError: {fehler}"
 assert (ergebnis, tabelle) == (0, {}), f"entferne_abgelaufene({{}}, [{A!r}, {B!r}]) ergibt {ergebnis!r} und tabelle {tabelle!r}, erwartet waren 0 und {{}}."
 
+TIPP_NUR_SCHLUESSEL = (
+    "Tipp: port in tabelle prüft nur die Schlüssel, also die MAC-Adressen; "
+    "ob ein Gerät am Port hängt, prüft port in tabelle.values()."
+)
+
+# freie_ports aus dem Beispiel
+tabelle = {A: 2, C: 5}
+ergebnis = freie_ports(tabelle, 8)
+assert ergebnis == [1, 3, 4, 6, 7, 8], (
+    f"freie_ports({tabelle}, 8) ergibt {ergebnis!r}, erwartet war [1, 3, 4, 6, 7, 8]."
+    + ("\n" + TIPP_NUR_SCHLUESSEL if ergebnis == list(range(1, 9)) else "")
+)
+
+# freie_ports lässt tabelle unverändert
+assert tabelle == {A: 2, C: 5}, f"Nach freie_ports ist tabelle {tabelle!r}, erwartet war unverändert {{{A!r}: 2, {C!r}: 5}}."
+
+# freie_ports: andere Werte, mehrere Geräte an einem Port, der letzte Port ist frei
+tabelle = {A: 3, B: 1, C: 3}
+ergebnis = freie_ports(tabelle, 4)
+if ergebnis == [2]:
+    tipp_frei = "\nTipp: Auch der Port anzahl_ports gehört dazu: range(1, anzahl_ports + 1)."
+elif ergebnis == [1, 2, 3, 4]:
+    tipp_frei = "\n" + TIPP_NUR_SCHLUESSEL
+else:
+    tipp_frei = ""
+assert ergebnis == [2, 4], f"freie_ports({tabelle}, 4) ergibt {ergebnis!r}, erwartet war [2, 4].{tipp_frei}"
+
+# freie_ports: alle Ports belegt
+tabelle = {A: 2, B: 1}
+ergebnis = freie_ports(tabelle, 2)
+assert ergebnis == [], f"freie_ports({tabelle}, 2) ergibt {ergebnis!r}, erwartet war []."
+
+# freie_ports einer leeren Tabelle
+ergebnis = freie_ports({}, 3)
+assert ergebnis == [1, 2, 3], f"freie_ports({{}}, 3) ergibt {ergebnis!r}, erwartet war [1, 2, 3]."
+
 
 def zufalls_mac(zufall):
     """Eine MAC-Adresse aus einem kleinen Vorrat, damit sich Adressen oft wiederholen."""
@@ -181,6 +217,11 @@ def pro_port_von_hand(tabelle):
     for port in tabelle.values():
         ergebnis[port] = [mac for mac in tabelle if tabelle[mac] == port]
     return ergebnis
+
+
+def frei_von_hand(tabelle, anzahl_ports):
+    """Vergleichslösung: alle Ports ohne die belegten, über eine Menge."""
+    return sorted(set(range(1, anzahl_ports + 1)) - set(tabelle.values()))
 
 
 def entfernen_von_hand(tabelle, abgelaufen):
@@ -221,6 +262,15 @@ for _ in range(300):
     assert ergebnis == erwartet, (
         f"entferne_abgelaufene({vorher}, {abgelaufen}) ergibt (Anzahl, tabelle) = {ergebnis!r}, erwartet war {erwartet!r}."
     )
+# 300 zufällige Tabellen: freie_ports
+zufall = Zufall(20264)
+for _ in range(300):
+    anzahl_ports = zufall.randint(1, 12)
+    tabelle = {zufalls_mac(zufall): zufall.randint(1, anzahl_ports) for _ in range(zufall.randint(0, 10))}
+    ergebnis = freie_ports(tabelle, anzahl_ports)
+    erwartet = frei_von_hand(tabelle, anzahl_ports)
+    assert ergebnis == erwartet, f"freie_ports({tabelle}, {anzahl_ports}) ergibt {ergebnis!r}, erwartet war {erwartet!r}."
+
 
 def gekuerzt(wert):
     """repr(wert), bei langen Listen nach 100 Zeichen abgeschnitten."""
@@ -283,6 +333,11 @@ assert not abbruch and ergebnis[0] == erwartet[0] and ergebnis[1] == erwartet[1]
     f"übrige Einträge, erwartet waren 50000 und 50000.\n{erste_abweichung(tabelle, erwartet[1])}"
 )
 
+# An der oberen Grenze: freie_ports mit 100 000 Einträgen an 47 von 48 Ports
+tabelle = {mac: n % 47 + 1 for n, mac in enumerate(GROSS[:100_000])}
+ergebnis = freie_ports(tabelle, 48)
+assert ergebnis == [48], f"freie_ports mit 100 000 Einträgen an den Ports 1 bis 47 ergibt {gekuerzt(ergebnis)}, erwartet war [48]."
+
 # update wird benutzt
 assert verwendet("update", in_funktion="lernen"), "Übernehmen Sie die Einträge in lernen mit tabelle.update(gelernt)."
 
@@ -296,8 +351,13 @@ assert verwendet("pop", in_funktion="entferne_abgelaufene"), (
     "Entfernen Sie die Einträge in entferne_abgelaufene mit tabelle.pop(mac, None)."
 )
 
+# values wird benutzt
+assert verwendet("values", in_funktion="freie_ports"), (
+    "Prüfen Sie in freie_ports mit port in tabelle.values(), ob ein Gerät am Port hängt."
+)
+
 # Die Ausgabe des Programms stimmt
 erwartete_ausgabe = (
-    f"{ {A: 2, B: 5, C: 5} }\n{ {2: [A], 5: [B, C]} }\n1\n{ {A: 2, C: 5} }"
+    f"{ {A: 2, B: 5, C: 5} }\n{ {2: [A], 5: [B, C]} }\n1\n{ {A: 2, C: 5} }\n[1, 3, 4, 6, 7, 8]"
 )
 assert vergleichbar(AUSGABE) == vergleichbar(erwartete_ausgabe), f"Erwartete Ausgabe:\n{erwartete_ausgabe}\nIhr Programm:\n{AUSGABE}"

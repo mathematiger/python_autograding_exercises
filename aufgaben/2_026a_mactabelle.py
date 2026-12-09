@@ -8,7 +8,7 @@ diesen Port schickt. Die Tabelle ist ein Dictionary von der MAC-Adresse
 zur Portnummer. (Vereinfacht: Der Switch hat nur ein VLAN; echte Switches
 führen die Tabelle je VLAN.) Ein Monitoring-Werkzeug fragt den Switch
 regelmäßig ab, führt eine eigene Kopie dieser Tabelle und wertet sie
-aus. Schreiben Sie drei Funktionen:
+aus. Schreiben Sie vier Funktionen:
 
 - `lernen(tabelle, gelernt)` übernimmt alle Einträge des Dictionarys
   gelernt (was der Switch seit der letzten Abfrage neu gelernt hat,
@@ -26,10 +26,14 @@ aus. Schreiben Sie drei Funktionen:
   (meist 300 Sekunden) nichts mehr von diesem Gerät empfangen hat.
   Adressen, die nicht (mehr) in tabelle stehen, werden übersprungen.
   Benutzen Sie pop mit einem Standardwert.
+- `freie_ports(tabelle, anzahl_ports)` gibt die Liste der Ports von 1 bis
+  anzahl_ports zurück, an denen kein Gerät hängt, aufsteigend sortiert.
+  Benutzen Sie in mit tabelle.values().
 
 lernen und entferne_abgelaufene verändern das übergebene Dictionary
 tabelle selbst und lassen gelernt und abgelaufen unverändert; lernen gibt
-nichts zurück. macs_pro_port lässt tabelle unverändert. Im Beispiel
+nichts zurück. macs_pro_port und freie_ports lassen tabelle unverändert.
+Im Beispiel
 hängen an Port 5 zwei Geräte, etwa über einen kleinen Switch unter dem
 Schreibtisch:
 
@@ -43,12 +47,15 @@ Schreibtisch:
     entferne_abgelaufene(tabelle, ["00:1b:44:11:3a:b7", "aa:bb:cc:dd:ee:ff"])
               →  1
     tabelle   →  {"3c:52:82:0a:11:f0": 2, "f4:8e:38:2c:90:01": 5}
+    freie_ports(tabelle, 8)  →  [1, 3, 4, 6, 7, 8]
 
 Grenzen: tabelle und gelernt haben je 0 bis 100 000 Einträge. Eine
 MAC-Adresse ist ein Text aus sechs zweistelligen Hexadezimalzahlen in
 Kleinbuchstaben mit Doppelpunkten dazwischen, ein Port eine ganze Zahl
 von 1 bis 48. abgelaufen ist eine Liste mit 0 bis 100 000 MAC-Adressen,
 darunter auch solche, die nicht in tabelle stehen, und manche doppelt.
+anzahl_ports ist eine ganze Zahl von 1 bis 48; alle Ports in tabelle
+liegen zwischen 1 und anzahl_ports.
 (So große Tabellen haben nur große Switches im Rechenzentrum; ein
 Switch im Büro fasst meist einige Tausend Einträge.) Je nach Hersteller
 sieht das Format der MAC-Adressen anders aus; hier ist es schon
@@ -80,8 +87,9 @@ mit pop(schluessel, None) kommt stattdessen None zurück. Ob ein Wert None ist, 
 wert is None bzw. wert is not None.
 
 Vorsicht: in prüft bei Dictionaries nur die Schlüssel, nicht die Werte.
-2 in tabelle fragt, ob 2 eine MAC-Adresse ist (nein); ob ein Gerät an
-Port 2 hängt, fragt 2 in tabelle.values(). Wie bei Listen (Aufgabe
+2 in tabelle fragt, ob 2 eine MAC-Adresse ist (nein, nie); ob ein Gerät
+an Port 2 hängt, fragt 2 in tabelle.values(). Für freie_ports heißt das:
+Mit port not in tabelle wäre jeder Port frei. Wie bei Listen (Aufgabe
 2_019) verändert eine Funktion, die tabelle mit update oder pop
 verändert, das Dictionary des Aufrufers, denn beide Namen bezeichnen
 dasselbe Objekt. tabelle = {…} in der Funktion dagegen legt nur ein
@@ -105,9 +113,15 @@ def entferne_abgelaufene(tabelle, abgelaufen):
     pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
 
 
+def freie_ports(tabelle, anzahl_ports):
+    """Gibt die aufsteigende Liste der Ports von 1 bis anzahl_ports ohne Gerät zurück."""
+    pass  # ← Ersetzen Sie diese Zeile durch Ihren Code
+
+
 tabelle = {"3c:52:82:0a:11:f0": 1, "00:1b:44:11:3a:b7": 5}
 lernen(tabelle, {"f4:8e:38:2c:90:01": 5, "3c:52:82:0a:11:f0": 2})
 print(tabelle)
 print(macs_pro_port(tabelle))
 print(entferne_abgelaufene(tabelle, ["00:1b:44:11:3a:b7", "aa:bb:cc:dd:ee:ff"]))
 print(tabelle)
+print(freie_ports(tabelle, 8))
