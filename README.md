@@ -35,7 +35,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | Thema | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 | Stufe 5 | Prüfen mit |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Texte, Zahlen & Dateien](#thema-texte_zahlen) | 16 | 7 | 9 | 6 | 5 | `python pruefe.py texte_zahlen` |
-| [Bedingungen & Schleifen](#thema-kontrollfluss) | 16 | 8 | 8 | 15 | 5 | `python pruefe.py kontrollfluss` |
+| [Bedingungen & Schleifen](#thema-kontrollfluss) | 16 | 8 | 9 | 15 | 5 | `python pruefe.py kontrollfluss` |
 | [Funktionen](#thema-funktionen) | 5 | 7 | 5 | 15 | 6 | `python pruefe.py funktionen` |
 | [Algorithmen & Rekursion](#thema-algorithmen) | 1 | 16 | 28 | 9 | 3 | `python pruefe.py algorithmen` |
 | [Datenstrukturen](#thema-datenstrukturen) | 10 | 15 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
@@ -99,7 +99,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-kontrollfluss"></a>
 <details>
-<summary><b>Bedingungen & Schleifen</b> (52 Aufgaben)</summary>
+<summary><b>Bedingungen & Schleifen</b> (53 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_017_lastspitzen](aufgaben/3_017_lastspitzen.py) | ★★★☆☆ | List Comprehension |
 | [3_018_sensorkarte](aufgaben/3_018_sensorkarte.py) | ★★★☆☆ | Dict Comprehension |
 | [3_019_ereignisprotokoll](aufgaben/3_019_ereignisprotokoll.py) | ★★★☆☆ | Set Comprehension |
+| [3_019a_netzinventar](aufgaben/3_019a_netzinventar.py) | ★★★☆☆ | Übung: List, Set und Dict Comprehension |
 | [3_020_ticketstrom](aufgaben/3_020_ticketstrom.py) | ★★★☆☆ | iter() und next() |
 | [3_021_kostenvergleich](aufgaben/3_021_kostenvergleich.py) | ★★★☆☆ | Verbrauchte Iteratoren |
 | [3_022_lauflaengen](aufgaben/3_022_lauflaengen.py) | ★★★☆☆ | Generatoren mit yield |
@@ -608,7 +609,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (79 Aufgaben)</summary>
+<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (80 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -632,6 +633,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_017_lastspitzen](aufgaben/3_017_lastspitzen.py) | Bedingungen & Schleifen | List Comprehension |
 | [3_018_sensorkarte](aufgaben/3_018_sensorkarte.py) | Bedingungen & Schleifen | Dict Comprehension |
 | [3_019_ereignisprotokoll](aufgaben/3_019_ereignisprotokoll.py) | Bedingungen & Schleifen | Set Comprehension |
+| [3_019a_netzinventar](aufgaben/3_019a_netzinventar.py) | Bedingungen & Schleifen | Übung: List, Set und Dict Comprehension |
 | [3_020_ticketstrom](aufgaben/3_020_ticketstrom.py) | Bedingungen & Schleifen | iter() und next() |
 | [3_021_kostenvergleich](aufgaben/3_021_kostenvergleich.py) | Bedingungen & Schleifen | Verbrauchte Iteratoren |
 | [3_022_lauflaengen](aufgaben/3_022_lauflaengen.py) | Bedingungen & Schleifen | Generatoren mit yield |
