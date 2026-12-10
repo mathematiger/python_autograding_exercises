@@ -83,6 +83,12 @@ for nummer in [12, 55, 19, 99999]:
 stimmt, text = pruefe_pruefziffer(0)
 assert stimmt, text
 
+# pruefziffer verwendet Ihre Funktion ziffern
+assert verwendet("ziffern", in_funktion="pruefziffer"), (
+    "pruefziffer ruft ziffern nicht auf. Der Text verlangt: Verwenden Sie dafür Ihre Funktion ziffern.\n"
+    "Tipp: Summieren Sie in pruefziffer die Liste, die ziffern(nummer) zurückgibt."
+)
+
 # Ohne Umweg über einen Text
 umweg = verwendet("str") or verwendet("repr")
 for funktion in ["ziffern", "pruefziffer"]:

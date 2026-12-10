@@ -82,7 +82,8 @@ print(round(seitenlaenge(2500), 2))
 # großen Flächen nah genug herankommt, muss der Schritt winzig sein (etwa 0.0000005 bei 10**6), das wären
 # rund zwei Milliarden Versuche statt etwa 40. Mit einem gröberen Schritt wie 0.0001 springt x bei Flächen
 # wie 123456 über die Wurzel hinweg, und die Schleife endet nie.
-# Noch schneller ist das Newton-Verfahren (x = (x + flaeche / x) / 2), das man in der Mathematik kennenlernt.
+# Noch schneller ist das Newton-Verfahren (x = (x + flaeche / x) / 2), das man in der Mathematik kennenlernt;
+# hier zählt es nicht, weil die Aufgabe die Bisektion verlangt (der Test zur Schrittzahl lehnt es ab).
 #
 # Typische Fehler: hoch = flaeche statt max(flaeche, 1) (bei Flächen unter 1 liegt die Wurzel außerhalb des
 # Bereichs, die Schleife endet nie), tief und hoch vertauschen (der Bereich wandert in die falsche Richtung),

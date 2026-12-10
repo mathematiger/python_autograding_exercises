@@ -69,7 +69,7 @@ assert ergebnis == False, meldung([], 0.01, ergebnis, False) + tipp_abs(ergebnis
 ergebnis = summe_passt([0.07], 0.07)
 assert ergebnis == True, meldung([0.07], 0.07, ergebnis, True)
 
-# Zehnmal 0.1 sind 1.0 (mit == wäre das False)
+# Zehnmal 0.1 sind 1.0 (nacheinander addiert ergibt das 0.9999999999999999)
 ergebnis = summe_passt([0.1] * 10, 1.0)
 assert ergebnis == True, meldung([0.1] * 10, 1.0, ergebnis, True)
 

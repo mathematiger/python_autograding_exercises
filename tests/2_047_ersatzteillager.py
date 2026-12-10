@@ -119,9 +119,9 @@ assert ohne_klammerart(AUSGABE) == ohne_klammerart(erwartet), f"Erwartete Ausgab
 
 # Rekursiv: umlagern(3, …) ruft sich mit 2 Kartons zweimal auf
 innere = innere_aufrufe(3, "A", "C", "B")
-assert innere == [(2, "A", "B", "C"), (2, "B", "C", "A")], (
-    f'umlagern(3, "A", "C", "B") ruft sich mit {innere!r} auf, erwartet war zuerst (2, "A", "B", "C") '
-    'und dann (2, "B", "C", "A").\nTipp: Rufen Sie umlagern(n - 1, start, hilf, ziel) und umlagern(n - 1, hilf, ziel, start) auf.'
+assert sorted(innere) == [(2, "A", "B", "C"), (2, "B", "C", "A")], (
+    f'umlagern(3, "A", "C", "B") ruft sich mit {innere!r} auf, erwartet waren die beiden Aufrufe (2, "A", "B", "C") '
+    'und (2, "B", "C", "A") (in beliebiger Reihenfolge).\nTipp: Rufen Sie umlagern(n - 1, start, hilf, ziel) und umlagern(n - 1, hilf, ziel, start) auf.'
 )
 
 # Ohne Schleife

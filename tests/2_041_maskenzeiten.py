@@ -38,6 +38,11 @@ def hinweis_zu(ergebnis, protokoll):
     masken = set()
     for zeile in protokoll:
         masken.add(zeile["maske"])
+    kleingeschrieben = set()
+    for maske in masken:
+        kleingeschrieben.add(maske.lower())
+    if not set(ergebnis) <= masken and set(ergebnis) <= kleingeschrieben:
+        return "\nTipp: Benutzen Sie den Namen der Maske unverändert als Schlüssel, ohne lower()."
     if not set(ergebnis) <= masken:
         return (
             "\nTipp: Im Ergebnis stehen Masken, die in diesem Protokoll nicht vorkommen. Legen Sie das "

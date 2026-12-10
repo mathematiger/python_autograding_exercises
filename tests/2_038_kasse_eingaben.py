@@ -71,12 +71,12 @@ def meldung_lesen(name, eingaben, ergebnis, fragen, fehler, erwartet):
         return f"{aufruf} ist mit {type(fehler).__name__}: {fehler} abgestürzt, erwartet war {erwartet!r}."
     if ungefaehr(ergebnis, erwartet) and len(fragen) == len(eingaben):
         return (
-            f"{aufruf} ergibt richtig {ergebnis!r} nach {len(fragen)}-mal Fragen, gibt aber für die ungültige "
+            f"{aufruf} ergibt richtig {ergebnis!r} nach der {len(fragen)}. Eingabe, gibt aber für die ungültige "
             "Eingabe keine Meldung aus."
         )
     text = (
         f"{aufruf} ergibt {ergebnis!r} und hat {len(fragen)}-mal gefragt, erwartet war {erwartet!r} nach "
-        f"{len(eingaben)}-mal Fragen."
+        f"der {len(eingaben)}. Eingabe."
     )
     if len(fragen) < len(eingaben):
         text = text + "\nTipp: Nur eine gültige Zahl beendet die Schleife; ungültige führen zur nächsten Frage."
@@ -266,16 +266,38 @@ assert ohne_striche(MENUE) in ohne_striche(AUSGABE), f"Beim Start erwartet:\n{ME
 eingaben = ["1", "2", "USB-Kabel", "8", "3", "Maus", "15", "2", "0"]
 ausgabe, absturz = starte_sicher(*eingaben)
 gefunden = betraege(ausgabe, "Gesamtbetrag") + betraege(ausgabe, "Rabatt") + betraege(ausgabe, "Endbetrag")
-assert absturz is None and gefunden == ["54.00", "5.40", "48.60"], (
+assert absturz is None and passt(gefunden, [54, 5.4, 48.6]), (
     absturz or meldung_lauf(eingaben, ausgabe, "Gesamtbetrag“, „Rabatt“ und „Endbetrag", gefunden, [54, 5.4, 48.6])
+)
+
+# Die Beträge stehen mit zwei Nachkommastellen da wie in 2_037
+zwei_stellen = len(gefunden) == 3
+for betrag in gefunden:
+    if "." not in betrag or len(betrag.split(".")[-1]) != 2:
+        zwei_stellen = False
+assert zwei_stellen, (
+    f"Mit den Eingaben {eingaben} erwartet: drei Beträge mit genau zwei Nachkommastellen wie 48.60 – "
+    f"gefunden: {gefunden}.\n"
+    'Tipp: f"{endbetrag:.2f}" zeigt immer zwei Nachkommastellen.'
 )
 
 # Eine Preisanfrage mit gültigen Eingaben wie in 2_037: 10 USB-Kabel zu je 8 €
 eingaben = ["2", "USB-Kabel", "8", "10", "0"]
 ausgabe, absturz = starte_sicher(*eingaben)
 gefunden = betraege(ausgabe, "Rabatt") + betraege(ausgabe, "Angebotspreis")
-assert absturz is None and gefunden == ["8.00", "72.00"], (
+assert absturz is None and passt(gefunden, [8, 72]), (
     absturz or meldung_lauf(eingaben, ausgabe, "Rabatt“ und „Angebotspreis", gefunden, [8, 72])
+)
+
+# Auch die Preisanfrage zeigt die Beträge mit zwei Nachkommastellen
+zwei_stellen = len(gefunden) == 2
+for betrag in gefunden:
+    if "." not in betrag or len(betrag.split(".")[-1]) != 2:
+        zwei_stellen = False
+assert zwei_stellen, (
+    f"Mit den Eingaben {eingaben} erwartet: Rabatt und Angebotspreis mit genau zwei Nachkommastellen wie 72.00 – "
+    f"gefunden: {gefunden}.\n"
+    'Tipp: f"{angebotspreis:.2f}" zeigt immer zwei Nachkommastellen.'
 )
 
 # Die Preisanfrage zeigt Überschrift und Position mit zeige_artikel wie in 2_037
@@ -327,7 +349,7 @@ assert absturz is None and passt(gefunden, [30]), (
 eingaben = ["1", "-2", "1", "Maus", "acht", "15", "0", "2", "0"]
 ausgabe, absturz = starte_sicher(*eingaben)
 gefunden = betraege(ausgabe, "Gesamtbetrag") + betraege(ausgabe, "Rabatt") + betraege(ausgabe, "Endbetrag")
-assert absturz is None and gefunden == ["30.00", "0.00", "30.00"], (
+assert absturz is None and passt(gefunden, [30, 0, 30]), (
     absturz or meldung_lauf(eingaben, ausgabe, "Gesamtbetrag“, „Rabatt“ und „Endbetrag", gefunden, [30, 0, 30])
 )
 

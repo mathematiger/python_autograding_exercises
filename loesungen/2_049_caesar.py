@@ -81,6 +81,6 @@ print(verschluesseln("Dqjulii xp 9 Xku!", -3))
 # Typische Fehler: % 26 vergessen (dann wird aus Y mit 3 das Zeichen \, nicht B), % 26 auf ord(...)
 # statt auf die Position anwenden, isalpha() benutzen (dann wird ü verschoben), bei Kleinbuchstaben
 # mit ord("A") rechnen oder nur Großbuchstaben behandeln.
-# Laufzeit: Jedes Zeichen wird einmal angesehen, O(n); das Anhängen an einen Text ist in CPython
-# meist schnell genug, sicherer ist es, die Zeichen in einer Liste zu sammeln und am Ende mit
-# "".join(...) zu verbinden.
+# Laufzeit: Jedes Zeichen wird einmal angesehen, die Arbeit wächst also gleichmäßig mit der Länge
+# des Texts; das Anhängen an einen Text ist in CPython meist schnell genug, sicherer ist es, die
+# Zeichen in einer Liste zu sammeln und am Ende mit "".join(...) zu verbinden.

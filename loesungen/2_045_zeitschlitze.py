@@ -89,9 +89,10 @@ print(belegungen_schleife(10))
 # Anderer Weg: In der Schleife eine Liste aller Werte von 0 bis n aufbauen (werte.append(werte[-1] +
 # werte[-2])); das braucht mehr Speicher, ist aber genauso schnell. Rekursiv wird es schnell, wenn
 # man sich schon berechnete Werte in einem Dictionary merkt (Memoisierung, kommt in Aufgabe 3_033).
-# Typische Fehler: nur n == 0 als Abbruchbedingung (dann läuft belegungen_rekursiv(1) über -1 endlos
-# weiter), die Abbruchbedingung n <= 2 → 1 aus der üblichen Fibonacci-Zählung übernehmen (dann ist für
-# n = 2 das Ergebnis 1 statt 2), in der Schleife die beiden Zuweisungen nacheinander schreiben
-# (letzte = vorletzte + letzte, dann vorletzte = letzte: dann ist vorletzte schon der neue Wert) oder
-# range(n) statt range(n - 1) benutzen (ein Schritt zu viel).
+# Typische Fehler: nur n == 0 als Abbruchbedingung (dann läuft belegungen_rekursiv(1) über -1, -2, …
+# weiter, bis ein RecursionError kommt), die Abbruchbedingung n <= 2 → 1 aus der üblichen
+# Fibonacci-Zählung übernehmen (dann ist für n = 2 das Ergebnis 1 statt 2), in der Schleife die beiden
+# Zuweisungen nacheinander schreiben (letzte = vorletzte + letzte, dann vorletzte = letzte:
+# vorletzte bekommt dann den neuen statt den alten Wert von letzte) oder range(n) statt range(n - 1)
+# benutzen (ein Schritt zu viel).
 # Laufzeit: rekursiv wächst die Zahl der Aufrufe etwa wie 1,6 hoch n, mit der Schleife sind es n Durchläufe.

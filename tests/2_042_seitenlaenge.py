@@ -52,7 +52,7 @@ x, schritte = zaehle_schritte(seitenlaenge, 123456)
 assert schritte >= 30, (
     f"seitenlaenge(123456) ist nach nur {schritte} ausgeführten Zeilen fertig; erwartet waren mindestens 30, "
     "denn eine Bisektion braucht hier etwa 40 Durchläufe.\n"
-    "Tipp: Berechnen Sie die Wurzel nicht direkt (auch nicht mit ** 0.5), sondern nähern Sie sie in einer Schleife an."
+    "Tipp: Berechnen Sie die Wurzel nicht direkt (auch nicht mit ** 0.5), sondern nähern Sie sie mit der Bisektion an (Bereich bei jedem Durchlauf halbieren)."
 )
 
 # Der Bereich wird halbiert: auch bei 10**6 nur wenige Schritte
