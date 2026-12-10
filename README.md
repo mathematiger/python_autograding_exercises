@@ -38,12 +38,12 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [Bedingungen & Schleifen](#thema-kontrollfluss) | 16 | 8 | 9 | 15 | 5 | `python pruefe.py kontrollfluss` |
 | [Funktionen](#thema-funktionen) | 5 | 7 | 5 | 15 | 6 | `python pruefe.py funktionen` |
 | [Algorithmen & Rekursion](#thema-algorithmen) | 1 | 16 | 28 | 9 | 3 | `python pruefe.py algorithmen` |
-| [Datenstrukturen](#thema-datenstrukturen) | 10 | 15 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
+| [Datenstrukturen](#thema-datenstrukturen) | 10 | 16 | 3 | 11 | 4 | `python pruefe.py datenstrukturen` |
 | [Fehler & Testen](#thema-fehler) |  | 5 | 11 | 5 | 4 | `python pruefe.py fehler` |
-| [Klassen & Objekte](#thema-klassen) |  |  | 5 | 14 | 18 | `python pruefe.py klassen` |
+| [Klassen & Objekte](#thema-klassen) |  |  | 5 | 15 | 18 | `python pruefe.py klassen` |
 | [Programmaufbau](#thema-programmaufbau) | 2 | 1 | 2 | 3 | 2 | `python pruefe.py programmaufbau` |
 | [Nebenläufigkeit](#thema-nebenlaeufigkeit) |  |  |  | 1 | 10 | `python pruefe.py nebenlaeufigkeit` |
-| [Datenanalyse](#thema-datenanalyse) |  | 2 | 8 | 10 | 7 | `python pruefe.py datenanalyse` |
+| [Datenanalyse](#thema-datenanalyse) |  | 2 | 9 | 10 | 7 | `python pruefe.py datenanalyse` |
 
 <a name="thema-texte_zahlen"></a>
 <details>
@@ -274,7 +274,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-datenstrukturen"></a>
 <details>
-<summary><b>Datenstrukturen</b> (43 Aufgaben)</summary>
+<summary><b>Datenstrukturen</b> (44 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -292,6 +292,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_018_abfrageseiten](aufgaben/2_018_abfrageseiten.py) | ★★☆☆☆ | Slicing und Kopien von Listen |
 | [2_019_messreihe](aufgaben/2_019_messreihe.py) | ★★☆☆☆ | Liste in einer Funktion ändern |
 | [2_020_sensorraster](aufgaben/2_020_sensorraster.py) | ★★☆☆☆ | Listen von Listen |
+| [2_020a_ressourcenplan](aufgaben/2_020a_ressourcenplan.py) | ★★☆☆☆ | Listen von Listen anlegen und kopieren |
 | [2_023_angebote](aufgaben/2_023_angebote.py) | ★★☆☆☆ | sort gegen sorted |
 | [2_024_fehlversuche](aufgaben/2_024_fehlversuche.py) | ★★☆☆☆ | Übung: Listen |
 | [2_025_dnsanfragen](aufgaben/2_025_dnsanfragen.py) | ★★☆☆☆ | Dictionaries zählen |
@@ -360,7 +361,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-klassen"></a>
 <details>
-<summary><b>Klassen & Objekte</b> (37 Aufgaben)</summary>
+<summary><b>Klassen & Objekte</b> (38 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -371,6 +372,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_043_messstellen](aufgaben/3_043_messstellen.py) | ★★★☆☆ | Klassen- und Instanzattribute |
 | [4_001_konto](aufgaben/4_001_konto.py) | ★★★★☆ | Klassen und Invarianten |
 | [4_002_abfahrt](aufgaben/4_002_abfahrt.py) | ★★★★☆ | `__repr__` und `__str__` |
+| [4_002a_textpuffer](aufgaben/4_002a_textpuffer.py) | ★★★★☆ | `__getitem__` und `__setitem__` mit Tupel |
 | [4_003_sitzplatz](aufgaben/4_003_sitzplatz.py) | ★★★★☆ | `__eq__` und `__hash__` |
 | [4_004_engpass](aufgaben/4_004_engpass.py) | ★★★★☆ | `__lt__` und `total_ordering` |
 | [4_005_sprint](aufgaben/4_005_sprint.py) | ★★★★☆ | `property` mit Setter |
@@ -445,7 +447,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 
 <a name="thema-datenanalyse"></a>
 <details>
-<summary><b>Datenanalyse</b> (27 Aufgaben)</summary>
+<summary><b>Datenanalyse</b> (28 Aufgaben)</summary>
 
 | Aufgabe | Stufe | Inhalt |
 | --- | --- | --- |
@@ -454,6 +456,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_013_testquoten](aufgaben/3_013_testquoten.py) | ★★★☆☆ | numpy: Arrays, elementweise rechnen |
 | [3_014_usability](aufgaben/3_014_usability.py) | ★★★☆☆ | numpy: Masken, sum, mean, max |
 | [3_014a_timeouts](aufgaben/3_014a_timeouts.py) | ★★★☆☆ | numpy: nan, argmax, argsort, where |
+| [3_014b_ticketeingang](aufgaben/3_014b_ticketeingang.py) | ★★★☆☆ | numpy: concatenate, sort, diff, cumsum, unique |
 | [3_038_kundenstamm](aufgaben/3_038_kundenstamm.py) | ★★★☆☆ | pandas: DataFrame, Spalten |
 | [3_041_sprintauswahl](aufgaben/3_041_sprintauswahl.py) | ★★★☆☆ | pandas: Masken, sort_values |
 | [3_044_speicherprognose](aufgaben/3_044_speicherprognose.py) | ★★★☆☆ | pandas: neue Spalten berechnen |
@@ -540,7 +543,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 2 ★★☆☆☆: Kleine Programme selbst schreiben</b> (61 Aufgaben)</summary>
+<summary><b>Stufe 2 ★★☆☆☆: Kleine Programme selbst schreiben</b> (62 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -564,6 +567,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [2_018_abfrageseiten](aufgaben/2_018_abfrageseiten.py) | Datenstrukturen | Slicing und Kopien von Listen |
 | [2_019_messreihe](aufgaben/2_019_messreihe.py) | Datenstrukturen | Liste in einer Funktion ändern |
 | [2_020_sensorraster](aufgaben/2_020_sensorraster.py) | Datenstrukturen | Listen von Listen |
+| [2_020a_ressourcenplan](aufgaben/2_020a_ressourcenplan.py) | Datenstrukturen | Listen von Listen anlegen und kopieren |
 | [2_021_prozessschritte](aufgaben/2_021_prozessschritte.py) | Bedingungen & Schleifen | enumerate |
 | [2_022_reaktionsfristen](aufgaben/2_022_reaktionsfristen.py) | Bedingungen & Schleifen | zip |
 | [2_023_angebote](aufgaben/2_023_angebote.py) | Datenstrukturen | sort gegen sorted |
@@ -609,7 +613,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (80 Aufgaben)</summary>
+<summary><b>Stufe 3 ★★★☆☆: Probleme zerlegen und lösen</b> (81 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
@@ -628,6 +632,7 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 | [3_013_testquoten](aufgaben/3_013_testquoten.py) | Datenanalyse | numpy: Arrays, elementweise rechnen |
 | [3_014_usability](aufgaben/3_014_usability.py) | Datenanalyse | numpy: Masken, sum, mean, max |
 | [3_014a_timeouts](aufgaben/3_014a_timeouts.py) | Datenanalyse | numpy: nan, argmax, argsort, where |
+| [3_014b_ticketeingang](aufgaben/3_014b_ticketeingang.py) | Datenanalyse | numpy: concatenate, sort, diff, cumsum, unique |
 | [3_015_burndown](aufgaben/3_015_burndown.py) | Fehler & Testen | Debugging mit Wertetabelle |
 | [3_016_kundenimport](aufgaben/3_016_kundenimport.py) | Fehler & Testen | Traceback lesen |
 | [3_017_lastspitzen](aufgaben/3_017_lastspitzen.py) | Bedingungen & Schleifen | List Comprehension |
@@ -697,12 +702,13 @@ Ihren Stand sehen Sie mit `python pruefe.py --liste`: alle Aufgaben nach Thema, 
 </details>
 
 <details>
-<summary><b>Stufe 4 ★★★★☆: Komplexere Zusammenhänge modellieren</b> (89 Aufgaben)</summary>
+<summary><b>Stufe 4 ★★★★☆: Komplexere Zusammenhänge modellieren</b> (90 Aufgaben)</summary>
 
 | Aufgabe | Thema | Inhalt |
 | --- | --- | --- |
 | [4_001_konto](aufgaben/4_001_konto.py) | Klassen & Objekte | Klassen und Invarianten |
 | [4_002_abfahrt](aufgaben/4_002_abfahrt.py) | Klassen & Objekte | `__repr__` und `__str__` |
+| [4_002a_textpuffer](aufgaben/4_002a_textpuffer.py) | Klassen & Objekte | `__getitem__` und `__setitem__` mit Tupel |
 | [4_003_sitzplatz](aufgaben/4_003_sitzplatz.py) | Klassen & Objekte | `__eq__` und `__hash__` |
 | [4_004_engpass](aufgaben/4_004_engpass.py) | Klassen & Objekte | `__lt__` und `total_ordering` |
 | [4_005_sprint](aufgaben/4_005_sprint.py) | Klassen & Objekte | `property` mit Setter |
