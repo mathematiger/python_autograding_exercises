@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/5_021a_pingpuffer.py - nicht von Hand ändern.
-# vorlage-hash: df3f68dee96f3dce
-# text-hash: f977e9825f750b7f
+# vorlage-hash: 07072cd513b3c097
+# text-hash: cb55f106336e0271
 # thema: datenanalyse
 # inhalt: numpy: Puffer mit fester Kapazität
 
@@ -261,6 +261,155 @@ assert ergebnis == [7, 8, 9] and puffer._daten is array_vorher, (
     "erwartet war [7, 8, 9] im selben Array wie vorher."
 )
 
+import copy
+
+
+def tiefe_kopie(p):
+    """Kopiert p mit copy.deepcopy; liefert (Kapazität, Füllstand, Werte) der Kopie oder eine Beschreibung."""
+    kopie, fehler = versuche(lambda: copy.deepcopy(p))
+    if fehler is not None:
+        return f"{type(fehler).__name__}: {fehler}"
+    if not isinstance(kopie, PingPuffer):
+        return f"{kopie!r} statt eines PingPuffer"
+    return (len(kopie._daten), kopie._anzahl, geschriebene(kopie))
+
+
+# copy.deepcopy liefert einen PingPuffer mit derselben Kapazität und denselben Werten
+for kapazitaet, werte in [(5, [23, 41, 18]), (3, []), (2, [5, 6])]:
+    ergebnis = tiefe_kopie(gefuellt(kapazitaet, werte))
+    assert ergebnis == (kapazitaet, len(werte), werte), (
+        f"copy.deepcopy eines PingPuffer({kapazitaet}) mit den Werten {werte} ergibt (Kapazität, Füllstand, Werte) "
+        f"{ergebnis!r}, erwartet war {(kapazitaet, len(werte), werte)!r}.\n"
+        "Tipp: Legen Sie in __deepcopy__ mit PingPuffer(self.kapazitaet) einen neuen Puffer an, kopieren Sie die "
+        "geschriebenen Werte hinein, übernehmen Sie den Füllstand und geben Sie den neuen Puffer zurück."
+    )
+
+# Die Kopie hat ein eigenes Array: Änderungen an Kopie oder Original wirken nur dort
+puffer = gefuellt(5, [23, 41, 18])
+kopie, fehler = versuche(lambda: copy.deepcopy(puffer))
+ergebnis, fehler = versuche(
+    lambda: (
+        kopie.append(7),
+        puffer.reset(),
+        puffer.append(99),
+        geschriebene(kopie),
+        geschriebene(puffer),
+        np.shares_memory(kopie._daten, puffer._daten),
+    )[3:]
+)
+assert ergebnis == ([23, 41, 18, 7], [99], False), (
+    "Nach kopie = copy.deepcopy(puffer) bei den Werten [23, 41, 18], dann kopie.append(7), puffer.reset() und "
+    f"puffer.append(99) ergeben die Werte der Kopie, die des Originals und gemeinsamer Speicher {ergebnis!r} "
+    f"{fehler or ''}, erwartet war ([23, 41, 18, 7], [99], False).\n"
+    "Tipp: neu._daten = self._daten teilt das Array; der neue Puffer braucht sein eigenes."
+)
+
+# Hinter dem Füllstand übernimmt die Kopie keine alten Messungen
+puffer = gefuellt(4, [23, 41, 18, 55])
+puffer.reset()
+puffer.append(31)
+kopie, fehler = versuche(lambda: copy.deepcopy(puffer))
+ergebnis = kopie._daten.tolist() if isinstance(kopie, PingPuffer) else fehler or kopie
+assert ergebnis == [31, 0, 0, 0], (
+    "Nach append von 23, 41, 18, 55 (Kapazität 4), reset() und append(31) enthält das Array von "
+    f"copy.deepcopy(puffer) {ergebnis!r}, erwartet war [31, 0, 0, 0] wie in einem frisch angelegten Puffer.\n"
+    "Tipp: Das Standard-deepcopy ohne eigene __deepcopy__-Methode und self._daten.copy() übernehmen auch die alten "
+    "Werte hinter dem Füllstand; kopieren Sie nur self._daten[:self._anzahl] in das Array eines neuen Puffers."
+)
+
+# puffer[index] = wert überschreibt einen geschriebenen Wert, auch mit negativem Index
+puffer = gefuellt(5, [23, 41, 18])
+ergebnis, fehler = versuche(
+    lambda: (puffer.__setitem__(1, 40), puffer.__setitem__(-1, np.int64(19)), geschriebene(puffer))[-1]
+)
+assert ergebnis == [23, 40, 19] and puffer._anzahl == 3, (
+    f"Nach puffer[1] = 40 und puffer[-1] = np.int64(19) bei den Werten [23, 41, 18] (Kapazität 5) sind die Werte "
+    f"{ergebnis!r} {fehler or ''} bei Füllstand {puffer._anzahl}, erwartet war [23, 40, 19] bei Füllstand 3.\n"
+    "Tipp: self._daten[:self._anzahl][index] = wert schreibt in den Puffer und behandelt negative Indizes richtig."
+)
+
+# puffer[index] = wert außerhalb der geschriebenen Werte: IndexError, Puffer unverändert
+for index in [3, 4, -4, 10**7, -(10**7)]:
+    puffer = gefuellt(5, [23, 41, 18])
+    ergebnis, fehler = versuche(lambda: puffer.__setitem__(index, 7))
+    assert isinstance(fehler, IndexError) and puffer._daten.tolist() == [23, 41, 18, 0, 0], (
+        f"puffer[{index}] = 7 bei 3 geschriebenen Werten (Kapazität 5) soll einen IndexError auslösen und nichts "
+        f"schreiben, {anders(ergebnis, fehler)}; das Array ist danach {puffer._daten.tolist()}.\n"
+        "Tipp: Auch beim Schreiben gilt -len(self) <= index < len(self); self._daten[index] = wert schriebe hinter "
+        "den Füllstand."
+    )
+
+# puffer[index] = wert mit falschem Typ von index oder wert: TypeError, Puffer unverändert
+falsche_typen = [("1", 7), (1.0, 7), (True, 7), (slice(0, 2), 7), ([0], 7), (1, 7.0), (1, "7"), (1, True), (1, None)]
+for index, wert in falsche_typen + [(10, "7")]:
+    puffer = gefuellt(5, [23, 41, 18])
+    ergebnis, fehler = versuche(lambda: puffer.__setitem__(index, wert))
+    assert isinstance(fehler, TypeError) and puffer._daten.tolist() == [23, 41, 18, 0, 0], (
+        f"puffer[{index!r}] = {wert!r} soll einen TypeError auslösen und nichts schreiben, "
+        f"{anders(ergebnis, fehler)}; das Array ist danach {puffer._daten.tolist()}.\n"
+        "Tipp: Prüfen Sie zuerst den Typ von index (eine ganze Zahl, nicht bool) und von wert (wie bei append)."
+    )
+
+# in findet geschriebene Werte, auch als float oder numpy-Zahl
+puffer = gefuellt(5, [23, 41, 18])
+ergebnis, fehler = versuche(lambda: [w in puffer for w in [23, 18, 41.0, np.int64(41), 42, 18.5, -1]])
+assert ergebnis == [True, True, True, True, False, False, False], (
+    f"23, 18, 41.0, np.int64(41), 42, 18.5, -1 in puffer bei den Werten [23, 41, 18] ergeben {ergebnis!r} "
+    f"{fehler or ''}, erwartet war [True, True, True, True, False, False, False]."
+)
+
+# in sieht keine Werte hinter dem Füllstand: weder Nullen noch alte Messungen
+puffer = gefuellt(4, [23, 41, 18, 55])
+puffer.reset()
+puffer.append(31)
+ergebnis, fehler = versuche(lambda: [w in puffer for w in [31, 41, 55, 0]] + [0 in PingPuffer(3)])
+assert ergebnis == [True, False, False, False, False], (
+    "Nach append von 23, 41, 18, 55, reset() und append(31) ergeben 31, 41, 55, 0 in puffer und 0 in PingPuffer(3) "
+    f"{ergebnis!r} {fehler or ''}, erwartet war [True, False, False, False, False].\n"
+    "Tipp: wert in self._daten fände auch die Werte hinter dem Füllstand; suchen Sie nur in "
+    "self._daten[:self._anzahl]."
+)
+
+# == vergleicht die geschriebenen Werte, nicht Kapazität oder alte Werte dahinter
+alt = gefuellt(4, [9, 9, 9, 9])
+alt.reset()
+faelle = [
+    ("gleiche Werte, gleiche Kapazität", gefuellt(4, [23, 41]), gefuellt(4, [23, 41]), True),
+    ("gleiche Werte, andere Kapazität", gefuellt(2, [23, 41]), gefuellt(9, [23, 41]), True),
+    ("gleiche Werte, dahinter alte Messungen", gefuellt(4, [23, 41]), gefuellt_weiter(alt, [23, 41]), True),
+    ("beide leer", PingPuffer(3), PingPuffer(5), True),
+    ("anderer Wert", gefuellt(4, [23, 41]), gefuellt(4, [23, 42]), False),
+    ("andere Reihenfolge", gefuellt(4, [23, 41]), gefuellt(4, [41, 23]), False),
+    ("ein Wert mehr", gefuellt(4, [23, 41]), gefuellt(4, [23, 41, 18]), False),
+    ("[23] und [23, 23]", gefuellt(4, [23]), gefuellt(4, [23, 23]), False),
+    ("leer und [0]", PingPuffer(4), gefuellt(4, [0]), False),
+]
+for beschreibung, links, rechts, erwartet in faelle:
+    ergebnis, fehler = versuche(lambda: (links == rechts, rechts == links, links != rechts))
+    assert ergebnis == (erwartet, erwartet, not erwartet) and all(isinstance(e, (bool, np.bool_)) for e in ergebnis), (
+        f"Puffer mit {geschriebene(links)} (Kapazität {len(links._daten)}) == Puffer mit {geschriebene(rechts)} "
+        f"(Kapazität {len(rechts._daten)}), {beschreibung}: == in beide Richtungen und != ergeben {ergebnis!r} "
+        f"{fehler or ''}, erwartet war {(erwartet, erwartet, not erwartet)}.\n"
+        "Tipp: Vergleichen Sie nur self._daten[:self._anzahl] mit dem entsprechenden Teil von anderer; "
+        "np.array_equal prüft auch die Länge und liefert einen einzigen Wahrheitswert."
+    )
+
+# == mit etwas anderem als einem PingPuffer ergibt False (über NotImplemented)
+puffer = gefuellt(4, [23, 41])
+ergebnis, fehler = versuche(lambda: (puffer == [23, 41], puffer == (23, 41), puffer == "23", puffer.__eq__([23, 41])))
+assert ergebnis == (False, False, False, NotImplemented), (
+    'Für einen Puffer mit [23, 41] ergeben puffer == [23, 41], puffer == (23, 41), puffer == "23" und '
+    f"puffer.__eq__([23, 41]) {ergebnis!r} {fehler or ''}, erwartet war (False, False, False, NotImplemented).\n"
+    "Tipp: Ist anderer kein PingPuffer, geben Sie NotImplemented zurück; Python vergleicht dann selbst weiter."
+)
+
+# Mit __eq__ ist der Puffer nicht hashbar
+ergebnis, fehler = versuche(lambda: hash(gefuellt(4, [23])))
+assert isinstance(fehler, TypeError), (
+    f"hash(puffer) soll einen TypeError auslösen, {anders(ergebnis, fehler)}.\n"
+    "Tipp: Mit einem eigenen __eq__ setzt Python __hash__ von selbst auf None; definieren Sie kein __hash__."
+)
+
 # Leerer Puffer: len 0, jeder Index ein IndexError
 puffer = PingPuffer(5)
 ergebnis, fehler = versuche(lambda: (len(puffer), [int(w) for w in puffer], puffer[:].tolist()))
@@ -372,11 +521,13 @@ assert abweichung is None, (
 puffer = PingPuffer(10**6)
 for zeit in range(100_000):
     puffer.append(zeit % 60_001)
-ergebnis, schritte = zaehle_schritte(lambda: (puffer[-1], puffer[0], puffer[50_000], len(puffer), puffer.append(7)))
+ergebnis, schritte = zaehle_schritte(
+    lambda: (puffer[-1], puffer[0], puffer[50_000], len(puffer), puffer.append(7), puffer.__setitem__(-1, 7))
+)
 assert ergebnis[:4] == (99_999 % 60_001, 0, 50_000, 100_000) and schritte <= 60, (
     f"Bei 100 000 Werten (Kapazität 10**6) ergeben puffer[-1], puffer[0], puffer[50000], len(puffer) {ergebnis[:4]!r} "
-    f"und brauchen zusammen mit einem append {schritte} Schritte; erwartet waren (39998, 0, 50000, 100000) und "
-    "höchstens 60 Schritte, also O(1).\nTipp: Gehen Sie nicht durch die Werte, sondern greifen Sie direkt auf self._daten zu."
+    f"und brauchen zusammen mit append(7) und puffer[-1] = 7 {schritte} Schritte; erwartet waren "
+    "(39998, 0, 50000, 100000) und höchstens 60 Schritte, also O(1).\nTipp: Gehen Sie nicht durch die Werte, sondern greifen Sie direkt auf self._daten zu."
 )
 
 # Obere Grenze: to_numpy und ein Slice über 100 001 Werte
