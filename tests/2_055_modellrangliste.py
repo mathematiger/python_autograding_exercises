@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_055_modellrangliste.py - nicht von Hand ändern.
 # vorlage-hash: f38f088c40cf226b
-# text-hash: fae89b82243a3fe2
+# text-hash: 78ab3cbb44b2d60a
 # thema: algorithmen
 # inhalt: Merge sortierter Listen
 

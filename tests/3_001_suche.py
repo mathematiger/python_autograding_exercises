@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_001_suche.py - nicht von Hand ändern.
 # vorlage-hash: 88befd78f9a19ebc
-# text-hash: 994ead2fc6730e0e
+# text-hash: f89b9b6276a087e2
 # thema: algorithmen
 # inhalt: Lineare Suche
 
@@ -17,13 +17,16 @@ assert finde([41, 7, 23, 7], 7) == 1, (
     f"finde([41, 7, 23, 7], 7) ergibt {finde([41, 7, 23, 7], 7)!r}, erwartet war 1 (das erste Vorkommen)."
 )
 
-# Element am Anfang und am Ende
-for liste, gesucht, erwartet in [([5, 6, 7], 5, 0), ([5, 6, 7], 7, 2)]:
-    ergebnis = finde(liste, gesucht)
-    hinweis = ""
-    if ergebnis == -1 and erwartet == 2:
-        hinweis = "\nTipp: Läuft Ihre Schleife bis zum letzten Index, also über range(len(liste))?"
-    assert ergebnis == erwartet, f"finde({liste}, {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
+# Element am Anfang
+ergebnis = finde([5, 6, 7], 5)
+assert ergebnis == 0, f"finde([5, 6, 7], 5) ergibt {ergebnis!r}, erwartet war 0."
+
+# Element am Ende
+ergebnis = finde([5, 6, 7], 7)
+hinweis = ""
+if ergebnis == -1:
+    hinweis = "\nTipp: Läuft Ihre Schleife bis zum letzten Index, also über range(len(liste))?"
+assert ergebnis == 2, f"finde([5, 6, 7], 7) ergibt {ergebnis!r}, erwartet war 2.{hinweis}"
 
 # Nicht vorhanden ergibt -1
 assert finde([41, 7, 23, 7], 99) == -1, (

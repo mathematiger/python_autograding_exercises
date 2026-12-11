@@ -54,23 +54,33 @@ for werte, erwartet in [
     ([5, 4, 3, 2, 1], [1, 2, 3, 4, 5]),
     ([1, 2, 3, 4], [1, 2, 3, 4]),
     ([2, 1], [1, 2]),
-    ([1640995300, 1640995210, 1640995255], [1640995210, 1640995255, 1640995300]),
+    ([83500, 83410, 83455], [83410, 83455, 83500]),
     ([9, 9, 1, 9], [1, 9, 9, 9]),
 ]:
     ergebnis = merge_sort(list(werte))
     assert ergebnis == erwartet, f"merge_sort({werte}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
-# Leere Liste und Liste mit einem Element
-for werte in [[], [42]]:
+
+def kurz_sortiert(werte):
+    """Ruft merge_sort für eine kurze Liste auf; liefert bei endloser Rekursion eine Beschreibung statt einer Liste."""
     try:
-        ergebnis = merge_sort(list(werte))
+        return merge_sort(list(werte))
     except RecursionError:
-        ergebnis = "RecursionError (die Funktion ruft sich endlos selbst auf)"
-    assert ergebnis == werte, (
-        f"merge_sort({werte}) ergibt {ergebnis!r}, erwartet war {werte}.\n"
-        "Tipp: Eine Liste mit höchstens einem Element ist schon sortiert; das ist die Abbruchbedingung "
-        "(len(werte) <= 1)."
-    )
+        return "RecursionError (die Funktion ruft sich endlos selbst auf)"
+
+
+TIPP_ABBRUCH = (
+    "Tipp: Eine Liste mit höchstens einem Element ist schon sortiert; das ist die Abbruchbedingung "
+    "(len(werte) <= 1)."
+)
+
+# Eine leere Liste
+ergebnis = kurz_sortiert([])
+assert ergebnis == [], f"merge_sort([]) ergibt {ergebnis!r}, erwartet war [].\n" + TIPP_ABBRUCH
+
+# Eine Liste mit einem Element
+ergebnis = kurz_sortiert([42])
+assert ergebnis == [42], f"merge_sort([42]) ergibt {ergebnis!r}, erwartet war [42].\n" + TIPP_ABBRUCH
 
 # Auch kurze Listen kommen als neue Liste zurück
 for werte in [[], [42]]:

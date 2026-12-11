@@ -102,6 +102,7 @@ print(spaltensummen(raster))
 # übergibt die Zeilen einzeln an zip und liefert die Spalten als Tupel (zip kennen Sie aus Aufgabe 2_022,
 # das Entpacken mit * kommt in Aufgabe 4_018, map in Aufgabe 3_026). Spaltensummen gehen auch
 # ohne Kippen mit einer Liste summen = [0] * len(raster[0]), zu der man jede Zeile Stelle für Stelle addiert.
-# Typische Fehler: die Schleifen vertauschen (dann kommt bei nicht quadratischen Matrizen ein IndexError
-# oder die alte Matrix zurück), range(len(raster)) für die Spalten nehmen, in die alte Matrix
+# Typische Fehler: nur die Schleifenköpfe vertauschen und raster[z][s] behalten (dann kommt eine Kopie
+# der alten Matrix zurück), range(len(raster)) für die Spalten nehmen (bei nicht quadratischen Matrizen
+# ein IndexError oder fehlende Spalten), in die alte Matrix
 # hineinschreiben, statt eine neue aufzubauen.

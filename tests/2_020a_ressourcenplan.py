@@ -242,6 +242,7 @@ assert not abweichend, (
 )
 
 # An der oberen Grenze: die Kopie eines großen Plans ist vollständig getrennt
+plan = gebucht_von_hand(200, 60, buchungen)
 probe = kopie(plan)
 for p in range(200):
     probe[p][0] += 1

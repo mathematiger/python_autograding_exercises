@@ -21,16 +21,27 @@ sortiere(liste)
 assert liste == [7, 30, 30, 30], f"Nach sortiere([30, 30, 7, 30]) ist die Liste {liste}, erwartet war [7, 30, 30, 30]."
 
 # Weitere Listen (nicht fest hinschreiben!)
-for vorher, nachher in [
-    ([3, 1, 2], [1, 2, 3]),
-    ([5, 4, 3, 2, 1], [1, 2, 3, 4, 5]),
-    ([1, 2, 3, 4], [1, 2, 3, 4]),
-    ([2, 1], [1, 2]),
-    ([180, 14, 90, 3650, 14, 30], [14, 14, 30, 90, 180, 3650]),
-]:
+for vorher, nachher in [([3, 1, 2], [1, 2, 3]), ([5, 4, 3, 2, 1], [1, 2, 3, 4, 5])]:
     liste = list(vorher)
     sortiere(liste)
     assert liste == nachher, f"Nach sortiere({vorher}) ist die Liste {liste}, erwartet war {nachher}."
+
+# Eine schon sortierte Liste bleibt sortiert
+liste = [1, 2, 3, 4]
+sortiere(liste)
+assert liste == [1, 2, 3, 4], f"Nach sortiere([1, 2, 3, 4]) ist die Liste {liste}, erwartet war [1, 2, 3, 4]."
+
+# Eine Liste mit zwei Elementen
+liste = [2, 1]
+sortiere(liste)
+assert liste == [1, 2], f"Nach sortiere([2, 1]) ist die Liste {liste}, erwartet war [1, 2]."
+
+# Gleiche Fristen bleiben beide erhalten
+liste = [180, 14, 90, 3650, 14, 30]
+sortiere(liste)
+assert liste == [14, 14, 30, 90, 180, 3650], (
+    f"Nach sortiere([180, 14, 90, 3650, 14, 30]) ist die Liste {liste}, erwartet war [14, 14, 30, 90, 180, 3650]."
+)
 
 # Das kleinste Element ganz hinten wandert bis nach vorn
 liste = [4, 3, 2, 0]
@@ -40,16 +51,22 @@ assert liste == [0, 2, 3, 4], (
     "Tipp: Ein Durchgang allein reicht nicht; wiederholen Sie die Durchgänge, bis nichts mehr getauscht wird."
 )
 
-# Leere Liste und Liste mit einem Element bleiben, wie sie sind
-for vorher in [[], [365]]:
-    liste = list(vorher)
-    sortiere(liste)
-    assert liste == vorher, f"Nach sortiere({vorher}) ist die Liste {liste}, erwartet war {vorher}."
+# Eine leere Liste bleibt leer
+liste = []
+sortiere(liste)
+assert liste == [], f"Nach sortiere([]) ist die Liste {liste}, erwartet war []."
+
+# Eine Liste mit einem Element bleibt, wie sie ist
+liste = [365]
+sortiere(liste)
+assert liste == [365], f"Nach sortiere([365]) ist die Liste {liste}, erwartet war [365]."
 
 # Eine längere Liste wird richtig sortiert
 liste = [(7 * zahl) % 31 for zahl in range(31)]
 sortiere(liste)
-assert liste == list(range(31)), f"Eine gemischte Liste der Zahlen 0 bis 30 ergibt nach sortiere {liste}."
+assert liste == list(range(31)), (
+    f"Eine gemischte Liste der Zahlen 0 bis 30 ergibt nach sortiere {liste}, erwartet war [0, 1, 2, …, 30]."
+)
 
 # Viele zufällige Listen, auch mit gleichen Fristen (nicht fest hinschreiben!)
 zufall = Zufall(3004)
@@ -143,11 +160,16 @@ assert list(messliste) == list(range(200)), (
 )
 
 # Es ist wirklich Bubble Sort: Die kleine Zahl ganz hinten wandert pro Durchgang nur einen Platz nach vorn
-assert messliste.lesezugriffe >= 10000, (
-    f"Für die Liste [1, 2, …, 199, 0] hat Ihre Funktion nur {messliste.lesezugriffe}-mal ein Element gelesen. "
-    "Bubble Sort braucht hier fast 200 Durchgänge von vorn nach hinten, weil die 0 in jedem Durchgang nur einen "
-    "Platz nach vorn rückt, also Zehntausende Lesezugriffe.\n"
-    "Tipp: Ihre Lösung ist ein anderes Sortierverfahren (etwa Insertion Sort oder Durchgänge auch von hinten "
-    "nach vorn). Gehen Sie in jedem Durchgang die ganze Liste von vorn nach hinten durch und vergleichen Sie "
-    "Nachbarn."
+sortiert = list(messliste) == list(range(200))
+assert sortiert and messliste.lesezugriffe >= 10000, (
+    "Die Liste [1, 2, …, 199, 0] ist nach sortiere nicht sortiert (siehe den Test davor)."
+    if not sortiert
+    else (
+        f"Für die Liste [1, 2, …, 199, 0] hat Ihre Funktion nur {messliste.lesezugriffe}-mal ein Element gelesen. "
+        "Bubble Sort braucht hier fast 200 Durchgänge von vorn nach hinten, weil die 0 in jedem Durchgang nur "
+        "einen Platz nach vorn rückt, also Zehntausende Lesezugriffe.\n"
+        "Tipp: Ihre Lösung ist ein anderes Sortierverfahren (etwa Insertion Sort oder Durchgänge auch von hinten "
+        "nach vorn). Gehen Sie in jedem Durchgang die ganze Liste von vorn nach hinten durch und vergleichen Sie "
+        "Nachbarn."
+    )
 )

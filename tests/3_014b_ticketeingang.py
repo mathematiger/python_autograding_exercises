@@ -16,9 +16,22 @@ def texte(werte):
 
 def liste_von(ergebnis):
     """Macht aus einem Array eine Liste, damit == den Inhalt vergleicht; den Typ prüft ein eigener Test."""
-    if isinstance(ergebnis, np.ndarray):
+    if isinstance(ergebnis, (np.ndarray, np.generic)):
         return ergebnis.tolist()
     return ergebnis
+
+
+def paare_von(ergebnis):
+    """Macht aus dem Ergebnis von pausen eine Liste von Tupeln, damit == den Inhalt vergleicht; die Form prüft ein eigener Test."""
+    ergebnis = liste_von(ergebnis)
+    if not isinstance(ergebnis, list):
+        return ergebnis
+    paare = []
+    for paar in ergebnis:
+        if isinstance(paar, (list, tuple, np.ndarray)):
+            paar = tuple(liste_von(paar))
+        paare.append(paar)
+    return paare
 
 
 def versuche(funktion, *argumente):
@@ -91,19 +104,19 @@ assert telefon.tolist() == TELEFON and mail.tolist() == MAIL, (
 )
 
 # pausen aus dem Beispiel, mindestens 60
-ergebnis = versuche(pausen, zeiten(EINGANG), 60)
+ergebnis = paare_von(versuche(pausen, zeiten(EINGANG), 60))
 assert ergebnis == [(545, 610), (610, 700)], (
     f"pausen({EINGANG}, 60) ergibt {ergebnis!r}, erwartet war [(545, 610), (610, 700)].\n" + TIPP_DIFF
 )
 
 # pausen aus dem Beispiel, mindestens 40
-ergebnis = versuche(pausen, zeiten(EINGANG), 40)
+ergebnis = paare_von(versuche(pausen, zeiten(EINGANG), 40))
 assert ergebnis == [(503, 545), (545, 610), (610, 700)], (
     f"pausen({EINGANG}, 40) ergibt {ergebnis!r}, erwartet war [(503, 545), (545, 610), (610, 700)].\n" + TIPP_DIFF
 )
 
 # pausen: eine Pause von genau mindestens Minuten zählt mit
-ergebnis = versuche(pausen, zeiten([100, 130, 140]), 30)
+ergebnis = paare_von(versuche(pausen, zeiten([100, 130, 140]), 30))
 assert ergebnis == [(100, 130)], (
     f"pausen([100, 130, 140], 30) ergibt {ergebnis!r}, erwartet war [(100, 130)].\n"
     "Tipp: Gesucht sind Pausen von mindestens 30 Minuten, also Abstand >= mindestens."
@@ -124,22 +137,22 @@ for eingang, mindestens, erwartet in [
     ([5, 5, 5], 1, []),
     ([60, 200, 201, 400, 401, 402], 100, [(60, 200), (201, 400)]),
 ]:
-    ergebnis = versuche(pausen, zeiten(eingang), mindestens)
+    ergebnis = paare_von(versuche(pausen, zeiten(eingang), mindestens))
     assert ergebnis == erwartet, f"pausen({eingang}, {mindestens}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n" + TIPP_DIFF
 
 # pausen: keine Pause ist lang genug
-ergebnis = versuche(pausen, zeiten(EINGANG), 1440)
+ergebnis = paare_von(versuche(pausen, zeiten(EINGANG), 1440))
 assert ergebnis == [], f"pausen({EINGANG}, 1440) ergibt {ergebnis!r}, erwartet war []."
 
 # pausen: ein einziges Ticket hat keine Pause
-ergebnis = versuche(pausen, zeiten([480]), 1)
+ergebnis = paare_von(versuche(pausen, zeiten([480]), 1))
 assert ergebnis == [], (
     f"pausen([480], 1) ergibt {ergebnis!r}, erwartet war [].\n"
     "Tipp: Die Zeit vor dem ersten und nach dem letzten Ticket zählt nicht."
 )
 
 # pausen: ein Tag ohne Tickets hat keine Pause
-ergebnis = versuche(pausen, zeiten([]), 1)
+ergebnis = paare_von(versuche(pausen, zeiten([]), 1))
 assert ergebnis == [], f"pausen([], 1) ergibt {ergebnis!r}, erwartet war []."
 
 # pausen lässt eingang unverändert
@@ -244,7 +257,7 @@ for telefon, mail, _, _, _ in ZUFAELLIGE:
 for telefon, mail, mindestens, _, _ in ZUFAELLIGE:
     eingang = sorted(telefon + mail)
     erwartet = pausen_von_hand(eingang, mindestens)
-    ergebnis = versuche(pausen, zeiten(eingang), mindestens)
+    ergebnis = paare_von(versuche(pausen, zeiten(eingang), mindestens))
     assert ergebnis == erwartet, f"pausen({eingang}, {mindestens}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
 # Dieselben 300 Tage: bis_stunde
@@ -280,7 +293,7 @@ erwartet_gross = {
     "bis_stunde": [sum(PRO_STUNDE_GROSS[: i + 1]) for i in range(24)],
     "je_kategorie": je_kategorie_von_hand(KATEGORIEN_GROSS),
 }
-falsch = [name for name, (ergebnis, _) in ergebnisse.items() if liste_von(ergebnis) != erwartet_gross[name]]
+falsch = [name for name, (ergebnis, _) in ergebnisse.items() if paare_von(ergebnis) != erwartet_gross[name]]
 assert not falsch, f"Bei 20 000 Tickets stimmen die Ergebnisse dieser Auswertungen nicht: {', '.join(falsch)}."
 
 # An der oberen Grenze: keine Python-Schleife, höchstens 10 ausgeführte Zeilen je Auswertung

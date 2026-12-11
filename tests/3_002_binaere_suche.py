@@ -18,13 +18,6 @@ for gesucht, erwartet in [(15, 2), (8, 1)]:
         f"binaere_suche([3, 8, 15, 23, 42], {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}.{hinweis}"
     )
 
-# Erstes und letztes Element werden gefunden
-for gesucht, erwartet in [(3, 0), (42, 4)]:
-    ergebnis = binaere_suche([3, 8, 15, 23, 42], gesucht)
-    assert ergebnis == erwartet, (
-        f"binaere_suche([3, 8, 15, 23, 42], {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}.\n"
-        "Tipp: Der Bereich reicht von 0 bis len(liste) - 1, und die Schleife läuft, solange links <= rechts."
-    )
 
 def suche_mit_tipp(liste, gesucht, erwartet):
     """Ruft binaere_suche auf und gibt die Meldung für den Fehlerfall zurück (bei IndexError mit Tipp)."""
@@ -41,13 +34,27 @@ def suche_mit_tipp(liste, gesucht, erwartet):
     return f"binaere_suche({liste}, {gesucht}) ergibt {ergebnis!r}, erwartet war {erwartet}."
 
 
+TIPP_RAND = "Tipp: Der Bereich reicht von 0 bis len(liste) - 1, und die Schleife läuft, solange links <= rechts."
+
+# Das erste Element wird gefunden
+ergebnis = binaere_suche([3, 8, 15, 23, 42], 3)
+assert ergebnis == 0, f"binaere_suche([3, 8, 15, 23, 42], 3) ergibt {ergebnis!r}, erwartet war 0.\n" + TIPP_RAND
+
+# Das letzte Element wird gefunden
+meldung = suche_mit_tipp([3, 8, 15, 23, 42], 42, 4)
+assert not meldung, meldung + ("" if "IndexError" in meldung else "\n" + TIPP_RAND)
+
 # Nicht vorhandene Werte ergeben -1, auch kleiner oder größer als alle
 for gesucht in [10, 1, 50, 24]:
     meldung = suche_mit_tipp([3, 8, 15, 23, 42], gesucht, -1)
     assert not meldung, meldung
 
-# Leere Liste und Liste mit einem Element
-for liste, gesucht, erwartet in [([], 5, -1), ([7], 7, 0), ([7], 3, -1), ([7], 9, -1)]:
+# Eine leere Liste ergibt -1
+meldung = suche_mit_tipp([], 5, -1)
+assert not meldung, meldung
+
+# Liste mit einem Element
+for liste, gesucht, erwartet in [([7], 7, 0), ([7], 3, -1), ([7], 9, -1)]:
     meldung = suche_mit_tipp(liste, gesucht, erwartet)
     assert not meldung, meldung
 

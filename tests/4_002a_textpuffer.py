@@ -193,22 +193,9 @@ assert not fehler, f"p[0, 0] = … löst bei diesen Zeichen eine Ausnahme aus, o
 
 # __str__: ein leerer Puffer aus zwei Zeilen
 p = Textpuffer(2, 3)
-assert str(p).split("\n") == ["   ", "   "], (
+assert str(p).rstrip("\n").split("\n") == ["   ", "   "], (
     f"str(Textpuffer(2, 3)) ergibt {str(p)!r}, erwartet war '   \\n   ' (zwei Zeilen aus je drei Leerzeichen).\n"
     "Tipp: ''.join(liste) macht aus einer Liste von Zeichen einen Text, '\\n'.join(zeilen) verbindet die Zeilen."
-)
-
-# __str__ aus dem Beispiel, ohne auf Leerzeichen am Zeilenende zu achten
-ergebnis = [zeile.rstrip() for zeile in str(beispiel()).split("\n")]
-assert ergebnis == ["CPU  23 %", "RAM  97 %!", "      Netz"], (
-    f"str(puffer) aus dem Beispiel ergibt {str(beispiel())!r}, erwartet war {BEISPIEL!r}.\n"
-    "Tipp: Von 'Netz ok' passen ab Spalte 6 nur vier Zeichen in eine Zeile mit zehn Spalten."
-)
-
-# __str__ aus dem Beispiel, genau: jede Zeile hat zehn Zeichen
-assert str(beispiel()) == BEISPIEL, (
-    f"str(puffer) aus dem Beispiel ergibt {str(beispiel())!r}, erwartet war genau {BEISPIEL!r}.\n"
-    "Tipp: Jede Zeile hat genau spalten Zeichen, auch Leerzeichen am Ende; kein '\\n' nach der letzten Zeile."
 )
 
 # schreibe: ein Text, der ganz in die Zeile passt
@@ -259,6 +246,29 @@ assert not falsch and inhalt(p) == [" " * 5] * 2, (
     "der Text links davon anfängt (Spalte -1) und rechts in den Puffer hineinreichen würde."
 )
 
+# __str__ aus dem Beispiel, ohne auf Leerzeichen am Zeilenende zu achten
+ergebnis = [zeile.rstrip() for zeile in str(beispiel()).rstrip("\n").split("\n")]
+assert ergebnis == ["CPU  23 %", "RAM  97 %!", "      Netz"], (
+    f"str(puffer) aus dem Beispiel ergibt {str(beispiel())!r}, erwartet war {BEISPIEL!r}.\n"
+    "Tipp: Von 'Netz ok' passen ab Spalte 6 nur vier Zeichen in eine Zeile mit zehn Spalten."
+)
+
+# __str__ aus dem Beispiel, genau: jede Zeile hat zehn Zeichen
+assert str(beispiel()) == BEISPIEL, (
+    f"str(puffer) aus dem Beispiel ergibt {str(beispiel())!r}, erwartet war genau {BEISPIEL!r}.\n"
+    "Tipp: Jede Zeile hat genau spalten Zeichen, auch Leerzeichen am Ende; kein '\\n' nach der letzten Zeile."
+)
+
+
+BEIDE = "IndexError oder ValueError"
+
+
+def stimmt(ergebnis, erwartet):
+    """Prüft ein Ergebnis; sind Stelle und Zeichen beide falsch, gilt jede der beiden Ausnahmen."""
+    if erwartet == BEIDE:
+        return ergebnis in ("IndexError", "ValueError")
+    return ergebnis == erwartet
+
 
 def nachbau(zeilen, spalten, aktionen):
     """Vergleichslösung: führt die Aktionen auf einem Dictionary (zeile, spalte) → Zeichen aus."""
@@ -269,7 +279,9 @@ def nachbau(zeilen, spalten, aktionen):
         if art == "lesen":
             ergebnisse.append(felder.get((zeile, spalte), " ") if innen else "IndexError")
         elif art == "setzen":
-            if not innen:
+            if not innen and len(wert) != 1:
+                ergebnisse.append(BEIDE)
+            elif not innen:
                 ergebnisse.append("IndexError")
             elif len(wert) != 1:
                 ergebnisse.append("ValueError")
@@ -328,7 +340,7 @@ for _ in range(300):
     p = Textpuffer(zeilen, spalten)
     for nummer, aktion in enumerate(aktionen):
         ergebnis = ausfuehren(p, aktion)
-        if ergebnis != erwartet[nummer]:
+        if not stimmt(ergebnis, erwartet[nummer]):
             fehlerfall = (zeilen, spalten, aktionen[: nummer + 1], ergebnis, erwartet[nummer])
             break
     if fehlerfall is None and str(p) != erwarteter_text:
@@ -346,7 +358,7 @@ zufall = Zufall(400211)
 aktionen = zufallsaktionen(zufall, 200, 200, 10_000)
 erwartet, erwarteter_text = nachbau(200, 200, aktionen)
 p = Textpuffer(200, 200)
-abweichend = [nummer for nummer, aktion in enumerate(aktionen) if ausfuehren(p, aktion) != erwartet[nummer]]
+abweichend = [nummer for nummer, aktion in enumerate(aktionen) if not stimmt(ausfuehren(p, aktion), erwartet[nummer])]
 assert not abweichend and str(p) == erwarteter_text, (
     f"Bei Textpuffer(200, 200) und 10 000 zufälligen Aktionen weichen {len(abweichend)} Ergebnisse ab"
     f"{f', zuerst Aktion {abweichend[0]}: {aktionen[abweichend[0]]}' if abweichend else ''}; "

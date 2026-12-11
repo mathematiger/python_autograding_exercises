@@ -14,8 +14,8 @@ herauskommt. Schreiben Sie drei Funktionen:
   zurück. Benutzen Sie für jeden Würfel genau einmal random.randint(1, 6)
   (warum, steht im Hintergrund).
 - `verteilung(wuerfe, anzahl)` würfelt wuerfe-mal mit wurf(anzahl) und
-  gibt ein Dictionary zurück: jede mögliche Augensumme (von anzahl bis
-  6 · anzahl) → wie oft sie fiel. Auch Augensummen, die nie fielen,
+  gibt ein Dictionary zurück: jede mögliche Augensumme (aufsteigend von
+  anzahl bis 6 · anzahl) → wie oft sie fiel. Auch Augensummen, die nie fielen,
   stehen darin, mit 0.
 - `haeufigste(zaehler)` bekommt so ein Dictionary und gibt die
   Augensumme zurück, die am häufigsten fiel; bei Gleichstand die

@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_052_wuerfelsimulation.py - nicht von Hand ändern.
 # vorlage-hash: d2ef20caf9c2781f
-# text-hash: 1544947c29cfe0f1
+# text-hash: 7bd1ee52259d5d99
 # thema: algorithmen
 # inhalt: Würfel simulieren, Augensumme
 
@@ -157,7 +157,11 @@ assert wert_von(lambda: haeufigste(ergebnis)) == 7, f"haeufigste(verteilung(1800
 
 # Die Ausgabe des Programms
 erwartet = "9\n{1: 0, 2: 0, 3: 0, 4: 1, 5: 2, 6: 2}\n3"
-assert vergleichbar(AUSGABE) == vergleichbar(erwartet), f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}"
+assert vergleichbar(AUSGABE) == vergleichbar(erwartet), (
+    f"Erwartete Ausgabe:\n{erwartet}\nIhr Programm:\n{AUSGABE}\n"
+    "Tipp: Die Augensummen sollen im Dictionary aufsteigend stehen; tragen Sie dafür vor dem Würfeln jede "
+    "Augensumme von anzahl bis 6 · anzahl mit 0 ein."
+)
 
 # verteilung: viele zufällige Startzahlen, Würfe und Anzahlen
 zufall = Zufall(2052)

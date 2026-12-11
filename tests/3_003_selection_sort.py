@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/3_003_selection_sort.py - nicht von Hand ändern.
 # vorlage-hash: 9752641e04d5f6ae
-# text-hash: 1e7f74350528da71
+# text-hash: 769d45cff135f597
 # thema: algorithmen
 # inhalt: Selection Sort
 
@@ -21,16 +21,28 @@ assert zeiten == [12.1, 12.8, 14.2, 15.0], (
 )
 
 # Weitere Listen (nicht fest hinschreiben!)
-for vorher, nachher in [
-    ([3, 1, 2], [1, 2, 3]),
-    ([5, 4, 3, 2, 1], [1, 2, 3, 4, 5]),
-    ([1, 2, 3, 4], [1, 2, 3, 4]),
-    ([2, 1], [1, 2]),
-    ([13.5, 11.9, 12.4, 11.9, 14.0, 12.0], [11.9, 11.9, 12.0, 12.4, 13.5, 14.0]),
-]:
+for vorher, nachher in [([3, 1, 2], [1, 2, 3]), ([5, 4, 3, 2, 1], [1, 2, 3, 4, 5])]:
     liste = list(vorher)
     sortiere(liste)
     assert liste == nachher, f"Nach sortiere({vorher}) ist die Liste {liste}, erwartet war {nachher}."
+
+# Eine schon sortierte Liste bleibt sortiert
+liste = [1, 2, 3, 4]
+sortiere(liste)
+assert liste == [1, 2, 3, 4], f"Nach sortiere([1, 2, 3, 4]) ist die Liste {liste}, erwartet war [1, 2, 3, 4]."
+
+# Eine Liste mit zwei Elementen
+liste = [2, 1]
+sortiere(liste)
+assert liste == [1, 2], f"Nach sortiere([2, 1]) ist die Liste {liste}, erwartet war [1, 2]."
+
+# Gleiche Zeiten bleiben beide erhalten
+liste = [13.5, 11.9, 12.4, 11.9, 14.0, 12.0]
+sortiere(liste)
+assert liste == [11.9, 11.9, 12.0, 12.4, 13.5, 14.0], (
+    f"Nach sortiere([13.5, 11.9, 12.4, 11.9, 14.0, 12.0]) ist die Liste {liste}, "
+    "erwartet war [11.9, 11.9, 12.0, 12.4, 13.5, 14.0]."
+)
 
 # Das letzte Element wird mitsortiert
 liste = [4, 3, 2, 0]
@@ -41,16 +53,22 @@ else:
     hinweis = ""
 assert liste == [0, 2, 3, 4], f"Nach sortiere([4, 3, 2, 0]) ist die Liste {liste}, erwartet war [0, 2, 3, 4].{hinweis}"
 
-# Leere Liste und Liste mit einem Element bleiben, wie sie sind
-for vorher in [[], [12.5]]:
-    liste = list(vorher)
-    sortiere(liste)
-    assert liste == vorher, f"Nach sortiere({vorher}) ist die Liste {liste}, erwartet war {vorher}."
+# Eine leere Liste bleibt leer
+liste = []
+sortiere(liste)
+assert liste == [], f"Nach sortiere([]) ist die Liste {liste}, erwartet war []."
+
+# Eine Liste mit einem Element bleibt, wie sie ist
+liste = [12.5]
+sortiere(liste)
+assert liste == [12.5], f"Nach sortiere([12.5]) ist die Liste {liste}, erwartet war [12.5]."
 
 # Eine längere Liste wird richtig sortiert
 liste = [(7 * zahl) % 31 for zahl in range(31)]
 sortiere(liste)
-assert liste == list(range(31)), f"Eine gemischte Liste der Zahlen 0 bis 30 ergibt nach sortiere {liste}."
+assert liste == list(range(31)), (
+    f"Eine gemischte Liste der Zahlen 0 bis 30 ergibt nach sortiere {liste}, erwartet war [0, 1, 2, …, 30]."
+)
 
 # Viele zufällige Listen, auch mit gleichen Zeiten (nicht fest hinschreiben!)
 zufall = Zufall(3003)

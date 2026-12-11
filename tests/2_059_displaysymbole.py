@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_059_displaysymbole.py - nicht von Hand ändern.
 # vorlage-hash: 454cef9a8051c557
-# text-hash: cb86c3e37d5ff91c
+# text-hash: 7b98f5f87357df47
 # thema: kontrollfluss
 # inhalt: Dreieck und Raute aus Sternchen
 

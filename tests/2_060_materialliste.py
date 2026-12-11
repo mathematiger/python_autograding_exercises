@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_060_materialliste.py - nicht von Hand ändern.
 # vorlage-hash: 8e2f9df28863bca1
-# text-hash: ebcc014a51be3fcd
+# text-hash: 27138b2a8184f4eb
 # thema: programmaufbau
 # inhalt: Menüprogramm mit Dictionary
 
@@ -81,6 +81,7 @@ def angezeigt(ausgabe):
         zeile = zeile.strip()
         if zeile.casefold().startswith("gesamt"):
             for teil in zeile.replace(":", " ").split():
+                teil = teil.strip(".,;!")
                 if teil.isdigit():
                     gesamt = int(teil)
                     break
@@ -89,8 +90,8 @@ def angezeigt(ausgabe):
             continue
         artikel, _, rest = zeile.partition(":")
         worte = rest.split()
-        if worte and worte[0].isdigit():
-            gefunden.append((artikel.strip(), int(worte[0])))
+        if worte and worte[0].strip(".,;!").isdigit():
+            gefunden.append((artikel.strip(), int(worte[0].strip(".,;!"))))
     return gefunden, gesamt
 
 
@@ -377,6 +378,14 @@ rest = ohne_striche(ausgabe).replace(ohne_striche(MENUE), "")
 assert anzahl_menues(ausgabe) == 2 and len(rest) > len(nur_ende), (
     f"Mit den Eingaben ['9', '0'] erwartet: Menü, ein Hinweis, Menü. Ihr Programm gibt aus:\n{ausgabe}\n"
     "Tipp: Fangen Sie alle anderen Eingaben mit else ab und geben Sie dort einen Hinweis aus."
+)
+
+# Bei 0 erscheint kein Hinweis auf eine ungültige Auswahl
+hinweis = rest.replace(nur_ende, "", 1)
+assert hinweis == "" or hinweis not in nur_ende, (
+    f"Mit der Eingabe 0 soll das Programm enden, ohne den Hinweis für ungültige Eingaben zu zeigen. "
+    f"Ihr Programm gibt aus:\n{starte('0')}\n"
+    'Tipp: Schließen Sie die 0 vom Hinweis aus, etwa mit elif auswahl != "0": vor dem Hinweis.'
 )
 
 # Bei einem Text als Auswahl (abc) stürzt das Programm nicht ab

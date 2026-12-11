@@ -56,8 +56,8 @@ ist ein Dictionary: Schlüssel ist der Artikel, Wert die Anzahl, etwa
      Artikel genannt wird.
    - Bei 3 gibt es jede Position in einer Zeile „Artikel: Anzahl“ aus, in
      der Reihenfolge von positionen, und darunter eine Zeile, die mit
-     „Gesamt“ beginnt und die Gesamtzahl nennt. Ist die Liste leer, gibt es
-     stattdessen einen Satz mit dem Wort „leer“ aus.
+     „Gesamt“ beginnt und die Gesamtzahl aus gesamtzahl nennt. Ist die
+     Liste leer, gibt es stattdessen einen Satz mit dem Wort „leer“ aus.
 
    Mit den Eingaben 1, Patchkabel, 6, 1, SSD, 2, 1, Patchkabel, 4, 2, SSD,
    1, 3 und 0 zeigt die Liste:

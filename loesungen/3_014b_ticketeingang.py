@@ -130,7 +130,7 @@ print(je_kategorie(np.array(["netz", "hardware", "netz", "zugang", "netz", "hard
 # Anzahlen; dict(zip(…)) über die beiden Listen ergibt das Dictionary in dieser Reihenfolge.
 #
 # Anderer Weg: Weil telefon und mail schon sortiert sind, könnte man sie wie beim Mergesort mit zwei Zeigern in
-# O(n) zusammenführen (Aufgabe 2_056), aber nur mit einer Python-Schleife. Statt np.diff geht eingang[1:] -
+# O(n) zusammenführen (Aufgabe 2_055), aber nur mit einer Python-Schleife. Statt np.diff geht eingang[1:] -
 # eingang[:-1]; statt der beiden Slices geht np.flatnonzero(maske) für die Indizes i, dann eingang[i] und
 # eingang[i + 1]. collections.Counter(kategorien.tolist()) zählt ebenso, sortiert aber nicht.
 #

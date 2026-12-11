@@ -1,6 +1,6 @@
 # Automatisch erzeugt aus lehrkraft/muster/2_050_haeufigkeitsanalyse.py - nicht von Hand ändern.
 # vorlage-hash: 9f3b2b7b0e06c67f
-# text-hash: 084967dcdbc64b16
+# text-hash: 78ac18d830ceb0ee
 # thema: algorithmen
 # inhalt: Cäsar knacken
 
@@ -63,7 +63,23 @@ assert ergebnis == erwartet, (
     'Tipp: Die Stelle eines Buchstabens ist ord(zeichen) - ord("a").'
 )
 
-# haeufigkeiten zählt Großbuchstaben mit und ignoriert andere Zeichen
+# haeufigkeiten zählt Großbuchstaben mit
+ergebnis = ergebnis_von(haeufigkeiten, "Abba ZZ")
+erwartet = vergleich_haeufigkeiten("Abba ZZ")
+assert ergebnis == erwartet, (
+    f'haeufigkeiten("Abba ZZ") ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
+    "Tipp: Machen Sie den Buchstaben mit lower() klein, bevor Sie ihn zählen."
+)
+
+# haeufigkeiten ignoriert andere Zeichen
+ergebnis = ergebnis_von(haeufigkeiten, "abba! äöü ß 123")
+erwartet = vergleich_haeufigkeiten("abba! äöü ß 123")
+assert ergebnis == erwartet, (
+    f'haeufigkeiten("abba! äöü ß 123") ergibt {ergebnis!r}, erwartet war {erwartet!r}.\n'
+    'Tipp: Zählen Sie nur Zeichen von a bis z, etwa mit if "a" <= zeichen <= "z":.'
+)
+
+# haeufigkeiten: Großbuchstaben und andere Zeichen gemischt
 ergebnis = ergebnis_von(haeufigkeiten, "Abba! ÄÖÜ ß 123")
 erwartet = vergleich_haeufigkeiten("Abba! ÄÖÜ ß 123")
 assert ergebnis == erwartet, (

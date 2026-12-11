@@ -31,7 +31,8 @@ damit wächst der fertige Teil um ein Element:
     [12.1, 12.8, 14.2, 15.0]   fertig
 
 Für Runde i (i = 0, 1, …, len(liste) - 2) läuft eine innere Schleife über die
-Indizes i + 1 bis zum Ende und merkt sich den Index des kleinsten Elements.
+Indizes i + 1 bis zum Ende und merkt sich den Index des kleinsten Elements
+(wie die Position des Minimums in Aufgabe 2_053, nur ab Index i).
 Zwei Elemente tauscht man in Python so (Tupel auspacken, Aufgabe 1_044):
 
     liste[i], liste[k] = liste[k], liste[i]

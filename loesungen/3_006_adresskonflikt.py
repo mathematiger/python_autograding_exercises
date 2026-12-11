@@ -111,7 +111,7 @@ for anzahl in [100, 200, 400]:
 #
 # Anderer Weg: Ohne Konflikt kann man die Zahl auch ausrechnen, paarweise n · (n - 1) // 2 und mit
 # Nachbarn max(n - 1, 0); für den Fall mit Konflikt braucht man trotzdem die Schleifen. Ganz
-# ohne Sortieren findet eine Menge (set) einen Konflikt in O(n): Man merkt sich jede gesehene
+# ohne Sortieren findet eine Menge (set) einen Konflikt im Mittel in O(n): Man merkt sich jede gesehene
 # Adresse und prüft mit in, ob sie schon vorkam.
 #
 # Typische Fehler: den Zähler erst nach dem Vergleich erhöhen (dann fehlt beim Konflikt einer),
